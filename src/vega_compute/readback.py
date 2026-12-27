@@ -1,4 +1,4 @@
-"""Confronto sperimentale fra copia e vista dopo GPUQueue.read_buffer."""
+"""Experimental comparison of copy and view after GPUQueue.read_buffer."""
 
 from statistics import median
 from time import perf_counter_ns
@@ -9,7 +9,7 @@ from .transfer_checks import check, validate
 
 
 def as_array(raw):
-    """Solo per buffer host indipendenti restituiti da read_buffer."""
+    """Only for independent host buffers returned by read_buffer."""
     arr = np.frombuffer(raw, dtype=np.float32)
     return arr if arr.flags.writeable else arr.copy()
 
@@ -40,7 +40,7 @@ def benchmark(device, n, reps):
                 check(x, out)
                 if name == "view" and out.flags.owndata:
                     raise RuntimeError(
-                        "Il backend richiede una copia per ottenere un array scrivibile"
+                        "The backend requires a copy to obtain a writeable array"
                     )
                 if i >= 0:
                     samples[name].append(elapsed)

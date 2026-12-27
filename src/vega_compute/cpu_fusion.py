@@ -1,4 +1,4 @@
-"""Ricorrenza SAXPY compilata su CPU, specializzata per numero di passi."""
+"""SAXPY recurrence compiled on the CPU, specialized by number of steps."""
 
 from functools import lru_cache
 
@@ -13,10 +13,10 @@ def _kernel(steps: int, parallel: bool, persistent: bool):
         from numba import njit, prange
     except ImportError as exc:
         raise ImportError(
-            "Installare vega-compute[jit] per il confronto CPU compilato"
+            "Install vega-compute[jit] for the compiled CPU comparison"
         ) from exc
 
-    # Include la strategia di iterazione nella chiave della cache su disco.
+    # Include the iteration strategy in the on-disk cache key.
     outer = prange if parallel else range
 
     @njit(parallel=parallel, fastmath=False, cache=persistent)
@@ -44,7 +44,7 @@ def run(
 ) -> np.ndarray:
     validate_steps(steps)
     if steps > 16:
-        raise ValueError("Massimo 16 passi")
+        raise ValueError("Maximum 16 steps")
     if (
         x.shape != y.shape
         or x.size == 0
@@ -53,7 +53,7 @@ def run(
             for v in (x, y)
         )
     ):
-        raise ValueError("Servono vettori FP32 contigui di pari lunghezza")
+        raise ValueError("FP32 contiguous vectors of equal length are required")
     return _kernel(steps, parallel, persistent)(x, y)
 
 

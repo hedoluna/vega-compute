@@ -1,4 +1,4 @@
-"""Avvio JIT con cache disabilitata, vuota e popolata in processi distinti."""
+"""JIT startup with disabled, empty and populated cache in separate processes."""
 
 import argparse
 import json
@@ -12,7 +12,7 @@ from time import perf_counter_ns
 
 
 def break_even(first: int, hot: int, base: int):
-    """Primo totale di chiamate per cui first + (N-1)*hot < N*base."""
+    """First total call count for which first + (N-1)*hot < N*base."""
     if first < base:
         return 1
     if hot >= base:
@@ -92,7 +92,7 @@ def trial(n, steps, threads, index):
             row = json.loads(output.stdout)
             expected = {"hits": int(mode == "reuse"), "misses": int(mode == "populate")}
             if mode != "disabled" and row["cache"] != expected:
-                raise RuntimeError(f"Cache inattesa per {mode}: {row['cache']}")
+                raise RuntimeError(f"Unexpected cache for {mode}: {row['cache']}")
             results[mode] = row
     return results
 
@@ -111,7 +111,7 @@ def main(argv=None):
         or args.trials < 1
         or not 1 <= args.threads <= (os.cpu_count() or 1)
     ):
-        parser.error("Dimensione, passi, numero di prove o thread fuori intervallo")
+        parser.error("Size, steps, number of trials or threads out of range")
     report = {
         "size": args.size,
         "steps": args.steps,

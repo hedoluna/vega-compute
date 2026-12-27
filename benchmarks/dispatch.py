@@ -1,4 +1,4 @@
-"""Costo del selettore a caldo, in microsecondi per chiamata."""
+"""Cost of the warm selector, in microseconds per call."""
 
 from timeit import repeat
 

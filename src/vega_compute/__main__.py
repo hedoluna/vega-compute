@@ -1,4 +1,4 @@
-"""Calibrazione locale, con controllo numerico e tempi a regime."""
+"""Local calibration, with numerical checking and steady-state timings."""
 
 import argparse
 import json
@@ -13,7 +13,7 @@ from . import compute
 
 
 def recommend(samples):
-    """Richiede margine sulla mediana e vittorie in almeno 3/4 dei giri."""
+    """Requires margin on the median and wins in at least 3/4 of the reps."""
     times = {k: median(v) for k, v in samples.items()}
     wins = {
         k: sum(g < c for g, c in zip(values, samples[0], strict=True))
@@ -29,7 +29,7 @@ def recommend(samples):
 
 
 def combine(current, previous):
-    """Conserva una sola sessione precedente e confronta le raccomandazioni grezze."""
+    """Keeps one previous session and compares the raw recommendations."""
     if previous and "samples_ms" in previous:
         samples = {int(k): v for k, v in previous["samples_ms"].items()}
         last, _, _ = recommend(samples)
@@ -78,9 +78,9 @@ def main():
     parser.add_argument("--steps", type=int, nargs="+", default=[1])
     args = parser.parse_args()
     if min(args.steps) < 1:
-        parser.error("steps richiede interi positivi")
+        parser.error("steps requires positive integers")
     if args.reps < 3 or any(n not in range(128, 4097, 128) for n in args.sizes):
-        parser.error("Almeno 3 ripetizioni, dimensioni multiple di 128 tra 128 e 4096")
+        parser.error("At least 3 reps, sizes multiple of 128 between 128 and 4096")
     data = {
         "identity": compute.identity(),
         "sizes": {
@@ -102,9 +102,9 @@ def main():
         print(
             key,
             entry["median_ms"],
-            "sessione",
+            "session",
             entry["session_tile"],
-            "scelta",
+            "choice",
             entry["tile"],
             flush=True,
         )

@@ -1,4 +1,4 @@
-"""Confronto fra dispatch multipli e ricorrenza SAXPY fusa in un solo shader."""
+"""Comparison of multiple dispatches and a SAXPY recurrence fused into a single shader."""
 
 from .chain import validate_steps
 
@@ -6,7 +6,7 @@ from .chain import validate_steps
 def shader(steps):
     validate_steps(steps)
     if steps > 16:
-        raise ValueError("Massimo 16 passi")
+        raise ValueError("Maximum 16 steps")
     return f"""
 @group(0) @binding(0) var<storage, read> x: array<f32>;
 @group(0) @binding(1) var<storage, read> y: array<f32>;
@@ -77,12 +77,12 @@ def main(argv=None):
     parser.add_argument(
         "--compare-cpu",
         action="store_true",
-        help="Confronta CPU compilata seriale e parallela al posto dei dispatch multipli",
+        help="Compare serial and parallel compiled CPU instead of multiple dispatches",
     )
     parser.add_argument(
         "--reverse",
         action="store_true",
-        help="Inverti ordine iniziale e rotazione dei candidati",
+        help="Reverse the initial order and rotation of the candidates",
     )
     args = parser.parse_args(argv)
     if (
@@ -92,7 +92,7 @@ def main(argv=None):
         or not all(1 <= k <= 16 for k in args.steps)
     ):
         parser.error(
-            "Giri multipli positivi di 5, da 1 a 16776960 elementi e da 1 a 16 passi"
+            "Reps positive multiples of 5, 1 to 16776960 elements and 1 to 16 steps"
         )
     info = compute.identity()
     info.pop("host")

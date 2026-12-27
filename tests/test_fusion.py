@@ -18,7 +18,7 @@ def device():
     try:
         return gpu.device()
     except RuntimeError:
-        pytest.skip("Vulkan assente")
+        pytest.skip("Vulkan unavailable")
 
 
 @pytest.mark.gpu

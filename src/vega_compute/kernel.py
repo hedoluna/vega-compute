@@ -1,16 +1,16 @@
-"""Generatore del kernel matmul float32 in WGSL, parametrico.
+"""Parametric float32 matmul kernel generator in WGSL.
 
-Ogni workgroup calcola un tile di C di BM x BN (BM = 16*TM, BN = 16*TN) con 16x16 thread.
-Ogni thread calcola un blocco TM x TN di C con accumulatori scalari.
-I tile di A e B passano per la memoria condivisa, con caricamenti vec4 dalla memoria globale.
+Each workgroup computes a BM x BN tile of C (BM = 16*TM, BN = 16*TN) with 16x16 threads.
+Each thread computes a TM x TN block of C with scalar accumulators.
+The A and B tiles pass through shared memory, with vec4 loads from global memory.
 
-transposed_a=False: As[m][kv]  (vec4 lungo k), inner loop legge scalari di A.
-transposed_a=True:  As[k][m4]  (vec4 lungo m), inner loop legge vec4 di A.
-pipelined=False: per tile, carica -> scrive in LDS -> barriera -> calcola -> barriera.
-pipelined=True:  il tile successivo viene caricato in registri mentre si calcola quello corrente;
-                 la scrittura in LDS avviene dopo una barriera, con due barriere per tile.
-double_buffer=True (richiede pipelined): due buffer in LDS, una sola barriera per tile.
-                 Si calcola dal buffer corrente e si scrive il successivo.
+transposed_a=False: As[m][kv]  (vec4 along k), inner loop reads scalars of A.
+transposed_a=True:  As[k][m4]  (vec4 along m), inner loop reads vec4s of A.
+pipelined=False: per tile, load -> write to LDS -> barrier -> compute -> barrier.
+pipelined=True:  the next tile is loaded into registers while the current one is computed;
+                 the LDS write happens after a barrier, with two barriers per tile.
+double_buffer=True (requires pipelined): two buffers in LDS, a single barrier per tile.
+                 Compute from the current buffer and write the next one.
 """
 
 
@@ -78,7 +78,7 @@ fn main(@builtin(local_invocation_id) lid: vec3<u32>,
             out.append(f"    var rb_{q}: vec4<f32>;")
 
     def buf(b):
-        """Prefisso di indice per il buffer di LDS (solo con double buffering)."""
+        """Index prefix for the LDS buffer (only with double buffering)."""
         return f"[{b}]" if double_buffer else ""
 
     def store_a_lines(pad, v, m, kv, b):
@@ -90,7 +90,7 @@ fn main(@builtin(local_invocation_id) lid: vec3<u32>,
         return [f"{pad}As{buf(b)}[{m}][{kv}] = {v};"]
 
     def load_regs(tile_expr, indent):
-        """Globale -> registri ra_q, rb_q."""
+        """Global -> ra_q, rb_q registers."""
         pad = " " * indent
         lines = []
         for q in range(QA):
@@ -112,7 +112,7 @@ fn main(@builtin(local_invocation_id) lid: vec3<u32>,
         return lines
 
     def load_direct(tile_expr, indent, b):
-        """Globale -> LDS direttamente (modalità non pipelined)."""
+        """Global -> LDS directly (non-pipelined mode)."""
         pad = " " * indent
         lines = []
         for q in range(QA):
@@ -136,7 +136,7 @@ fn main(@builtin(local_invocation_id) lid: vec3<u32>,
         return lines
 
     def store_regs(indent, b):
-        """Registri ra_q, rb_q -> LDS (buffer b)."""
+        """ra_q, rb_q registers -> LDS (buffer b)."""
         pad = " " * indent
         lines = []
         for q in range(QA):
@@ -185,7 +185,7 @@ fn main(@builtin(local_invocation_id) lid: vec3<u32>,
         return lines
 
     if double_buffer:
-        # prologo: tile 0 nel buffer 0
+        # prologue: tile 0 in buffer 0
         out.append("    {")
         out.append("        let t = 0u;")
         out.extend(load_regs("t", 8))
@@ -196,9 +196,9 @@ fn main(@builtin(local_invocation_id) lid: vec3<u32>,
         out.append("        let cur = t % 2u;")
         out.append("        let nxt = 1u - cur;")
         out.append("        let tn = min(t + 1u, ntiles - 1u);")
-        out.extend(load_regs("tn", 8))  # globale -> registri
-        out.extend(compute_lines(8, "cur"))  # calcolo dal buffer corrente
-        out.extend(store_regs(8, "nxt"))  # registri -> buffer successivo
+        out.extend(load_regs("tn", 8))  # global -> registers
+        out.extend(compute_lines(8, "cur"))  # compute from the current buffer
+        out.extend(store_regs(8, "nxt"))  # registers -> next buffer
         out.append("        workgroupBarrier();")
         out.append("    }")
     elif pipelined:

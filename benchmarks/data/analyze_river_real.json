@@ -1,0 +1,233 @@
+{
+  "created": "2026-12-27T22:05:22+00:00",
+  "gold_digger_commit": "b9f49a0",
+  "dem_path": "C:\\dev\\gold-digger\\data\\piemonte_dem_test.tif",
+  "dem_sha256": "37f9b9339ba20d5101e558baf6ebf461b3b442bf1a30853c698962f2ccd5157a",
+  "output_sha256": "7c60157cbbc3a45b1ab7cced7c3f9a81894276ebc74d1f7a5915b6033d3ed110",
+  "metric_crs": "EPSG:32632",
+  "windows": {
+    "river_po_torino": {
+      "bounds": [
+        7.5,
+        44.9,
+        8.0,
+        45.2
+      ],
+      "shape": [
+        855,
+        1486
+      ],
+      "cell_size": 26.7183544454635,
+      "crs": "EPSG:32632",
+      "dtype": "float32",
+      "elevation_range": [
+        0.0,
+        722.4776611328125
+      ]
+    },
+    "river_dora_baltea": {
+      "bounds": [
+        7.6,
+        45.3,
+        8.1,
+        45.8
+      ],
+      "shape": [
+        859,
+        1185
+      ],
+      "cell_size": 26.7183544454635,
+      "crs": "EPSG:32632",
+      "dtype": "float32",
+      "elevation_range": [
+        0.0,
+        2462.32568359375
+      ]
+    },
+    "river_elvo": {
+      "bounds": [
+        7.91921,
+        45.387616,
+        8.362587,
+        45.625454
+      ],
+      "shape": [
+        502,
+        243
+      ],
+      "cell_size": 26.7183544454635,
+      "crs": "EPSG:32632",
+      "dtype": "float32",
+      "elevation_range": [
+        0.0,
+        700.7478637695312
+      ]
+    },
+    "river_cervo": {
+      "bounds": [
+        7.916046,
+        45.368882,
+        8.401912,
+        45.883276
+      ],
+      "shape": [
+        581,
+        253
+      ],
+      "cell_size": 26.7183544454635,
+      "crs": "EPSG:32632",
+      "dtype": "float32",
+      "elevation_range": [
+        0.0,
+        700.7478637695312
+      ]
+    },
+    "river_dora_riparia": {
+      "bounds": [
+        6.8,
+        45.0,
+        7.7,
+        45.25
+      ],
+      "shape": [
+        1098,
+        608
+      ],
+      "cell_size": 26.7183544454635,
+      "crs": "EPSG:32632",
+      "dtype": "float32",
+      "elevation_range": [
+        0.0,
+        722.4776611328125
+      ]
+    },
+    "river_stura_lanzo": {
+      "bounds": [
+        7.2,
+        45.15,
+        7.7,
+        45.5
+      ],
+      "shape": [
+        1467,
+        624
+      ],
+      "cell_size": 26.7183544454635,
+      "crs": "EPSG:32632",
+      "dtype": "float32",
+      "elevation_range": [
+        0.0,
+        2462.32568359375
+      ]
+    },
+    "river_sesia": {
+      "bounds": [
+        8.0,
+        45.3,
+        8.6,
+        45.95
+      ],
+      "shape": [
+        871,
+        11
+      ],
+      "cell_size": 26.7183544454635,
+      "crs": "EPSG:32632",
+      "dtype": "float32",
+      "elevation_range": [
+        0.0,
+        577.3346557617188
+      ]
+    },
+    "river_orco": {
+      "bounds": [
+        7.4,
+        45.25,
+        7.9,
+        45.55
+      ],
+      "shape": [
+        1060,
+        1212
+      ],
+      "cell_size": 26.7183544454635,
+      "crs": "EPSG:32632",
+      "dtype": "float32",
+      "elevation_range": [
+        0.0,
+        2462.32568359375
+      ]
+    },
+    "river_sangone": {
+      "bounds": [
+        7.28,
+        44.98,
+        7.55,
+        45.07
+      ],
+      "shape": [
+        327,
+        154
+      ],
+      "cell_size": 26.7183544454635,
+      "crs": "EPSG:32632",
+      "dtype": "float32",
+      "elevation_range": [
+        0.0,
+        458.4529113769531
+      ]
+    },
+    "area_traversella_skarn": {
+      "bounds": [
+        7.72,
+        45.47,
+        7.83,
+        45.53
+      ],
+      "shape": [
+        142,
+        326
+      ],
+      "cell_size": 26.7183544454635,
+      "crs": "EPSG:32632",
+      "dtype": "float32",
+      "elevation_range": [
+        0.0,
+        1488.8604736328125
+      ]
+    },
+    "area_torino_dora": {
+      "bounds": [
+        7.62,
+        45.03,
+        7.76,
+        45.11
+      ],
+      "shape": [
+        340,
+        419
+      ],
+      "cell_size": 26.7183544454635,
+      "crs": "EPSG:32632",
+      "dtype": "float32",
+      "elevation_range": [
+        201.5,
+        715.3240356445312
+      ]
+    },
+    "projected_full": {
+      "bounds": null,
+      "shape": [
+        2102,
+        1501
+      ],
+      "cell_size": 26.7183544454635,
+      "crs": "EPSG:32632",
+      "dtype": "float32",
+      "elevation_range": [
+        0.0,
+        2462.32568359375
+      ]
+    }
+  }
+}

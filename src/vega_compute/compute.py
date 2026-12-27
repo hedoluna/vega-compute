@@ -34,7 +34,7 @@ def identity():
 
 @lru_cache(maxsize=8)
 def _load_profile(path, signature):
-    """La firma del file invalida la cache anche dopo una sostituzione atomica."""
+    """The file signature invalidates the cache even after an atomic replacement."""
     return json.loads(path.read_text(encoding="utf8"))
 
 
@@ -54,12 +54,12 @@ def selected(n, profile):
 
 
 def matmul(a, b, backend="auto", *, tile=8, steps=1, profile=PROFILE):
-    """Calcola A @ B ripetendo il prodotto a destra per steps volte. In modalità auto solo le forme calibrate possono usare Vulkan."""
+    """Computes A @ B by repeating the right-hand product steps times. In auto mode only calibrated shapes can use Vulkan."""
     if backend not in ("auto", "cpu", "vulkan"):
-        raise ValueError("backend non valido")
+        raise ValueError("invalid backend")
     a, b = np.asarray(a), np.asarray(b)
     if a.ndim != 2 or b.ndim != 2 or a.shape[1] != b.shape[0]:
-        raise ValueError("Servono matrici 2D compatibili")
+        raise ValueError("compatible 2D matrices are required")
     if type(steps) is not int or steps < 1 or (steps > 1 and b.shape[0] != b.shape[1]):
         raise ValueError(
             "steps deve essere positivo e B quadrata per prodotti ripetuti"
@@ -84,7 +84,7 @@ def matmul(a, b, backend="auto", *, tile=8, steps=1, profile=PROFILE):
         return cpu()
     if not eligible or tile not in (4, 8) or type(tile) is not int:
         raise ValueError(
-            "Vulkan richiede matrici quadrate C-contigue FP32, multipli di 128 fino a 4096 e tile 4 o 8"
+            "Vulkan requires square C-contiguous FP32 matrices, multiples of 128 up to 4096, and tile 4 or 8"
         )
     try:
         if backend == "auto":

@@ -1,4 +1,4 @@
-"""Diagnostica Vulkan per z = 1.25*x + y in FP32, in un processo dedicato."""
+"""Vulkan diagnostics for z = 1.25*x + y in FP32, in a dedicated process."""
 
 import argparse
 import json
@@ -35,7 +35,7 @@ class Saxpy:
             or not 1 <= len(x) <= 65535 * 256
         ):
             raise ValueError(
-                "Occorrono vettori FP32 contigui di pari lunghezza entro i limiti di dispatch"
+                "FP32 contiguous vectors of equal length within dispatch limits are required"
             )
         from wgpu import BufferUsage as U
 
@@ -105,7 +105,7 @@ class Saxpy:
             return np.frombuffer(raw, dtype=np.float32).copy()
         view = np.frombuffer(raw, dtype=np.float32)
         if not view.flags.writeable:
-            raise RuntimeError("Il backend non restituisce una vista scrivibile")
+            raise RuntimeError("The backend does not return a writeable view")
         return view
 
     def full(self, *, copy=True):
@@ -145,7 +145,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.reps < 3 or min(args.sizes) < 1 or max(args.sizes) > 65535 * 256:
-        parser.error("Servono almeno 3 giri e da 1 a 16776960 elementi")
+        parser.error("At least 3 reps and 1 to 16776960 elements are required")
     from wgpu.backends.wgpu_native.extras import set_instance_extras
 
     set_instance_extras(flags=("Default", "AutomaticTimestampNormalization"))

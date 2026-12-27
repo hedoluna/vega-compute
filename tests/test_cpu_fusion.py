@@ -76,7 +76,7 @@ def test_cpu_report(tmp_path):
     try:
         gpu.adapter()
     except RuntimeError:
-        pytest.skip("Vulkan assente")
+        pytest.skip("Vulkan unavailable")
     path = tmp_path / "report.json"
     threads = numba.get_num_threads()
     fusion.main(

@@ -54,7 +54,7 @@ def test_vulkan(tile, steps, n):
     try:
         compute.gpu.adapter()
     except RuntimeError:
-        pytest.skip("Vulkan assente")
+        pytest.skip("Vulkan unavailable")
     rng = np.random.default_rng(42)
     a, b = (
         rng.standard_normal((n, n), dtype=np.float32) / np.float32(np.sqrt(n))

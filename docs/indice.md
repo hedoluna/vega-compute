@@ -1,102 +1,176 @@
-# Indice dei dati e catalogo SHA256
+# Data index and SHA256 catalog
 
-Catalogo degli artefatti della sessione del 27 dicembre 2026 (settimo incremento).
-Lo schema dei nomi segue le convenzioni del repository: i campioni grezzi stanno in
-`benchmarks/` come `<argomento>-p14s-<sessione>.json` con `<sessione>` = `a` (ordine
-ascendente) o `b` (ordine discendente); il codice sta in `src/vega_compute/<modulo>.py`
-con prove in `tests/test_<modulo>.py`; le script di misura in `benchmarks/`. Per
-questa sessione è stata introdotta solo `docs/sessioni/` per i registri di sessione.
+Catalog of the artifacts from the December 27, 2026 sessions (increments 7–11).
+The naming scheme follows the repository conventions: raw samples live in
+`benchmarks/` as `<topic>-p14s-<session>.json` with `<session>` = `a` (ascending
+order) or `b` (descending order); the code lives in `src/vega_compute/<module>.py`
+with tests in `tests/test_<module>.py`; the measurement scripts in `benchmarks/`.
+For this session only `docs/sessioni/` was introduced, for the session logs.
 
-## Regola di unicità (anti-duplicati)
+## Uniqueness rule (deduplication)
 
-Ogni artefatto è identificato dal SHA256 completo del contenuto. Prima di aggiungere
-un nuovo campione o documento, calcolarne l'hash e verificare che non esista già in
-questo indice: hash identico significa contenuto identico, quindi si aggiunge un
-riferimento e non una copia. Comando di ricalcolo (PowerShell o Git Bash):
+Every artifact is identified by the full SHA256 of its content. Before adding
+a new sample or document, compute its hash and check that it does not already
+exist in this index: an identical hash means identical content, so you add a
+reference, not a copy. Recompute command (PowerShell or Git Bash):
 
 ```bash
 sha256sum <file>   # Git Bash / busybox
 ```
 
-Verifica di duplicati su un insieme:
+Duplicate check over a set:
 
 ```bash
 sha256sum file1 file2 ... | awk '{print $1}' | sort | uniq -d
 ```
 
-Alla generazione di questo indice la verifica su tutti gli artefatti elencati ha
-restituito zero duplicati. Questo indice non include l'hash di sé stesso
-(auto-riferimento); l'hash del registro di sessione si calcola dopo eventuali
-aggiornamenti.
+When this index was generated, the check over all the listed artifacts
+returned zero duplicates. This index does not include the hash of itself
+(self-reference); the hash of a session log is computed after any updates
+to it.
 
-## Campioni grezzi della sessione (benchmarks/)
+## Raw session samples (benchmarks/)
 
-| File | SHA256 | Byte | Fase | Contenuto |
+| File | SHA256 | Bytes | Phase | Content |
 |---|---|---:|---|---|
-| threads-reps-p14s-a.json | `0a74521572a1d1dae4a716b50ddc3c0e343a826ac9e71a556e31b756b5471074` | 27.499 | batteria | calibrazione 27 giri, ordine ascendente |
-| threads-reps-p14s-b.json | `8480a36d98b83829e6d4720e9005b6a65e598491672f75a06248ef586b2e8fd8` | 27.507 | batteria | calibrazione 27 giri, ordine discendente |
-| threads-tune-p14s-a.json | `fcf067fdb8a433d9a3b853a465882ee013bdaf78375603241cffb2aec2654326` | 25.328 | batteria | ricerca Optuna seed 42, 30 prove/forma |
-| threads-tune-p14s-b.json | `877913c96d219291a2ccf1d88dfbd95bb5b90093e8698690598871df130e8d99` | 25.288 | batteria | ricerca Optuna seed 7 |
-| threads-ac-p14s-a.json | `3a9038f7c3e5f2f7cbeeb9951c0e65653d440af5e03868b1f119b7f932cf3367` | 27.759 | alimentatore | calibrazione con sensori LHM (Tctl/Tdie, Package) |
-| threads-ac-p14s-b.json | `9c090000d8591df73bc623ac6ea76a66560ac213619f28563af49a39ff903989` | 27.763 | alimentatore | calibrazione invertita con sensori |
-| threads-tune-ac-p14s-a.json | `5570b488ee9c4fd0e18bae4af6228446a56008198236ae99057b03da2d1c747b` | 25.580 | alimentatore | ricerca Optuna seed 42 con sensori |
-| threads-tune-ac-p14s-b.json | `431912bd92f7cd22681285aada9e5d20af42bdf19b5369122801ea0310b9a6a6` | 25.570 | alimentatore | ricerca Optuna seed 7 con sensori |
-| threads-app-p14s-a.json | `ccee7af2f06a681277aada18b60feded5145424b77f6ff3810d54e7f80e5309c` | 41.515 | alimentatore | validazione su `calculate_slope` di gold-digger, ordine ascendente |
-| threads-app-p14s-b.json | `f3d496a2958d595fb0a0cb8a88d1cb602a41943832d17092b394d72f00e34b5c` | 41.480 | alimentatore | validazione reale, ordine discendente |
+| threads-reps-p14s-a.json | `0a74521572a1d1dae4a716b50ddc3c0e343a826ac9e71a556e31b756b5471074` | 27,499 | battery | 27-rep calibration, ascending order |
+| threads-reps-p14s-b.json | `8480a36d98b83829e6d4720e9005b6a65e598491672f75a06248ef586b2e8fd8` | 27,507 | battery | 27-rep calibration, descending order |
+| threads-tune-p14s-a.json | `fcf067fdb8a433d9a3b853a465882ee013bdaf78375603241cffb2aec2654326` | 25,328 | battery | Optuna search seed 42, 30 trials/shape |
+| threads-tune-p14s-b.json | `877913c96d219291a2ccf1d88dfbd95bb5b90093e8698690598871df130e8d99` | 25,288 | battery | Optuna search seed 7 |
+| threads-ac-p14s-a.json | `3a9038f7c3e5f2f7cbeeb9951c0e65653d440af5e03868b1f119b7f932cf3367` | 27,759 | AC power | calibration with LHM sensors (Tctl/Tdie, Package) |
+| threads-ac-p14s-b.json | `9c090000d8591df73bc623ac6ea76a66560ac213619f28563af49a39ff903989` | 27,763 | AC power | reversed calibration with sensors |
+| threads-tune-ac-p14s-a.json | `5570b488ee9c4fd0e18bae4af6228446a56008198236ae99057b03da2d1c747b` | 25,580 | AC power | Optuna search seed 42 with sensors |
+| threads-tune-ac-p14s-b.json | `431912bd92f7cd22681285aada9e5d20af42bdf19b5369122801ea0310b9a6a6` | 25,570 | AC power | Optuna search seed 7 with sensors |
+| threads-app-p14s-a.json | `ccee7af2f06a681277aada18b60feded5145424b77f6ff3810d54e7f80e5309c` | 41,515 | AC power | validation on the external application's `calculate_slope`, ascending order |
+| threads-app-p14s-b.json | `f3d496a2958d595fb0a0cb8a88d1cb602a41943832d17092b394d72f00e34b5c` | 41,480 | AC power | real-data validation, descending order |
 
-## Campioni preesistenti citati nel piano (benchmarks/)
+## Raw samples of the eighth increment (benchmarks/)
 
-| File | SHA256 | Byte | Nota |
+| File | SHA256 | Bytes | Phase | Content |
+|---|---|---:|---|---|
+| threads-ar-p14s-a.json | `38ee2ead2d6b2490df8d6a272b3066a99d87241e656725abefcf2b435bc9b385` | 155,151 | AC power, LHM | real windows, passive OpenMP wait, ascending order |
+| threads-ar-p14s-b.json | `865735ce386497791c565fe287546749bba97fe22917edf046cd338bd08f733a` | 155,135 | AC power, LHM | real windows, passive wait, descending order |
+| threads-app-p14s-passive.json | `220343e55d4d2b6642860b72a57699ab44bc43a3924bf9efb0ec477eb7a882cf` | 33,213 | AC power | isolation: synthetic squares under passive wait, sensors absent |
+| threads-ar-default-p14s-a.json | `e95a9f8f5b255899b079bc1310f57336c97e1758f1ac1af0103b800b1f9ace7e` | 153,175 | AC power | real windows, libgomp default, ascending order, sensors absent |
+| threads-ar-default-p14s-b.json | `6d5cf2653d9e0e0cfc091b69f87915594712e1221fe180130c330f4a442a0fd7` | 153,259 | AC power | real windows, libgomp default, descending order, sensors absent |
+
+## Extracted real data (benchmarks/data/)
+
+| File | SHA256 | Bytes | Content |
 |---|---|---:|---|
-| threads-p14s-a.json | `83d6ddd5ac927dbf89163c9e60bd0a8d1845942ada173b324d8cd52bab5ecf91` | 12.787 | sesta sessione precedente, 9 giri |
-| threads-p14s-b.json | `4e8802624082f83779a3d71b39b3dcd9556067af5a033257d72ca2c86d298f3d` | 12.729 | sesta sessione precedente, ordine invertito |
+| analyze_river_real.npz | `7c60157cbbc3a45b1ab7cced7c3f9a81894276ebc74d1f7a5915b6033d3ed110` | 35,318,870 | 11 real `clip_dem_to_bounds` clips + projected grid 2102×1501, EPSG:32632, 26.72 m cell, float32; public test DEM, no private data |
+| analyze_river_real.json | `8b651eb1168da60a601bcfc8e71c211ef7fd8aa210b19db99e0310e32bce348d` | 4,522 | metadata: bounds, shapes, cells, CRS, elevation ranges, source and extract SHA256, external application commit |
 
-## Codice e prove nuovi della sessione
+Regenerable with `py -3.12 benchmarks/extract_real_dem.py` (the geospatial
+stack of the global Python 3.12); the npz hash depends on the GDAL version
+doing the resampling: if it changes, the threads-ar sessions are no longer
+comparable.
 
-| File | SHA256 | Byte | Ruolo |
+## Pre-existing samples cited in the plan (benchmarks/)
+
+| File | SHA256 | Bytes | Note |
 |---|---|---:|---|
-| src/vega_compute/monitor.py | `8798b16b36dfeb30570a479a7ab114ec305a30745ec4c9ebb4505b852afc7ea7` | 9.143 | alimentazione, carico, sensori (WMI o snapshot) |
-| src/vega_compute/tune.py | `7045a5f40a38d6fc41144311b682edbc21a54bca239b0e302d363fe04a9b1ac8` | 4.509 | ricerca thread con Optuna |
-| tests/test_monitor.py | `2ca2e4dca312676de1b885c94f4db9f2b0494bb491641fb8aedddccf4a638d42` | 5.335 | prove del monitor |
-| tests/test_tune.py | `ec1d40b43d747621700837de5dc301b35c8af2e33becdf4810040f16cc5a3ac2` | 1.831 | prove della ricerca |
-| benchmarks/lhm_live.ps1 | `40cecc9bc7749be501cc7a9220c9aae909975ac4a5759983125acf6453a8db0a` | 1.786 | helper elevato sensori CPU-only |
-| benchmarks/validate_slope.py | `20ffd9a9208a5a658e308b4c5cde1eef7409b7b1ca1a6b30447a9a0a8b03b6f3` | 7.954 | validazione su applicazione reale |
-| pyproject.toml | `2138c88eb64fc513dfb7d4cd1aeb3ad532372b72f437b793ab66b8df5f23aaef` | 523 | aggiunto extra `tune` |
+| threads-p14s-a.json | `83d6ddd5ac927dbf89163c9e60bd0a8d1845942ada173b324d8cd52bab5ecf91` | 12,787 | previous sixth session, 9 reps |
+| threads-p14s-b.json | `4e8802624082f83779a3d71b39b3dcd9556067af5a033257d72ca2c86d298f3d` | 12,729 | previous sixth session, reversed order |
 
-## Riferimento esterno
+## New code and tests from the session
 
-| File | SHA256 | Byte | Nota |
+| File | SHA256 | Bytes | Role |
 |---|---|---:|---|
-| C:/dev/gold-digger/src/processing.py | `0d51cc01307cf5ad65c1c3447f71f15fc4f8c83ef518650d96dbf4b69ffe65e8` | 35.306 | commit b9f49a0; `calculate_slope` estratta verbatim dall'harness: se l'hash cambia, le misure threads-app non sono più confrontabili |
+| src/vega_compute/monitor.py | `1a3401c67002116f4db24b994869ad68f50a35b74954f5e73c34f015144593f6` | 9,024 | power, load, sensors (WMI or snapshot) |
+| src/vega_compute/tune.py | `a43c63e375d965a926acd18b2bcf93225d488d64c69fa8042af582ec8a0a0017` | 4,510 | thread search with Optuna |
+| tests/test_monitor.py | `5fbd868a5f659ae36e5d703749e8fa1cfb0be856ad3300d25573b4ceb73554ae` | 5,300 | monitor tests |
+| tests/test_tune.py | `868f7aff6c4e1925838ae3ccf30b8e0bfb694c13ff70cf852fb33d7e8e084bd3` | 1,819 | search tests |
+| benchmarks/lhm_live.ps1 | `0f5600840ce0ec49d52d5cb76d2869d60172abc9a2bebded5ca8cf74972e95c4` | 1,790 | elevated CPU-only sensor helper |
+| benchmarks/validate_slope.py | `58643523f6e5b5b60f99bca7923e82d054a9dc8407283a90c00b01015498c249` | 8,352 | validation on a real application (`--app-root`) |
+| pyproject.toml | `43386ebadcc4386977c763b57aa0414934e8daf350fa9d5d42b2c428ffcde9b0` | 523 | added `tune` extra |
+| benchmarks/extract_real_dem.py | `39354f01f1757cd871048c42d441eb23cc5c1a8f26ad112c6cab1c120ffb6c64` | 5,848 | extraction of the real clips via the production path (dynamic imports, `--app-root`, `py -3.12`) |
+| benchmarks/validate_analyze_river.py | `50eee869db2e0edfed57c687e6511cf39af60d70e0bddd75c4e21b19d138b6ed` | 10,274 | thread sweep on the real windows, `--omp-wait passive|default`, `--app-root` |
 
-## Registro di sessione
+## Raw samples of the tenth increment (benchmarks/)
 
-| File | SHA256 | Byte |
+| File | SHA256 | Bytes | Phase | Content |
+|---|---|---:|---|---|
+| threads-1d-passive-p14s-a.json | `17d3ffd7e10287bff30fce4a097d20c1e2ba7c26236e9dcc41a10596a7b66969` | 27,769 | AC power, LHM | 1D sweep, passive OpenMP wait, ascending order |
+| threads-1d-passive-p14s-b.json | `63a2773d364abdb52dd511247e4829f087764f2490a36a7ecb224062258bd23a` | 27,753 | AC power, LHM | 1D sweep, passive wait, descending order |
+| threads-1d-default-p14s-a.json | `6e9a782101a8606e87fff902ce5f74dd769bbe6bf84da023d5ae8af3deb3df5c` | 27,767 | AC power, LHM | 1D sweep, libgomp default, ascending order |
+| threads-1d-default-p14s-b.json | `a42b67cc169e11286571497ba2f23bce81683494bc8c68307bc854701e2f22b8` | 27,745 | AC power, LHM | 1D sweep, libgomp default, descending order |
+
+Sweeps with `vega_compute.threads` (27 reps, full rotation), no code changes;
+the LHM snapshot stays transient in `profiles/` (gitignored, per the note
+below).
+
+## Code and tests of the ninth increment
+
+| File | SHA256 | Bytes | Role |
+|---|---|---:|---|
+| src/vega_compute/slope.py | `93ed78065cc8ecb25a91684908f943e0e85fd3f149c0bdeafd8e9cdde93a5837` | 2,788 | fused chain as a library: kernel + policy (16 default) + `fused_slope` |
+| tests/test_slope.py | `1b54fab2469b86eef373409a81ec1bf3f74d45aec470401be99a39ff27edb73d` | 2,435 | NumPy parity, thread policy, mask restoration, degenerate shapes |
+
+## Changes in the external application (uncommitted tree, base commit b9f49a0)
+
+| File | SHA256 | Bytes | Change |
+|---|---|---:|---|
+| src/analysis.py | `c2c8360a526a27713c3c6ba443ed87376e46026c83d1366982dc56f018a79154` | 43,474 | `_compute_slope` gate in the two lines of `generate_probability_map` |
+| src/config.py | `497c042557b28fab3a430adf8dd9780507494a16ab1fc5eeef4e0df270be1ca3` | 53,959 | `fused_slope_enabled()` read at runtime |
+| analyze_river.py | `5499fc849bf8c075ed5ac4c1ea2cd88da5ca961a5e0aeb84018757f81198ffbd` | 52,623 | `--fused-slope` + environment restoration in `main()` |
+| tests/test_analysis.py | `2d4f7609854c09b1d07ec08c90a1579a7e0c035221987b09a9d4436ffe6bc588` | 20,641 | 3 tests of the gate (default, opt-in, fallback) |
+| README.md | `5fcef2b84b3b7c5403fb5196e38279dce9593ced202685c218ae11ccdcffd4dd` | 6,708 | `--fused-slope` example |
+| requirements.txt | `a359d21456f42f95f902d1255afa6bc4057d6c3483206e039b4d29db7385ffcd` | 977 | documented optional accelerator |
+| .wolf/STATUS.md | updated | — | resume section for the integration |
+
+## External reference
+
+| File | SHA256 | Bytes | Note |
+|---|---|---:|---|
+| external application: `src/processing.py` | `0d51cc01307cf5ad65c1c3447f71f15fc4f8c83ef518650d96dbf4b69ffe65e8` | 35,306 | commit b9f49a0; `calculate_slope` extracted verbatim by the harness: if the hash changes, the threads-app measurements are no longer comparable |
+
+## Session log
+
+| File | SHA256 | Bytes |
 |---|---|---:|
-| docs/sessioni/2026-12-27-settimo-incremento.md | `ba5a4f7b260276610199023895a367fdff009db6aff758313479fecd938aeacb` | 8.636 |
+| docs/sessioni/2026-12-27-seventh-increment.md | `0650dba7f74b4d106f96d35f339d20ac2b5de509173e6e93eac1fa1760f56dfe` | 8,411 |
+| docs/sessioni/2026-12-27-eighth-increment.md | `6aa3ac70559b9b81b31660a22aedb82a218ec8c8090f9f701a618d4b4fd4de40` | 6,852 |
+| docs/sessioni/2026-12-27-ninth-increment.md | `3eaa058bce69282074e494fc5a79ac7477aeedbc1b1bcb3a8b46799dcc264399` | 4,282 |
+| docs/sessioni/2026-12-27-tenth-increment.md | `14bb5d383952e4fa7d8942b483c75d99b71cee1c1c6ae28b90ba70c4f5b0c8bd` | 2,697 |
+| docs/sessioni/2026-12-27-eleventh-increment.md | `e7de3d723742bb30a8d4574f6a31001f93761efa029ba4813e5f6004d7d3d9c5` | 3,113 |
 
-L'hash del registro va ricalcolato e aggiornato qui dopo ogni sua modifica. Questo
-indice non include l'hash di sé stesso.
+Note (2026-12-28): the whole repository was translated to English for the
+public release and the private-project references were genericized; the hashes
+of the translated files were recomputed in place. The measurement JSONs are
+untouched, so their hashes are unchanged.
 
-## Non indicizzati
+The log hash must be recomputed and updated here after every change to it.
+This index does not include the hash of itself.
 
-- `profiles/` è gitignored: contiene profili locali di calibrazione e
-  `lhm-live.json`, istantaneo volutamente transitorio scritto dall'helper (le
-  letture sensori significative sono già dentro i JSON di `benchmarks/` sotto
-  `environment.sensors`).
+## Not indexed
 
-## Punti di ingresso della documentazione
+- `profiles/` is gitignored: it holds local calibration profiles and
+  `lhm-live.json`, an intentionally transient snapshot written by the helper
+  (the meaningful sensor readings are already inside the `benchmarks/` JSONs
+  under `environment.sensors`).
 
-- Piano e misure: [PLAN.md](../PLAN.md) — sezione «Settimo incremento» e relative
-  sottosezioni (conferma a alimentatore, validazione su applicazione reale).
-- Registro narrativo della sessione (cosa volevamo fare, chi ha detto cosa,
-  successi e insuccessi):
-  [docs/sessioni/2026-12-27-settimo-incremento.md](sessioni/2026-12-27-settimo-incremento.md).
-- Uso dei programmi: [README.md](../README.md).
+## Documentation entry points
 
-## Riferimenti esterni
+- Plan and measurements: [PLAN.md](../PLAN.md) — sections "Seventh increment"
+  (AC power confirmation, validation on a real application), "Eighth
+  increment" (real DEM windows, OpenMP protocol sensitivity), "Ninth
+  increment" (integration into an external application with explicit opt-in),
+  "Tenth increment" (1D passive/default sweeps, 1D policy confirmed) and
+  "Eleventh increment" (stage-by-stage OCR profiling on real pages: dominant
+  phase = recognition).
+- Narrative session logs (what we meant to do, who said what, successes and
+  failures):
+  [docs/sessioni/2026-12-27-seventh-increment.md](sessioni/2026-12-27-seventh-increment.md),
+  [docs/sessioni/2026-12-27-eighth-increment.md](sessioni/2026-12-27-eighth-increment.md),
+  [docs/sessioni/2026-12-27-ninth-increment.md](sessioni/2026-12-27-ninth-increment.md),
+  [docs/sessioni/2026-12-27-tenth-increment.md](sessioni/2026-12-27-tenth-increment.md)
+  and [docs/sessioni/2026-12-27-eleventh-increment.md](sessioni/2026-12-27-eleventh-increment.md).
+- Program usage: [README.md](../README.md).
 
-URL citati nel piano e nel registro:
+## External references
+
+URLs cited in the plan and the log:
 
 - https://optuna.readthedocs.io/en/stable/reference/samplers/generated/optuna.samplers.TPESampler.html
 - https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-getsystempowerstatus
@@ -104,5 +178,5 @@ URL citati nel piano e nel registro:
 - https://numba.readthedocs.io/en/stable/developer/caching.html
 - https://numba.readthedocs.io/en/stable/user/threading-layer.html
 
-Strumenti installati in sessione: winget id `LibreHardwareMonitor.LibreHardwareMonitor`,
-versione 0.9.6.
+Tools installed during these sessions: winget id
+`LibreHardwareMonitor.LibreHardwareMonitor`, version 0.9.6.

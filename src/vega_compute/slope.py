@@ -1,0 +1,79 @@
+"""Fused slope chain: gradient → square → add → sqrt → arctan → degrees.
+
+The same math as ``calculate_slope`` from an external application in a single
+parallel pass, as validated on real DEMs (eighth increment): 16 threads is the
+default policy for windows ≥ ~0.6M elements, with the count limited by the
+available threads. The policy is separate from the computation:
+``resolve_threads`` selects, ``fused_slope`` computes and restores the Numba
+mask even on error. Numba imports stay in the paths that use the module.
+"""
+
+import numpy as np
+
+DEFAULT_THREADS = 16
+
+_kernel = None
+
+
+def thread_limit() -> int:
+    from numba.core import config
+
+    # Numba populates configuration values dynamically.
+    return int(vars(config)["NUMBA_NUM_THREADS"])
+
+
+def resolve_threads(threads=None) -> int:
+    """Thread policy: 16 by default, always validated against the limit."""
+    from .threads import thread_limit
+
+    limit = thread_limit()
+    requested = DEFAULT_THREADS if threads is None else threads
+    if type(requested) is not int or not 1 <= requested <= limit:
+        raise ValueError(f"Specify a number of threads between 1 and {limit}")
+    return requested
+
+
+def _slope_kernel():
+    global _kernel
+    if _kernel is None:
+        from numba import njit, prange
+
+        @njit(parallel=True, fastmath=False, cache=True)
+        def kernel(dem, out, h):
+            n0, n1 = dem.shape
+            for i in prange(n0):
+                for j in range(n1):
+                    if i == 0:
+                        gy = (dem[1, j] - dem[0, j]) / h
+                    elif i == n0 - 1:
+                        gy = (dem[n0 - 1, j] - dem[n0 - 2, j]) / h
+                    else:
+                        gy = (dem[i + 1, j] - dem[i - 1, j]) / (2 * h)
+                    if j == 0:
+                        gx = (dem[i, 1] - dem[i, 0]) / h
+                    elif j == n1 - 1:
+                        gx = (dem[i, n1 - 1] - dem[i, n1 - 2]) / h
+                    else:
+                        gx = (dem[i, j + 1] - dem[i, j - 1]) / (2 * h)
+                    out[i, j] = np.degrees(np.arctan(np.sqrt(gx * gx + gy * gy)))
+            return out
+
+        _kernel = kernel
+    return _kernel
+
+
+def fused_slope(dem, cell_size, *, threads=None):
+    """Full application chain: allocation included, mask restored."""
+    import numba as nb
+
+    grid = np.ascontiguousarray(dem, dtype=np.float32)
+    if grid.ndim != 2 or min(grid.shape) < 2:
+        raise ValueError("2D DEMs with at least 2 elements per side are required")
+    out = np.empty_like(grid)
+    original = nb.get_num_threads()
+    nb.set_num_threads(resolve_threads(threads))
+    try:
+        _slope_kernel()(grid, out, grid.dtype.type(cell_size))
+    finally:
+        nb.set_num_threads(original)
+    return out

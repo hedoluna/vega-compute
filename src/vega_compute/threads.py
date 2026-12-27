@@ -1,4 +1,4 @@
-"""Calibrazione CPU a caldo, indipendente da Vulkan."""
+"""Warm CPU calibration, independent of Vulkan."""
 
 import argparse
 import json
@@ -17,7 +17,7 @@ from .probe import measure
 def thread_limit() -> int:
     from numba.core import config
 
-    # Numba popola i valori di configurazione dinamicamente.
+    # Numba populates configuration values dynamically.
     return int(vars(config)["NUMBA_NUM_THREADS"])
 
 
@@ -27,7 +27,7 @@ def validate(counts, limit):
         or len(set(counts)) != len(counts)
         or any(type(t) is not int or not 1 <= t <= limit for t in counts)
     ):
-        raise ValueError(f"Indicare thread distinti tra 1 e {limit}")
+        raise ValueError(f"Specify distinct threads between 1 and {limit}")
 
 
 def sweep(n, steps, counts, reps, *, reverse=False):
@@ -51,7 +51,7 @@ def sweep(n, steps, counts, reps, *, reverse=False):
         if name in masks:
             nb.set_num_threads(masks[name])
             if nb.get_num_threads() != masks[name]:
-                raise RuntimeError("Numero di thread diverso dal previsto")
+                raise RuntimeError("Thread count differs from the expected one")
 
     try:
         return measure(
@@ -90,7 +90,7 @@ def main(argv=None):
         or not all(1 <= n <= 2**24 for n in args.sizes)
         or not all(1 <= k <= 16 for k in args.steps)
     ):
-        parser.error(f"Giri multipli di {group}, 1–16 passi e 1–16777216 elementi")
+        parser.error(f"Reps multiples of {group}, 1–16 steps and 1–16777216 elements")
     reader = select_sensors(str(args.snapshot)) if args.sensors == "lhm" else None
     monitor = SessionMonitor(
         interval=args.poll_secs,

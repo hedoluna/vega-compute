@@ -1,7 +1,7 @@
-"""Ricerca del numero di thread per il kernel SAXPY con Optuna.
+"""Search for the SAXPY kernel thread count with Optuna.
 
-La misura resta quella di probe.measure a caldo; Optuna sceglie il numero di
-thread e la persistenza del report resta separata dalla ricerca.
+The measurement remains the warm probe.measure one; Optuna chooses the thread
+count and report persistence stays separate from the search.
 """
 
 import argparse
@@ -22,17 +22,17 @@ from .threads import thread_limit
 def _validate(n, steps, trials, reps):
     validate_steps(steps)
     if steps > 16:
-        raise ValueError("Massimo 16 passi")
+        raise ValueError("Maximum 16 steps")
     if not 1 <= n <= 2**24:
-        raise ValueError("Servono da 1 a 16777216 elementi")
+        raise ValueError("1 to 16777216 elements are required")
     if type(trials) is not int or trials < 1:
-        raise ValueError("Servono almeno una prova di ricerca")
+        raise ValueError("At least one search trial is required")
     if type(reps) is not int or reps < 1:
-        raise ValueError("Serve almeno un giro per prova")
+        raise ValueError("At least one rep per trial is required")
 
 
 def search(n, steps, trials, reps, *, limit=None, seed=42, sampler=None):
-    """Cerca il numero di thread che minimizza la mediana dei tempi a caldo."""
+    """Searches for the thread count that minimizes the median of warm timings."""
     _validate(n, steps, trials, reps)
     import numba as nb
     import optuna
@@ -95,7 +95,7 @@ def main(argv=None):
         or not all(1 <= n <= 2**24 for n in args.sizes)
         or not all(1 <= k <= 16 for k in args.steps)
     ):
-        parser.error("Servono prove e giri positivi, 1–16 passi, 1–16777216 elementi")
+        parser.error("Positive trials and reps, 1–16 steps, 1–16777216 elements")
     reader = select_sensors(str(args.snapshot)) if args.sensors == "lhm" else None
     monitor = SessionMonitor(
         interval=args.poll_secs,

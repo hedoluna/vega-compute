@@ -1,4 +1,4 @@
-"""Backend Vulkan con un solo set di buffer riutilizzabili."""
+"""Vulkan backend with a single set of reusable buffers."""
 
 import struct
 from functools import lru_cache
@@ -20,7 +20,7 @@ def adapter():
             "DiscreteGPU",
         ):
             return a
-    raise RuntimeError("Nessuna GPU Vulkan disponibile")
+    raise RuntimeError("No Vulkan GPU available")
 
 
 @lru_cache(maxsize=1)

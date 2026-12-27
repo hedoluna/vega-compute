@@ -24,7 +24,7 @@ def test_independent_after_destroy():
     try:
         device = gpu.device()
     except RuntimeError:
-        pytest.skip("Vulkan assente")
+        pytest.skip("Vulkan unavailable")
     buf = device.create_buffer(
         size=257 * 4, usage=wgpu.BufferUsage.COPY_DST | wgpu.BufferUsage.COPY_SRC
     )
@@ -47,7 +47,7 @@ def test_benchmark():
     try:
         device = gpu.device()
     except RuntimeError:
-        pytest.skip("Vulkan assente")
+        pytest.skip("Vulkan unavailable")
     data = readback.benchmark(device, 257, 4)
     for k in ("copy", "view"):
         assert len(data[k]["samples_ns"]) == 4
@@ -64,7 +64,7 @@ def test_cli(tmp_path):
     try:
         gpu.adapter()
     except RuntimeError:
-        pytest.skip("Vulkan assente")
+        pytest.skip("Vulkan unavailable")
     output = tmp_path / "view.json"
     transfers.main(
         ["--compare-readback", "--sizes", "257", "--reps", "4", "--output", str(output)]

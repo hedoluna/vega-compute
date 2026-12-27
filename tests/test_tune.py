@@ -1,4 +1,4 @@
-"""Prove per la ricerca del numero di thread con Optuna."""
+"""Tests for the Optuna thread count search."""
 
 import json
 

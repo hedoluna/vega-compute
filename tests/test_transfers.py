@@ -101,7 +101,7 @@ def test_vulkan_report(tmp_path):
     try:
         gpu.adapter()
     except RuntimeError:
-        pytest.skip("Vulkan assente")
+        pytest.skip("Vulkan unavailable")
     output = tmp_path / "transfers.json"
     transfers.main(
         ["--sizes", "257", "1048576", "--reps", "3", "--output", str(output)]

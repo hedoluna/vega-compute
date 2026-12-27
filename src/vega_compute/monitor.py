@@ -1,7 +1,7 @@
-"""Alimentazione, carico della CPU e letture opzionali dei sensori.
+"""AC power, CPU load and optional sensor readings.
 
-Le misure restano indipendenti dalla raccolta: il monitor campiona fuori dal
-percorso cronometrato e i campioni grezzi restano privi di dati privati.
+Measurements stay independent of collection: the monitor samples outside the
+timed path and the raw samples remain free of private data.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ Reader = Callable[[], "Mapping[str, float | None] | None"]
 
 
 def power_status():
-    """Alimentazione AC e percentuale di batteria; None fuori da Windows."""
+    """AC line status and battery percentage; None outside Windows."""
     if sys.platform != "win32":
         return None
     import ctypes
@@ -47,7 +47,7 @@ def power_status():
 
 
 class CpuLoad:
-    """Percentuale di occupazione della CPU fra due chiamate consecutive."""
+    """CPU utilization percentage between two consecutive calls."""
 
     def __init__(self):
         self._previous: tuple[int, int] | None = None
@@ -90,10 +90,10 @@ def _stats(values):
 
 
 class SessionMonitor:
-    """Raccoglie alimentazione, carico e sensori durante una sessione.
+    """Collects power, load and sensors during a session.
 
-    Il fondo dei campioni avviene in un thread separato con intervallo fisso,
-    oppure in modo sincrono con background=False per le prove deterministiche.
+    Sampling runs in a separate thread with a fixed interval, or
+    synchronously with background=False for deterministic tests.
     """
 
     def __init__(
@@ -126,7 +126,7 @@ class SessionMonitor:
 
     def start(self):
         if self._started:
-            raise RuntimeError("Monitor già avviato")
+            raise RuntimeError("Monitor already started")
         self._started = True
         self._status = self._power()
         self._counter.sample()
@@ -160,7 +160,7 @@ class SessionMonitor:
 
     def stop(self):
         if not self._started:
-            raise RuntimeError("Monitor mai avviato")
+            raise RuntimeError("Monitor never started")
         self._seconds = time.perf_counter() - self._t0
         self._stop.set()
         if self._thread is not None:
@@ -233,10 +233,10 @@ def _pick(rows, kind):
 
 
 def lhm_snapshot_reader(path, *, max_age=10.0, now=None) -> Reader:
-    """Lettura dal file istantaneo scritto da benchmarks/lhm_live.ps1.
+    """Reads the snapshot file written by benchmarks/lhm_live.ps1.
 
-    Il file resta valido per max_age secondi dalla scrittura: oltre, il
-    lettore segnala l'assenza del servizio restituendo None.
+    The file stays valid for max_age seconds after being written: beyond
+    that, the reader reports the absence of the service by returning None.
     """
 
     def read():
@@ -269,10 +269,10 @@ def lhm_snapshot_reader(path, *, max_age=10.0, now=None) -> Reader:
 
 
 def select_sensors(snapshot=None, wmi=None) -> Reader | None:
-    """Scelta del lettore sensori: WMI di LibreHardwareMonitor, poi file.
+    """Sensor reader selection: LibreHardwareMonitor WMI, then file.
 
-    La verifica sulla presenza del file avviene una sola volta, alla
-    selezione; il monitor sceglie alla partenza della sessione.
+    The file existence check happens once, at selection time; the monitor
+    chooses at session start.
     """
     reader = (wmi or lhm_reader)()
     if reader is not None:
@@ -283,10 +283,10 @@ def select_sensors(snapshot=None, wmi=None) -> Reader | None:
 
 
 def lhm_reader(runner=None) -> Reader | None:
-    """Lettura dei sensori CPU di LibreHardwareMonitor; None se assente.
+    """Reads LibreHardwareMonitor CPU sensors; None if unavailable.
 
-    La prima chiamata sonda la disponibilità del servizio WMI e resta fuori
-    dal percorso cronometrato; se il servizio non risponde non c'è lettura.
+    The first call probes WMI service availability and stays outside the
+    timed path; if the service does not respond there is no reading.
     """
     runner = runner or _default_runner
     if not _rows(runner):

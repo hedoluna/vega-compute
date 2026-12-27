@@ -1,4 +1,4 @@
-"""Prove per alimentazione, carico e letture dei sensori di sessione."""
+"""Tests for power, load and session sensor readings."""
 
 import json
 
@@ -18,7 +18,7 @@ class _Fixed:
 def test_power_status_shape():
     status = monitor.power_status()
     if status is None:
-        pytest.skip("Stato di alimentazione non disponibile su questa piattaforma")
+        pytest.skip("Power status unavailable on this platform")
     assert isinstance(status["ac_line"], bool)
     assert status["battery_percent"] is None or 0 <= status["battery_percent"] <= 100
 
@@ -125,7 +125,7 @@ def test_lhm_reader_parses_cpu_sensors():
 
 def test_lhm_reader_unavailable():
     assert monitor.lhm_reader(lambda: "") is None
-    assert monitor.lhm_reader(lambda: "non json") is None
+    assert monitor.lhm_reader(lambda: "not json") is None
 
 
 def test_lhm_reader_ignores_missing_values():
@@ -151,7 +151,7 @@ def test_snapshot_reader_stale_missing_or_error(tmp_path):
     path = tmp_path / "snap.json"
     path.write_text('{"temperature_c": 50.0, "power_w": 10.0}', encoding="utf-8")
     assert monitor.lhm_snapshot_reader(path, max_age=1.0, now=4e9)() is None
-    assert monitor.lhm_snapshot_reader(tmp_path / "assente.json")() is None
+    assert monitor.lhm_snapshot_reader(tmp_path / "missing.json")() is None
     path.write_text('{"error": "driver"}', encoding="utf-8")
     assert monitor.lhm_snapshot_reader(path)() is None
     path.write_text("[]", encoding="utf-8")

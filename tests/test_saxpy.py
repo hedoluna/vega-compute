@@ -13,7 +13,7 @@ def require_gpu():
     try:
         return gpu.adapter()
     except RuntimeError:
-        pytest.skip("Vulkan assente")
+        pytest.skip("Vulkan unavailable")
 
 
 @pytest.mark.gpu

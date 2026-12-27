@@ -1,4 +1,4 @@
-"""Confronto fra catene SAXPY dipendenti, con e senza ritorni intermedi alla CPU."""
+"""Comparison of dependent SAXPY chains, with and without intermediate returns to the CPU."""
 
 import numpy as np
 
@@ -7,7 +7,7 @@ from .saxpy import Saxpy
 
 def validate_steps(steps):
     if type(steps) is not int or steps < 1:
-        raise ValueError("Il numero di passi deve essere intero positivo")
+        raise ValueError("The number of steps must be a positive integer")
 
 
 def cpu(x, y, steps):
@@ -111,7 +111,7 @@ def main():
         or min(args.steps) < 1
         or max(args.steps) > 16
     ):
-        parser.error("Almeno 4 giri, 1–16 passi e 1–16776960 elementi")
+        parser.error("At least 4 reps, 1–16 steps and 1–16776960 elements")
     info = compute.identity()
     info.pop("host")
     report = {

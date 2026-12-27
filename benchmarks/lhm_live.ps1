@@ -1,5 +1,5 @@
-# Campiona i sensori CPU di LibreHardwareMonitorLib e scrive un file JSON.
-# Richiede elevazione per il driver WinRing0. Uso:
+# Samples the CPU sensors of LibreHardwareMonitorLib and writes a JSON file.
+# Requires elevation for the WinRing0 driver. Usage:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File lhm_live.ps1 `
 #     -Lib <LibreHardwareMonitorLib.dll> -Out <snapshot.json> [-Seconds 900]
 param(

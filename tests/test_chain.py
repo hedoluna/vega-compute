@@ -23,7 +23,7 @@ def test_chains(monkeypatch):
     try:
         adapter = gpu.adapter()
     except RuntimeError:
-        pytest.skip("Vulkan assente")
+        pytest.skip("Vulkan unavailable")
     device = adapter.request_device_sync()
     rng = np.random.default_rng(42)
     x, y = (rng.standard_normal(257, dtype=np.float32) for _ in range(2))
@@ -76,7 +76,7 @@ def test_chain_report(tmp_path):
     try:
         gpu.adapter()
     except RuntimeError:
-        pytest.skip("Vulkan assente")
+        pytest.skip("Vulkan unavailable")
     output = tmp_path / "chain.json"
     subprocess.run(
         [

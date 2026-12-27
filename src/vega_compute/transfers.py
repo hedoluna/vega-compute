@@ -1,4 +1,4 @@
-"""Tempi host dei trasferimenti Vulkan con verifica esatta dei dati."""
+"""Host timings of Vulkan transfers with exact data verification."""
 
 from statistics import median
 from time import perf_counter_ns
@@ -75,7 +75,7 @@ def main(argv=None):
     parser.add_argument("--reps", type=int, default=12)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
-        "--compare-readback", action="store_true", help="Confronta vista e copia NumPy"
+        "--compare-readback", action="store_true", help="Compare NumPy view and copy"
     )
     args = parser.parse_args(argv)
     try:

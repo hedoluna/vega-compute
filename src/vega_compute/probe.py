@@ -1,4 +1,4 @@
-"""Misure host abbinate. La verifica del risultato avviene fuori dal timer."""
+"""Paired host measurements. Result verification happens outside the timer."""
 
 from collections.abc import Callable, Mapping
 from statistics import median
@@ -17,7 +17,7 @@ def measure(
     before_each: Callable[[str], None] | None = None,
 ):
     if reps < 1 or not runners:
-        raise ValueError("Servono almeno una prova e un esecutore")
+        raise ValueError("At least one rep and one runner are required")
     samples: dict[str, list[int]] = {name: [] for name in runners}
     errors = dict.fromkeys(runners, 0.0)
     names = list(runners)
@@ -36,7 +36,7 @@ def measure(
                 or not np.isfinite(out).all()
                 or not np.allclose(out, reference, atol=1e-6, rtol=1e-5)
             ):
-                raise ArithmeticError(f"Risultato non valido per {name}, giro {i}")
+                raise ArithmeticError(f"Invalid result for {name}, rep {i}")
             if i >= 0:
                 samples[name].append(elapsed)
                 if report_error:

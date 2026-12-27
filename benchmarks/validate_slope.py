@@ -1,13 +1,15 @@
-"""Validazione della politica thread sul codice reale di gold-digger.
+"""Validation of the thread policy on real code from the external application.
 
-La funzione `calculate_slope` viene estratta verbatim dal sorgente di
-C:/dev/gold-digger (senza eseguire le importazioni del modulo, assenti dal
-venv di misura) e misurata con DEM sintetici deterministici. Un kernel Numba
-fuso replica la stessa catena in un solo passaggio; il confronto copre la
-chiamata applicativa completa e la sola durata del kernel.
+The `calculate_slope` function is extracted verbatim from the external
+application source (without executing the module imports, which are absent
+from the measurement venv) and measured with deterministic synthetic DEMs. A
+fused Numba kernel replicates the same chain in a single pass; the comparison
+covers the full application call and the kernel duration alone.
 
-Uso: python benchmarks/validate_slope.py --output x.json [--reverse]
-Modalita figlio: --child --threads T --shapes 1024 2048 4096
+Usage: python benchmarks/validate_slope.py --output x.json [--reverse]
+Child mode: --child --threads T --shapes 1024 2048 4096
+The path to the external application source must be provided via
+``--app-root`` or the ``VEGA_EXTERNAL_APP`` environment variable.
 """
 
 import argparse
@@ -21,12 +23,12 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-GOLD_DIGGER = Path("C:/dev/gold-digger/src/processing.py")
+EXTERNAL_APP = Path(os.environ.get("VEGA_EXTERNAL_APP", ""))
 CELL_SIZE = 10.0
 
 
-def extract_real_function(path=GOLD_DIGGER):
-    """Estrae calculate_slope verbatim dal sorgente reale."""
+def extract_real_function(path):
+    """Extracts calculate_slope verbatim from the real source."""
     source = path.read_text(encoding="utf8")
     tree = ast.parse(source)
     for node in tree.body:
@@ -34,12 +36,12 @@ def extract_real_function(path=GOLD_DIGGER):
             segment = ast.get_source_segment(source, node) or ""
             if not segment:
                 break
-            # Il codice reale deve restare identico all'originale: si compila
-            # il solo nodo della funzione, senza le importazioni del modulo.
+            # The real code must stay identical to the original: only the
+            # function node is compiled, without the module imports.
             namespace = {"np": np}
             exec(compile(segment, str(path), "exec"), namespace)  # noqa: S102
             return namespace["calculate_slope"], segment
-    raise ValueError("calculate_slope non trovata nel sorgente reale")
+    raise ValueError("calculate_slope not found in the real source")
 
 
 def _blur1d(a, radius, axis):
@@ -54,7 +56,7 @@ def _blur1d(a, radius, axis):
 
 
 def terrain(shape, seed=42):
-    """DEM sintetico deterministico: rumore bianco smussato, quote O(centinaia)."""
+    """Deterministic synthetic DEM: smoothed white noise, elevations O(hundreds)."""
     rng = np.random.default_rng(seed)
     dem = rng.standard_normal(shape).astype(np.float32)
     for radius in (2, 5, 11):
@@ -92,9 +94,9 @@ def make_kernel():
 
 
 def run_app(kernel, real_slope, dem, cell_size=CELL_SIZE):
-    """Chiamata applicativa completa del kernel fuso (allocazione inclusa)."""
+    """Full application call of the fused kernel (allocation included)."""
     if dem.ndim != 2 or min(dem.shape) < 2:
-        raise ValueError("Servono DEM 2D con almeno 2 elementi per lato")
+        raise ValueError("2D DEMs with at least 2 elements per side are required")
     out = np.empty_like(dem)
     kernel(dem, out, dem.dtype.type(cell_size))
     return out
@@ -118,13 +120,13 @@ def measure_shape(kernel, real_slope, shape, reps, seed):
     }
 
 
-def child(args):
+def child(args, app_root):
     import numba as nb
 
     from vega_compute.monitor import SessionMonitor
 
     os.environ.setdefault("NUMBA_NUM_THREADS", str(args.threads))
-    real_slope, _ = extract_real_function()
+    real_slope, _ = extract_real_function(app_root / "src" / "processing.py")
     kernel = make_kernel()
     shapes = {}
     with SessionMonitor(interval=args.poll_secs) as monitor:
@@ -153,7 +155,7 @@ def child(args):
     )
 
 
-def parent(args):
+def parent(args, app_root):
     order = list(args.counts)
     if args.reverse:
         order = order[::-1]
@@ -166,6 +168,8 @@ def parent(args):
                 sys.executable,
                 str(Path(__file__).resolve()),
                 "--child",
+                "--app-root",
+                str(app_root),
                 "--threads",
                 str(count),
                 "--shapes",
@@ -183,8 +187,14 @@ def parent(args):
         )
         children[str(count)] = json.loads(part.read_text(encoding="utf8"))
         part.unlink()
+    head = subprocess.run(
+        ["git", "-C", str(app_root), "log", "-1", "--format=%h"],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
     data = {
-        "gold_digger": args.gold_digger,
+        "external_app": head or "unknown",
         "order": "descending" if args.reverse else "ascending",
         "threads": order,
         "reps": args.reps,
@@ -208,24 +218,20 @@ def main(argv=None):
     parser.add_argument("--reps", type=int, default=15)
     parser.add_argument("--poll-secs", type=float, default=1.0)
     parser.add_argument("--reverse", action="store_true")
-    parser.add_argument("--gold-digger")
+    parser.add_argument("--app-root", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
+    app_root = args.app_root if args.app_root is not None else EXTERNAL_APP
+    if str(app_root) in ("", "."):
+        parser.error(
+            "the path to the external application source must be provided "
+            "via --app-root or the VEGA_EXTERNAL_APP environment variable"
+        )
     args.output.parent.mkdir(exist_ok=True, parents=True)
     if args.child:
-        child(args)
+        child(args, app_root)
     else:
-        if args.gold_digger is None:
-            import subprocess as sp
-
-            head = sp.run(
-                ["git", "-C", "C:/dev/gold-digger", "log", "-1", "--format=%h"],
-                capture_output=True,
-                text=True,
-                check=False,
-            ).stdout.strip()
-            args.gold_digger = head or "sconosciuto"
-        parent(args)
+        parent(args, app_root)
 
 
 if __name__ == "__main__":

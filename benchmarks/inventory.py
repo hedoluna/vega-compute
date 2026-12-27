@@ -1,4 +1,4 @@
-"""Conta file Python tracciati che usano librerie di calcolo. Nessuna esecuzione dei progetti."""
+"""Counts tracked Python files that use compute libraries. No project is executed."""
 
 import argparse
 import re
@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 def inventory(root):
-    pattern = r"^[[:space:]]*(from|import)[[:space:]]+(numpy|cv2|torch|docuvision|onnxruntime|scipy|numba|pandas)([.[:space:]]|$)"
+    pattern = r"^[[:space:]]*(from|import)[[:space:]]+(numpy|cv2|torch|onnxruntime|scipy|numba|pandas)([.[:space:]]|$)"
     for repo in sorted(root.iterdir()):
         if not (repo / ".git").exists():
             continue
@@ -33,7 +33,7 @@ def inventory(root):
             errors="replace",
         )
         if result.returncode > 1:
-            print(repo.name, "errore git", result.stderr)
+            print(repo.name, "git error", result.stderr)
             continue
         matches = set()
         for line in result.stdout.splitlines():
