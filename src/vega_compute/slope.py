@@ -23,14 +23,23 @@ def thread_limit() -> int:
 
 
 def resolve_threads(threads=None) -> int:
-    """Thread policy: 16 by default, always validated against the limit."""
+    """Thread policy, validated against the limit.
+
+    Without an explicit count the calibrated policy applies when a policy file
+    exists (``vega_compute.policy``), otherwise the 16-thread default; the
+    automatic value is clamped to the limit. Explicit counts outside the
+    limits are refused instead of clamped.
+    """
     from .threads import thread_limit
 
     limit = thread_limit()
-    requested = DEFAULT_THREADS if threads is None else threads
-    if type(requested) is not int or not 1 <= requested <= limit:
+    if threads is None:
+        from .policy import threads_for
+
+        return min(threads_for("stencil_2d"), limit)
+    if type(threads) is not int or not 1 <= threads <= limit:
         raise ValueError(f"Specify a number of threads between 1 and {limit}")
-    return requested
+    return threads
 
 
 def _slope_kernel():

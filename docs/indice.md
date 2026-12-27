@@ -140,6 +140,23 @@ public release and the private-project references were genericized; the hashes
 of the translated files were recomputed in place. The measurement JSONs are
 untouched, so their hashes are unchanged.
 
+## Code and measurements of the twelfth increment (2026-12-28)
+
+| File | SHA256 | Bytes | Role |
+|---|---|---:|---|
+| src/vega_compute/policy.py | `ade484bc7442869557deda3a4b087ec1afb778172ce1a94fc701b9d6bdc64c54` | 2,182 | machine-local thread policy: defaults + calibrated file |
+| src/vega_compute/calibrate.py | `e44a06d391703727d2cb3c79795c90f29111bc488f9d33d1a7b4f593aadb6be6` | 4,402 | one-command calibration writing the policy file |
+| src/vega_compute/crossover.py | `0b56c74165c9eb4f0e3e31dc8301f9fe9de00b1ff295ee7a76ffff258d35e2eb` | 4,922 | GPU-resident crossover: NumPy vs policy CPU chain vs GPU paths |
+| benchmarks/crossover-gpu-p14s.json | `c2f869850946816e25e8dc37b135461df417adee739e0fff97d05a6249254007` | 31,608 | iGPU sweep 4 sizes × 5 steps, 12 reps, seed 42 |
+| tests/test_policy.py | `f5ee441adcb645a81d51220cfa896f982c18e86dd35f8075e3cf8f584d07e664` | 2,606 | policy: defaults, merge, env, malformed values, slope wiring |
+| tests/test_calibrate.py | `86fa75e0051cf234736a6e3fb04acf7bd3527484c52bfecb8bacd1cd9e6fab17` | 2,948 | decision ties, CLI write, limit filter, 2D sweep smoke |
+| tests/test_crossover.py | `da714cbcd409aab6ddcb6526ffdca802f276628e6762c532d3373a9155f657be` | 1,902 | crossover extraction and validation logic |
+| docs/sessioni/2026-12-28-twelfth-increment.md | `e64f295c8f0b5bd1e8f86a755eb425875542ea47ba55fb46355ed855cef6b97e` | 3,652 | session log |
+
+Calibration smoke on the P14s reproduced the documented policies in ~12 s
+(chain_1d → 6, stencil_2d → 16); the crossover sweep is on real hardware
+(Vega iGPU, AC power). The policy file stays user-local, not committed.
+
 The log hash must be recomputed and updated here after every change to it.
 This index does not include the hash of itself.
 

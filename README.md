@@ -1,5 +1,7 @@
 # Vega Compute
 
+[![CI](https://github.com/hedoluna/vega-compute/actions/workflows/ci.yml/badge.svg)](https://github.com/hedoluna/vega-compute/actions/workflows/ci.yml)
+
 Small NumPy-first library — and the full measurement log behind it — answering one question: **on a modest laptop, when does a GPU API actually beat the CPU, and how many threads should you use?**
 
 ## Findings (measured, not assumed)
@@ -9,6 +11,7 @@ On the reference machine (Lenovo ThinkPad P14s Gen 1, Ryzen 7 PRO 4750U 8C/16T, 
 - **For RAM-resident element-wise chains, the iGPU loses.** A numba-parallel fused CPU kernel beats the Vulkan/wgpu path once transfer cost is separated from kernel cost — the GPU "advantage" seen in naive benchmarks disappears when inputs and outputs live in host memory.
 - **The optimal thread count is load-shape specific on the same CPU.** 6 threads for 1D streaming chains at ~8M elements; 16 threads for a 2D slope stencil on real windows (4.6–6.2× vs NumPy); below ~1M elements the compiled serial kernel wins — don't parallelize.
 - **Measurement protocol silently decides winners.** The 2D "12 threads" optimum was an OpenMP artifact: with active worker spin-wait between reps, 12 wins; under passive wait or the libgomp default, 16 wins in both A/B sessions. Same code, same machine — different "truth".
+- **A fused CPU chain is flat in steps.** One memory pass regardless of depth: 5.4–5.8 ms at 8M elements for 1 to 16 dependent updates. The resident iGPU starts ~3 ms above it at every size (dispatch overhead) and never catches the calibrated CPU chain in this range — it only beats NumPy from 8–16 dependent steps at ≥ 4M elements.
 - **One-time JIT startup is a real cost.** ~1.2 s per process for the numba runtime; warm calls run 2.9 ms where NumPy takes ~16 ms. That's why the real-application integration behind `fused_slope` is opt-in and off by default.
 
 **These policies are machine- and load-specific.** The value is not "always use 16 threads" — it is the calibration procedure that finds the numbers for *your* machine in ~2 minutes. Everything below is reproducible: raw JSON sessions, SHA256 catalog, and the full decision log (including wrong turns) are in the repo.
@@ -22,6 +25,7 @@ py -3.13 -m venv .venv
 .venv\Scripts\python.exe -m pip install -e ".[vulkan,dev]"
 .venv\Scripts\python.exe -m vega_compute --sizes 128 512 1024 2048 4096
 .venv\Scripts\python.exe -m vega_compute --steps 6 --sizes 512 1024 2048
+.venv\Scripts\python.exe -m vega_compute.calibrate --output policy.json
 .venv\Scripts\python.exe -m pytest -q
 .venv\Scripts\ruff.exe check src tests benchmarks
 .venv\Scripts\ruff.exe format --check src tests benchmarks
@@ -194,11 +198,14 @@ from vega_compute.slope import fused_slope, resolve_threads
 
 slope = fused_slope(dem, cell_size)  # 16 threads by default
 slope = fused_slope(dem, cell_size, threads=8)
-resolve_threads(None)  # policy: min(16, limit), always validated
+resolve_threads(None)  # calibrated policy file when present, else 16
 ```
 
-The policy is separate from the computation: `resolve_threads` validates and clamps,
-`fused_slope` allocates the output and restores the Numba mask even on error.
+The policy is separate from the computation: without an explicit count,
+`resolve_threads` reads the calibrated policy file when present
+(`python -m vega_compute.calibrate` writes it; 16 otherwise) and clamps to the
+limit; `fused_slope` allocates the output and restores the Numba mask even on
+error.
 Numba comes with the `jit` extra and is imported only in the paths that use the
 module. The first call in a process pays the layer startup (≈1.2 s);
 warm calls pick the JIT cache back up from disk (2.9 ms at 1.28M elements

@@ -443,3 +443,67 @@ Shares of the total on CPU: rec 56–75%, det 25–42%, cls+decoding+other ≤ 5
 One machine (P14s, integrated Vega), 3 repetitions per page, five pages of the same size: the rec/det ratio on very different pages may change. The rec model rewritten with native HardSwish was active on the DirectML path, as per the production configuration. The complete outputs live outside the repositories (the user benchmark folder): SHA256 `3717ea5dbf40e875f0a1d485cda7d7fd23135dcef305a680ce0ba0e16db200ec` (CPU) and `d995fe1d3e2cc5e9cb7dab6e7e6a3eafa807b2ba75b1e060bae1d27ca73d7de7` (DirectML). No page content in this repository. The host of the application's complete log is documented in its own repository.
 
 Narrative session log and catalog updated: [docs/sessioni/2026-12-27-eleventh-increment.md](docs/sessioni/2026-12-27-eleventh-increment.md) and [docs/indice.md](docs/indice.md).
+
+## Twelfth increment — machine policy, GPU crossover, CI (2026-12-28)
+
+### A. Calibration and policy consumption
+
+`vega_compute.calibrate` runs the two validated sweeps in rotation on the
+current machine (1D chain at 8M elements, 2D slope stencil on a 1024×1024
+grid), picks the best count of each and writes a policy file
+(`vega_compute.policy`: `~/.vega_compute/policy.json`, `VEGA_COMPUTE_POLICY`
+overrides). `slope.resolve_threads(None)` now reads the calibrated value
+(clamped to the limit) instead of a hardcoded 16; explicit counts keep the
+strict validation. Smoke run on the P14s: **chain_1d → 6, stencil_2d → 16 in
+~12 s**, reproducing exactly the policies that took the seventh-to-tenth
+increments to establish. Tests: 14 for policy + calibrate (defaults, file
+merge, env override, malformed values, decision ties, CLI write, limit
+filtering).
+
+### B. GPU-resident crossover
+
+`vega_compute.crossover` completes the GPU story with the honest CPU
+reference: per (size, steps) cell it measures NumPy, the compiled parallel
+chain at the calibrated 1D policy, and the two resident GPU paths (separate
+and batched dispatches). First sweep on the Vega iGPU, 12 reps
+([crossover-gpu-p14s.json](benchmarks/crossover-gpu-p14s.json)):
+
+| Size | Steps | NumPy | CPU JIT (6t) | GPU batched | GPU separate |
+|---|---|---|---|---|---|
+| 8,388,608 | 1 | 11.0 | 5.6 | 31.3 | 48.0 |
+| 8,388,608 | 8 | 60.4 | 5.5 | 51.2 | 70.5 |
+| 8,388,608 | 16 | 117.1 | 5.8 | 73.8 | 96.0 |
+| 4,194,304 | 16 | 60.3 | 3.5 | 43.1 | 80.7 |
+
+Two findings. The fused CPU chain is **flat in steps** — one memory pass:
+5.4–5.8 ms at 8M for 1 to 16 dependent updates. And the resident iGPU **never
+catches the calibrated CPU chain in this range**: it starts ~3 ms above it at
+every size (dispatch overhead) and only beats NumPy from 8–16 dependent steps
+at ≥ 4M elements. The "when does the GPU help" question now has a measured
+answer on this machine.
+
+### C. Continuous integration
+
+GitHub Actions: ubuntu + windows, Python 3.11/3.13, all extras installed so
+pyright sees the complete import surface, GPU tests excluded by marker (no
+Vulkan adapter on runners), ruff + pyright in the same workflow.
+
+### External reviews
+
+The diff was reviewed by two external CLI agents (Codex, agy) before commit.
+Accepted and fixed: the crossover CPU runner resolved the policy file inside
+the timed region and did not clamp the count to the local limit (policy file
+from a larger machine would have crashed the sweep) — now resolved once,
+clamped, and set through the same `before_each` rotation as the calibration
+sweeps; the CI pyright step would have failed on unresolved optuna/wgpu
+imports — all extras now installed; malformed policy JSON roots raised
+`AttributeError` instead of `TypeError` — validated, with parametrized tests;
+a smoke test for the 2D calibration sweep added.
+
+### Verification
+
+136 tests (23 new), ruff check + format clean on 52 files, pyright 0 errors.
+The crossover JSON is cataloged in [docs/indice.md](docs/indice.md). Session
+log: [docs/sessioni/2026-12-28-twelfth-increment.md](docs/sessioni/2026-12-28-twelfth-increment.md).
+
+Registro narrativo e catalogo aggiornati in docs/indice.md.
