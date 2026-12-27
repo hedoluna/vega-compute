@@ -37,7 +37,7 @@ d = compute.matmul(a, b, steps=6)  # sei prodotti successivi a destra per b
 - I buffer GPU sono condivisi e le chiamate serializzate. I risultati intermedi restano sul dispositivo. Il generatore WGSL in `kernel.py` deriva dal file locale `lenovo-p14s-audit/gpu-bench/matmul_kernel.py`. I gruppi hanno 16×16 thread e ciascun invio elabora fino a 512 righe.
 - Per ripetere l'inventario statico eseguire `.venv\Scripts\python.exe benchmarks\inventory.py C:\dev`. Conta file Python tracciati contenenti import riconosciuti, con esclusioni per test e dipendenze. Non esegue codice dei progetti.
 
-Vedere [misure e piano](PLAN.md).
+Vedere [misure e piano](PLAN.md). Catalogo SHA256 dei dati e registro di sessione in [docs/indice.md](docs/indice.md).
 
 
 ## Diagnosi della scelta automatica
@@ -136,3 +136,27 @@ Richiede l'extra jit e funziona anche senza Vulkan. Usare un processo PowerShell
 ```
 
 La prova confronta NumPy, JIT seriale e JIT parallelo a 1, 2, 4, 6, 8, 12 e 16 thread, entro il massimo configurato. Per restringere i candidati usare ad esempio --threads 4 8. Il numero di giri deve essere un multiplo del numero di candidati inclusi NumPy e seriale. Il cambio di maschera Numba precede il timer. Il ripristino avviene anche in caso di errore. Verificare i candidati migliori in processi con un solo numero di thread attivo perché il cambio di maschera può influire sulla chiamata successiva.
+
+Ogni report contiene un blocco `environment`: linea AC e percentuale di batteria, occupazione CPU aggregata della sessione e letture dei sensori. Con `--sensors lhm` il programma interroga prima i sensori CPU di LibreHardwareMonitor tramite WMI e, se il namespace non è pubblicato, legge il file istantaneo indicato con `--snapshot`, scritto da `benchmarks/lhm_live.ps1` avviato con elevazione (driver WinRing0). `--poll-secs` regola l'intervallo del monitor, che campiona fuori dal percorso cronometrato; il file istantaneo più vecchio di dieci secondi è considerato assente.
+
+## Ricerca del numero di thread con Optuna
+
+Richiede gli extra tune e jit. Per ogni combinazione di dimensione e passi la ricerca TPE sceglie numeri di thread da 1 al massimo configurato e minimizza la mediana dei giri a caldo del kernel fuso.
+
+```powershell
+.venv\Scripts\python.exe -m pip install -e ".[jit,tune,dev]"
+$env:NUMBA_NUM_THREADS = "16"
+.venv\Scripts\python.exe -m vega_compute.tune --trials 30 --reps 5 --seed 42 --output profiles\tune-a.json
+.venv\Scripts\python.exe -m vega_compute.tune --trials 30 --reps 5 --seed 7 --output profiles\tune-b.json
+```
+
+Il report riporta per forma `best_threads`, `best_median_ns` e i singoli tentativi con mediana ed errore massimo. Ogni prova ripristina la maschera Numba anche in caso di errore e il monitor di sessione registra alimentazione e carico come nella calibrazione dei thread. I tentativi eseguono i giri in blocco consecutivo per candidato: misurano un regime a caldo dedicato, non confrontabile con le mediane della calibrazione a rotazione. Ripetere la ricerca con un altro seed prima di qualunque decisione.
+
+## Validazione su un'applicazione reale
+
+```powershell
+.venv\Scripts\python.exe benchmarks\validate_slope.py --output benchmarks\threads-app-a.json
+.venv\Scripts\python.exe benchmarks\validate_slope.py --reverse --output benchmarks\threads-app-b.json
+```
+
+Il programma misura `calculate_slope` di gold-digger, estratta verbatim dal sorgente tramite AST senza eseguire le importazioni del modulo, con DEM sintetici deterministici (seed 42). Confronta il codice NumPy reale con un kernel Numba fuso a 1, 2, 4, 6, 8, 12 e 16 thread, un processo per numero di thread; `--reverse` inverte l'ordine dei candidati. Ogni figlio registra `environment` come nelle altre diagnostiche. La funzione estratta deve restare identica al sorgente originale: qualunque modifica a `calculate_slope` rende le misure non confrontabili.

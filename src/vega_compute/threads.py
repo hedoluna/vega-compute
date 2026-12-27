@@ -10,6 +10,7 @@ import numpy as np
 
 from .chain import cpu
 from .cpu_fusion import run
+from .monitor import SessionMonitor, select_sensors
 from .probe import measure
 
 
@@ -67,6 +68,9 @@ def main(argv=None):
     parser.add_argument("--steps", type=int, nargs="+", default=[6, 16])
     parser.add_argument("--reps", type=int)
     parser.add_argument("--reverse", action="store_true")
+    parser.add_argument("--poll-secs", type=float, default=1.0)
+    parser.add_argument("--sensors", choices=("none", "lhm"), default="none")
+    parser.add_argument("--snapshot", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     import numba as nb
@@ -87,6 +91,17 @@ def main(argv=None):
         or not all(1 <= k <= 16 for k in args.steps)
     ):
         parser.error(f"Giri multipli di {group}, 1–16 passi e 1–16777216 elementi")
+    reader = select_sensors(str(args.snapshot)) if args.sensors == "lhm" else None
+    monitor = SessionMonitor(
+        interval=args.poll_secs,
+        reader=reader,
+        source="lhm" if reader else "none",
+    )
+    with monitor:
+        sizes = {
+            n: {k: sweep(n, k, counts, reps, reverse=args.reverse) for k in args.steps}
+            for n in args.sizes
+        }
     data = {
         "cpu": platform.processor(),
         "numpy": np.__version__,
@@ -96,10 +111,8 @@ def main(argv=None):
         "reps": reps,
         "reverse": args.reverse,
         "seed": 42,
-        "sizes": {
-            n: {k: sweep(n, k, counts, reps, reverse=args.reverse) for k in args.steps}
-            for n in args.sizes
-        },
+        "environment": monitor.report(),
+        "sizes": sizes,
     }
     data["threading_layer"] = threading_layer()
     args.output.parent.mkdir(exist_ok=True, parents=True)

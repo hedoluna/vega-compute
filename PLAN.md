@@ -227,4 +227,87 @@ Cache Numba su disco abilitata solo quando richiesta. Il kernel cattura esplicit
 
 Test TDD. Sweep: 9 test, ripristino thread anche su eccezione e hook fuori dal timer. Cache tra processi: un test. Break-even: rilevato con test il caso first < base ma hot >= base, corretto. La misura startup usa processi separati per cache disabilitata, popolamento e riuso. Tre prove su 8.388.608 elementi e 16 passi: prima chiamata JIT 1,09–1,30 s con cache disabilitata/popolata e 0,77–1,09 s da cache. Pareggio stimato 7–12 chiamate rispetto a NumPy caldo. Questa stima include la prima invocazione JIT dopo aver già preparato input e riferimento, ma non il costo di avviare Python o importare i moduli. Non equivale al cold start di un'applicazione.
 
-Fonti: [Numba caching](https://numba.readthedocs.io/en/stable/developer/caching.html), [threading layer](https://numba.readthedocs.io/en/stable/user/threading-layer.html). Stato dei test dopo gli ultimi cambi: in attesa del controllo completo finale.
+Fonti: [Numba caching](https://numba.readthedocs.io/en/stable/developer/caching.html), [threading layer](https://numba.readthedocs.io/en/stable/user/threading-layer.html). Controllo completo finale (27/12/2026, hardware): 92 test superati inclusi i test Vulkan, nessun salto; Ruff check e format --check puliti; Pyright 0 errori.
+
+## Settimo incremento — giri estesi, monitor di sessione e ricerca Optuna (27/12/2026)
+
+Nuovi strumenti. `vega_compute.threads` registra ora un blocco `environment` per sessione: linea AC e percentuale di batteria via GetSystemPowerStatus, occupazione CPU aggregata via GetSystemTimes, e con `--sensors lhm` le letture dei sensori CPU di LibreHardwareMonitor tramite WMI con intervallo `--poll-secs`. Nuovo modulo `vega_compute.tune`: ricerca del numero di thread con Optuna 5.1.0, TPESampler con seed, extra `tune`; ogni prova esegue un riscaldamento e `reps` giri a caldo in blocco e ripristina la maschera Numba anche in errore. Verifica: da 92 a 104 test; Ruff check e format puliti; Pyright 0 errori; pip check pulito.
+
+Fonti consultate: [TPESampler](https://optuna.readthedocs.io/en/stable/reference/samplers/generated/optuna.samplers.TPESampler.html), [GetSystemPowerStatus](https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-getsystempowerstatus), [GetSystemTimes](https://learn.microsoft.com/windows/win32/api/sysinfoapi/nf-sysinfoapi-getsystemtimes).
+
+### Condizioni dichiarate
+
+Tutte le sessioni sono a batteria (linea AC assente, 69% → 66%). La zona termica ACPI non espone letture e LibreHardwareMonitor non era in esecuzione: temperatura e potenza del pacchetto restano senza dati (`source: none`); il percorso `--sensors lhm` è stato esercitato ed è pronto per sessioni future. Occupazione CPU media del monitor: sweep A 39% (max 64%), B 29% (42%), tune A 70% (92%), B 57% (92%). Sessioni esplorative a batteria; nessuna modifica alla policy dei thread.
+
+### Calibrazione a 27 giri, rotazione completa
+
+Mediane in ms per 8.388.608 elementi, sessioni [A](benchmarks/threads-reps-p14s-a.json) e [B](benchmarks/threads-reps-p14s-b.json) con ordine invertito.
+
+| Passi | Seriale A/B | 2 | 4 | 6 | 8 | 12 | 16 |
+|---|---|---|---|---|---|---|---|
+|6|8,84 / 8,83|7,01 / 8,07|5,92 / 7,80|6,44 / 7,15|6,58 / 7,21|6,80 / 7,23|7,38 / 6,86|
+|16|12,59 / 12,57|8,90 / 9,07|6,87 / 8,50|6,81 / 7,65|6,83 / 7,34|7,24 / 7,91|7,49 / 8,01|
+
+Su 1.048.576 elementi i migliori restano 1–6 thread e il seriale compilato è competitivo: a sei passi il seriale fa 1,28/1,19 ms contro un migliore parallelo di 1,25/1,17 ms; a sedici 2,33/1,70 ms contro 1,35/1,46 ms. Errore assoluto massimo zero in tutte le forme.
+
+A 8.388.608 elementi il migliore cambia fra sessioni (A: 4 thread a sei passi, 6 a sedici; B: 16 e 8) e i livelli assoluti di B sono più alti del 10–15%. Nessun numero di thread vince in entrambe le sessioni.
+
+### Ricerca Optuna, 30 prove per forma
+
+Report [A](benchmarks/threads-tune-p14s-a.json) (seed 42) e [B](benchmarks/threads-tune-p14s-b.json) (seed 7), 5 giri per prova, errore massimo zero.
+
+| Forma | Migliore A | Migliore B | Secondo B |
+|---|---|---|---|
+|1048576 × 6|7 thread (0,63 ms)|7 (0,64)|6 (0,68)|
+|1048576 × 16|6 (0,59)|5 (0,74)|10 (0,77)|
+|8388608 × 6|16 (5,31)|7 (4,93)|10 (5,21)|
+|8388608 × 16|12 (5,29)|8 (4,88)|12 (4,99)|
+
+Il TPE ha campionato 13–14 dei 16 valori in 30 prove. Su 8.388.608 elementi i migliori cambiano fra seed (16 contro 7 a sei passi, 12 contro 8 a sedici), con i secondi posti entro il 4%.
+
+### Confronto fra metodiche
+
+Sulla stessa forma 8.388.608 × 16 della sessione A, alla stessa maschera: t6 6,81 contro 6,69 ms, t8 6,83 contro 6,42, t12 7,24 contro 5,46, t16 7,49 contro 6,29. I blocchi consecutivi della ricerca misurano un regime sostenuto fino al 25% più veloce della rotazione completa; il divario cresce sulle forme piccole. Il meccanismo (pool di thread attivo, frequenze sostenute, cache residente) è ipotesi da isolare, non misura. Le due metodiche rispondono a domande diverse e le loro mediane non vanno confrontate fra loro.
+
+Decisione: nessun numero universale di thread. Candidati provvisori per 8.388.608 elementi: 4–8 thread a rotazione, 7–12 a blocco; per 1.048.576 elementi 1–6. Prima di adottare una policy: ripetere con alimentatore collegato, sensore attivo e due sessioni indipendenti per metodo, isolando poi il meccanismo del divario fra blocchi e rotazione.
+
+### Conferma a alimentatore con sensori attivi (27/12/2026)
+
+Alimentatore collegato. LibreHardwareMonitor 0.9.6 (winget) avviato con elevazione: la GUI non pubblica il namespace WMI previsto, quindi le letture passano dal nuovo helper `benchmarks/lhm_live.ps1`, che carica `LibreHardwareMonitorLib.dll` con il driver WinRing0 e scrive un istantaneo JSON ogni 2 secondi; `--sensors lhm --snapshot` lo legge con controllo di freschezza. Sensori usati: "Core (Tctl/Tdie)" per la temperatura e "Package" per la potenza. Verifica: da 104 a 107 test; Ruff, format e Pyright puliti.
+
+Condizioni: batteria in carica (76% → 78%). Temperatura media 66 °C, massima 75 °C; potenza del pacchetto media 10,4–10,5 W, massima 11 W. Livelli stabili fra sessioni: nessun segno di riduzione di frequenza. Errore assoluto massimo zero.
+
+Mediane in ms per 8.388.608 elementi a 27 giri con rotazione completa, [A](benchmarks/threads-ac-p14s-a.json) e [B](benchmarks/threads-ac-p14s-b.json) con ordine invertito.
+
+| Passi | Seriale A/B | 2 | 4 | 6 | 8 | 12 | 16 |
+|---|---|---|---|---|---|---|---|
+|6|8,85 / 8,70|6,71 / 6,33|6,02 / 5,75|5,80 / 5,72|5,91 / 5,92|5,91 / 6,38|6,54 / 6,53|
+|16|12,79 / 13,07|8,27 / 8,40|6,51 / 6,47|6,04 / 6,10|6,29 / 6,47|6,31 / 6,80|7,14 / 6,70|
+
+A 8.388.608 elementi il parallelo a 6 thread è il migliore in entrambe le sessioni per entrambe le forme, con il secondo posto entro il 4%. Su 1.048.576 elementi i migliori sono 1–4 thread a sei passi (1,16/1,15 ms) e 4–6 a sedici (1,53/1,46 ms), con il seriale compilato vicino (1,18–2,93 ms).
+
+Ricerca Optuna a 30 prove, [A](benchmarks/threads-tune-ac-p14s-a.json) (seed 42) e [B](benchmarks/threads-tune-ac-p14s-b.json) (seed 7): miglior 7/8 thread a sei passi e 10/7 a sedici per 8.388.608 elementi, con i primi quattro candidati entro il 5%; su 1.048.576 elementi 7–8 thread nel regime a blocchi. Il divario fra blocchi consecutivi e rotazione resta (migliore a blocchi 5,0–5,4 ms contro 5,7–6,1 ms a rotazione) e conferma le due letture distinte del regime.
+
+Decisione: candidato di politica provvisoria 6 thread per 8.388.608 elementi e 1–4 per 1.048.576 elementi, da validare su un'applicazione reale prima dell'adozione. Le condizioni termiche e di alimentazione sono ora registrate in ogni report; il profilo automatico di matmul resta separato e invariato.
+
+### Validazione su applicazione reale: calcolo della pendenza di gold-digger (27/12/2026)
+
+`benchmarks/validate_slope.py` misura `calculate_slope` di gold-digger (commit b9f49a0), la catena reale `gradient → square → square → add → sqrt → arctan → degrees` su DEM 2D. La funzione viene estratta verbatim dal sorgente tramite AST senza eseguire le importazioni del modulo (rasterio, shapely e scipy restano fuori dal venv di misura); un kernel Numba fuso replica la stessa matematica in un solo passaggio con le differenze finite identiche a `np.gradient` (centrate all'interno, laterali al primo ordine sui bordi). DEM sintetici deterministici (seed 42, quote O(centinaia di metri), cella 10 m), 15 giri, un processo per numero di thread con ordine ascendente in [A](benchmarks/threads-app-p14s-a.json) e discendente in [B](benchmarks/threads-app-p14s-b.json). Errore assoluto massimo 7,6e-06 in tutte le forme (ulp di arctan in FP32), entro le tolleranze 1e-6/1e-5. Alimentatore collegato; sensori non attivi dopo l'incidente dell'interfaccia puntamento (vedi sotto).
+
+Mediane in ms della chiamata applicativa JIT completa (allocazione inclusa), sessioni A/B; in parentesi l'accelerazione contro il codice NumPy reale dello stesso processo.
+
+| Forma (elementi) | Seriale | t6 | t8 | t12 | t16 | Migliore |
+|---|---|---|---|---|---|---|
+|1024² (1,05M)|12,81 / 12,87|4,14 / 3,26|3,31 / 3,45|**2,51 / 2,62** (8,1× / 8,5×)|3,24 / 3,16|12 thread|
+|2048² (4,19M)|49,30 / 49,33|14,94 / 11,22|11,84 / 12,27|**9,78 / 9,20** (7,0× / 7,6×)|10,58 / 10,20|12 thread|
+|4096² (16,78M)|201,96 / 194,59|50,93 / 52,16|45,43 / 45,82|35,04 / 34,30|**32,92 / 28,85** (6,5× / 7,2×)|16 thread|
+
+Risultati. La politica dei 6 thread trovata sulle catene 1D **non si trasferisce** al carico reale: il lavoro reale preferisce 12 thread fino a 4,19 milioni di elementi e 16 thread a 16,78 milioni, in entrambe le sessioni. Ipotesi da isolare, non misura: lo stencil 2D rilegge tre righe contigue e riutilizza la cache per thread più a lungo, la catena 1D strema tre vettori senza riuso e incontra il muro di banda prima. L'accelerazione reale contro NumPy resta 4,5–8,5×.
+
+Artefatto di misurazione registrato: la baseline NumPy dello stesso processo peggiora nei figli a 12 e 16 thread (13,8 → 22,4 ms su 1024², in entrambe le sessioni), compatibile con l'attesa attiva dei worker OpenMP fra le prove; i confronti JIT restano validi perché intraprocesso. Nelle prossime misure separare la baseline in un processo senza OpenMP o impostare OMP_WAIT_POLICY=PASSIVE.
+
+Incidente operativamente rilevante: durante la stessa giornata il polling della GUI di LibreHardwareMonitor ha bloccato l'interfaccia di puntamento (TrackPoint e touchpad morti con dispositivi PnP sani: blocco dell'EC tipico dei ThinkPad); la GUI resta vietata su questa macchina e le letture termiche future passano solo dall'helper CPU-only. Il riavvio di ripristino è rimandato dall'operatore.
+
+Decisione: nessuna politica universale dei thread. Per la forma reale di gold-digger il candidato è 12 thread (fino a 4,19M elementi) e 16 (16,78M), da confermare su DEM reali e dentro `analyze_river` prima di introdurre l'integrazione in un solo chiamante con opzione esplicita e disattivazione, come da ciclo di lavoro. La politica 1D (6 thread a 8,39M) resta valida solo per catene 1D senza riuso.
+
+Registro narrativo della sessione (richieste, decisioni, successi e insuccessi) e catalogo SHA256 dei dati: [docs/sessioni/2026-12-27-settimo-incremento.md](docs/sessioni/2026-12-27-settimo-incremento.md) e [docs/indice.md](docs/indice.md).

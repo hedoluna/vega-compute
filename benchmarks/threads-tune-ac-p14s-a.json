@@ -1,0 +1,1032 @@
+{
+  "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+  "numpy": "2.5.5",
+  "numba": "0.68.1",
+  "optuna": "5.1.0",
+  "sampler": "TPESampler",
+  "seed": 42,
+  "trials": 30,
+  "reps": 5,
+  "environment": {
+    "ac_line": true,
+    "battery_percent": 77,
+    "cpu_load_pct": {
+      "min": 17.294685990338166,
+      "mean": 56.03821839691093,
+      "max": 88.46153846153845,
+      "samples": 45
+    },
+    "seconds": 45.508,
+    "sensors": {
+      "source": "lhm",
+      "temperature_c": {
+        "min": 64.25000762939453,
+        "mean": 66.38353035666726,
+        "max": 75.37500762939453,
+        "samples": 44
+      },
+      "power_w": {
+        "min": 9.493172645568848,
+        "mean": 10.546643235466696,
+        "max": 10.951058387756348,
+        "samples": 44
+      },
+      "ticks": 44,
+      "reader_errors": 0
+    }
+  },
+  "forms": {
+    "1048576": {
+      "6": {
+        "limit": 16,
+        "best_threads": 7,
+        "best_median_ns": 670200.0,
+        "trials": [
+          {
+            "params": {
+              "threads": 6
+            },
+            "value_ns": 722300.0,
+            "median_ns": 722300,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 16
+            },
+            "value_ns": 921400.0,
+            "median_ns": 921400,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 12
+            },
+            "value_ns": 798200.0,
+            "median_ns": 798200,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 10
+            },
+            "value_ns": 811700.0,
+            "median_ns": 811700,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 3
+            },
+            "value_ns": 848900.0,
+            "median_ns": 848900,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 3
+            },
+            "value_ns": 973600.0,
+            "median_ns": 973600,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 1
+            },
+            "value_ns": 1334200.0,
+            "median_ns": 1334200,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 14
+            },
+            "value_ns": 829200.0,
+            "median_ns": 829200,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 10
+            },
+            "value_ns": 805300.0,
+            "median_ns": 805300,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 12
+            },
+            "value_ns": 809800.0,
+            "median_ns": 809800,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 7
+            },
+            "value_ns": 670200.0,
+            "median_ns": 670200,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 7
+            },
+            "value_ns": 796000.0,
+            "median_ns": 796000,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 6
+            },
+            "value_ns": 721800.0,
+            "median_ns": 721800,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 7
+            },
+            "value_ns": 695400.0,
+            "median_ns": 695400,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 8
+            },
+            "value_ns": 798100.0,
+            "median_ns": 798100,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 5
+            },
+            "value_ns": 773600.0,
+            "median_ns": 773600,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 9
+            },
+            "value_ns": 715100.0,
+            "median_ns": 715100,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 4
+            },
+            "value_ns": 843000.0,
+            "median_ns": 843000,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 8
+            },
+            "value_ns": 719600.0,
+            "median_ns": 719600,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 1
+            },
+            "value_ns": 1219800.0,
+            "median_ns": 1219800,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 11
+            },
+            "value_ns": 733000.0,
+            "median_ns": 733000,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 9
+            },
+            "value_ns": 712800.0,
+            "median_ns": 712800,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 8
+            },
+            "value_ns": 707500.0,
+            "median_ns": 707500,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 7
+            },
+            "value_ns": 680000.0,
+            "median_ns": 680000,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 6
+            },
+            "value_ns": 793900.0,
+            "median_ns": 793900,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 4
+            },
+            "value_ns": 792100.0,
+            "median_ns": 792100,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 7
+            },
+            "value_ns": 720500.0,
+            "median_ns": 720500,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 5
+            },
+            "value_ns": 839300.0,
+            "median_ns": 839300,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 7
+            },
+            "value_ns": 805800.0,
+            "median_ns": 805800,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 5
+            },
+            "value_ns": 904300.0,
+            "median_ns": 904300,
+            "max_abs_error": 0.0
+          }
+        ]
+      },
+      "16": {
+        "limit": 16,
+        "best_threads": 7,
+        "best_median_ns": 697900.0,
+        "trials": [
+          {
+            "params": {
+              "threads": 6
+            },
+            "value_ns": 868300.0,
+            "median_ns": 868300,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 16
+            },
+            "value_ns": 898500.0,
+            "median_ns": 898500,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 12
+            },
+            "value_ns": 775600.0,
+            "median_ns": 775600,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 10
+            },
+            "value_ns": 735600.0,
+            "median_ns": 735600,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 3
+            },
+            "value_ns": 861100.0,
+            "median_ns": 861100,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 3
+            },
+            "value_ns": 927700.0,
+            "median_ns": 927700,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 1
+            },
+            "value_ns": 1718000.0,
+            "median_ns": 1718000,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 14
+            },
+            "value_ns": 811100.0,
+            "median_ns": 811100,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 10
+            },
+            "value_ns": 737000.0,
+            "median_ns": 737000,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 12
+            },
+            "value_ns": 746300.0,
+            "median_ns": 746300,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 8
+            },
+            "value_ns": 833000.0,
+            "median_ns": 833000,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 9
+            },
+            "value_ns": 784900.0,
+            "median_ns": 784900,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 10
+            },
+            "value_ns": 747100.0,
+            "median_ns": 747100,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 7
+            },
+            "value_ns": 784800.0,
+            "median_ns": 784800,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 11
+            },
+            "value_ns": 825400.0,
+            "median_ns": 825400,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 14
+            },
+            "value_ns": 817100.0,
+            "median_ns": 817100,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 5
+            },
+            "value_ns": 876700.0,
+            "median_ns": 876700,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 9
+            },
+            "value_ns": 825500.0,
+            "median_ns": 825500,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 13
+            },
+            "value_ns": 843000.0,
+            "median_ns": 843000,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 16
+            },
+            "value_ns": 866000.0,
+            "median_ns": 866000,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 11
+            },
+            "value_ns": 795800.0,
+            "median_ns": 795800,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 12
+            },
+            "value_ns": 871900.0,
+            "median_ns": 871900,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 10
+            },
+            "value_ns": 785200.0,
+            "median_ns": 785200,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 8
+            },
+            "value_ns": 781800.0,
+            "median_ns": 781800,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 14
+            },
+            "value_ns": 803100.0,
+            "median_ns": 803100,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 12
+            },
+            "value_ns": 843400.0,
+            "median_ns": 843400,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 10
+            },
+            "value_ns": 806200.0,
+            "median_ns": 806200,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 7
+            },
+            "value_ns": 697900.0,
+            "median_ns": 697900,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 5
+            },
+            "value_ns": 1010400.0,
+            "median_ns": 1010400,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 7
+            },
+            "value_ns": 813200.0,
+            "median_ns": 813200,
+            "max_abs_error": 0.0
+          }
+        ]
+      }
+    },
+    "8388608": {
+      "6": {
+        "limit": 16,
+        "best_threads": 7,
+        "best_median_ns": 5062900.0,
+        "trials": [
+          {
+            "params": {
+              "threads": 6
+            },
+            "value_ns": 5173200.0,
+            "median_ns": 5173200,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 16
+            },
+            "value_ns": 6004100.0,
+            "median_ns": 6004100,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 12
+            },
+            "value_ns": 5303400.0,
+            "median_ns": 5303400,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 10
+            },
+            "value_ns": 5545500.0,
+            "median_ns": 5545500,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 3
+            },
+            "value_ns": 6067500.0,
+            "median_ns": 6067500,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 3
+            },
+            "value_ns": 5591400.0,
+            "median_ns": 5591400,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 1
+            },
+            "value_ns": 8414400.0,
+            "median_ns": 8414400,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 14
+            },
+            "value_ns": 5793900.0,
+            "median_ns": 5793900,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 10
+            },
+            "value_ns": 5391400.0,
+            "median_ns": 5391400,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 12
+            },
+            "value_ns": 5545300.0,
+            "median_ns": 5545300,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 7
+            },
+            "value_ns": 5062900.0,
+            "median_ns": 5062900,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 7
+            },
+            "value_ns": 5290200.0,
+            "median_ns": 5290200,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 6
+            },
+            "value_ns": 5319900.0,
+            "median_ns": 5319900,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 7
+            },
+            "value_ns": 5442000.0,
+            "median_ns": 5442000,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 5
+            },
+            "value_ns": 5517400.0,
+            "median_ns": 5517400,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 9
+            },
+            "value_ns": 5850500.0,
+            "median_ns": 5850500,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 4
+            },
+            "value_ns": 5968600.0,
+            "median_ns": 5968600,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 1
+            },
+            "value_ns": 8935400.0,
+            "median_ns": 8935400,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 8
+            },
+            "value_ns": 5379100.0,
+            "median_ns": 5379100,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 5
+            },
+            "value_ns": 5545200.0,
+            "median_ns": 5545200,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 11
+            },
+            "value_ns": 5917000.0,
+            "median_ns": 5917000,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 7
+            },
+            "value_ns": 5309200.0,
+            "median_ns": 5309200,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 8
+            },
+            "value_ns": 5252200.0,
+            "median_ns": 5252200,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 8
+            },
+            "value_ns": 5083100.0,
+            "median_ns": 5083100,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 9
+            },
+            "value_ns": 5290400.0,
+            "median_ns": 5290400,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 5
+            },
+            "value_ns": 5408500.0,
+            "median_ns": 5408500,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 6
+            },
+            "value_ns": 5357900.0,
+            "median_ns": 5357900,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 3
+            },
+            "value_ns": 5602000.0,
+            "median_ns": 5602000,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 8
+            },
+            "value_ns": 5335400.0,
+            "median_ns": 5335400,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 15
+            },
+            "value_ns": 5596600.0,
+            "median_ns": 5596600,
+            "max_abs_error": 0.0
+          }
+        ]
+      },
+      "16": {
+        "limit": 16,
+        "best_threads": 10,
+        "best_median_ns": 5405200.0,
+        "trials": [
+          {
+            "params": {
+              "threads": 6
+            },
+            "value_ns": 5703900.0,
+            "median_ns": 5703900,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 16
+            },
+            "value_ns": 6338300.0,
+            "median_ns": 6338300,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 12
+            },
+            "value_ns": 5809700.0,
+            "median_ns": 5809700,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 10
+            },
+            "value_ns": 5405200.0,
+            "median_ns": 5405200,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 3
+            },
+            "value_ns": 6906700.0,
+            "median_ns": 6906700,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 3
+            },
+            "value_ns": 6533100.0,
+            "median_ns": 6533100,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 1
+            },
+            "value_ns": 13159800.0,
+            "median_ns": 13159800,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 14
+            },
+            "value_ns": 5489400.0,
+            "median_ns": 5489400,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 10
+            },
+            "value_ns": 6005900.0,
+            "median_ns": 6005900,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 12
+            },
+            "value_ns": 6063100.0,
+            "median_ns": 6063100,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 8
+            },
+            "value_ns": 5730300.0,
+            "median_ns": 5730300,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 14
+            },
+            "value_ns": 5868500.0,
+            "median_ns": 5868500,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 16
+            },
+            "value_ns": 6581400.0,
+            "median_ns": 6581400,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 10
+            },
+            "value_ns": 5966000.0,
+            "median_ns": 5966000,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 13
+            },
+            "value_ns": 5554900.0,
+            "median_ns": 5554900,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 9
+            },
+            "value_ns": 5519100.0,
+            "median_ns": 5519100,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 7
+            },
+            "value_ns": 5723700.0,
+            "median_ns": 5723700,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 14
+            },
+            "value_ns": 5754900.0,
+            "median_ns": 5754900,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 11
+            },
+            "value_ns": 5657500.0,
+            "median_ns": 5657500,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 5
+            },
+            "value_ns": 5757000.0,
+            "median_ns": 5757000,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 14
+            },
+            "value_ns": 5811300.0,
+            "median_ns": 5811300,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 9
+            },
+            "value_ns": 5434500.0,
+            "median_ns": 5434500,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 8
+            },
+            "value_ns": 6106800.0,
+            "median_ns": 6106800,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 10
+            },
+            "value_ns": 5960200.0,
+            "median_ns": 5960200,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 12
+            },
+            "value_ns": 5808600.0,
+            "median_ns": 5808600,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 5
+            },
+            "value_ns": 5770500.0,
+            "median_ns": 5770500,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 8
+            },
+            "value_ns": 5452300.0,
+            "median_ns": 5452300,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 8
+            },
+            "value_ns": 5494500.0,
+            "median_ns": 5494500,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 6
+            },
+            "value_ns": 6116200.0,
+            "median_ns": 6116200,
+            "max_abs_error": 0.0
+          },
+          {
+            "params": {
+              "threads": 7
+            },
+            "value_ns": 5707200.0,
+            "median_ns": 5707200,
+            "max_abs_error": 0.0
+          }
+        ]
+      }
+    }
+  }
+}

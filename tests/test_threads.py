@@ -49,6 +49,10 @@ def test_sweep(tmp_path):
     assert all(
         len(s["samples_ns"]) == 3 and s["max_abs_error"] == 0 for s in row.values()
     )
+    environment = report["environment"]
+    assert environment["sensors"]["source"] == "none"
+    assert environment["sensors"]["temperature_c"] is None
+    assert environment["ac_line"] is None or isinstance(environment["ac_line"], bool)
 
 
 def test_restore_on_failure(monkeypatch):
