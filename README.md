@@ -1,6 +1,19 @@
 # Vega Compute
 
-Python library for choosing between NumPy and Vulkan on the P14s. The first operation available is 2D matrix multiplication, also repeated with a constant second operand.
+Small NumPy-first library — and the full measurement log behind it — answering one question: **on a modest laptop, when does a GPU API actually beat the CPU, and how many threads should you use?**
+
+## Findings (measured, not assumed)
+
+On the reference machine (Lenovo ThinkPad P14s Gen 1, Ryzen 7 PRO 4750U 8C/16T, Radeon Vega iGPU, Windows):
+
+- **For RAM-resident element-wise chains, the iGPU loses.** A numba-parallel fused CPU kernel beats the Vulkan/wgpu path once transfer cost is separated from kernel cost — the GPU "advantage" seen in naive benchmarks disappears when inputs and outputs live in host memory.
+- **The optimal thread count is load-shape specific on the same CPU.** 6 threads for 1D streaming chains at ~8M elements; 16 threads for a 2D slope stencil on real windows (4.6–6.2× vs NumPy); below ~1M elements the compiled serial kernel wins — don't parallelize.
+- **Measurement protocol silently decides winners.** The 2D "12 threads" optimum was an OpenMP artifact: with active worker spin-wait between reps, 12 wins; under passive wait or the libgomp default, 16 wins in both A/B sessions. Same code, same machine — different "truth".
+- **One-time JIT startup is a real cost.** ~1.2 s per process for the numba runtime; warm calls run 2.9 ms where NumPy takes ~16 ms. That's why the real-application integration behind `fused_slope` is opt-in and off by default.
+
+**These policies are machine- and load-specific.** The value is not "always use 16 threads" — it is the calibration procedure that finds the numbers for *your* machine in ~2 minutes. Everything below is reproducible: raw JSON sessions, SHA256 catalog, and the full decision log (including wrong turns) are in the repo.
+
+MIT licensed.
 
 ## Getting Started in PowerShell
 

@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "vega-compute"
 version = "0.1.0"
 requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Orlando Selenu" }]
 dependencies = ["numpy>=1.26"]
 [project.optional-dependencies]
 jit = ["numba==0.68.1"]
