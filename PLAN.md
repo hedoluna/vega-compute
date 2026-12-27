@@ -507,3 +507,33 @@ The crossover JSON is cataloged in [docs/indice.md](docs/indice.md). Session
 log: [docs/sessioni/2026-12-28-twelfth-increment.md](docs/sessioni/2026-12-28-twelfth-increment.md).
 
 Registro narrativo e catalogo aggiornati in docs/indice.md.
+
+## Thirteenth increment — public 1D chain API and PyPI metadata (2026-12-28)
+
+### `vega_compute.fused_chain`
+
+The library exposed the slope kernel only: the 1D chain — the flagship
+finding — had no consumer API. `fused_chain(x, y, steps, *, threads=None)`
+closes the gap with the same contract as `fused_slope`: automatic path reads
+the calibrated `chain_1d` policy (clamped to the limit) and runs the compiled
+parallel kernel; below `SERIAL_THRESHOLD` (1,048,576 elements, per the tenth
+increment) the compiled serial kernel runs and the pool is left untouched; an
+explicit count always selects the parallel kernel with strict validation; the
+Numba pool is restored even on error. Eight tests: NumPy parity (bitwise),
+explicit-versus-serial equality, pool untouched on the serial path, policy
+resolution spy (set + restore), validation matrix.
+
+### PyPI metadata
+
+`pyproject.toml` now carries description, readme, keywords, classifiers and
+project URLs; `pip wheel` builds `vega_compute-0.1.0-py3-none-any.whl` with
+the complete METADATA (verified by inspecting the wheel). Publishing to PyPI
+remains an owner decision (account, name, maintenance); once decided it is
+`python -m twine upload dist/*` — nothing else is missing.
+
+### Verification
+
+136 + 8 tests green, ruff check + format clean, pyright 0 errors, wheel build
+clean. External reviews (Codex, agy) on the diff before commit — results in
+the session log. Session log:
+[docs/sessioni/2026-12-28-thirteenth-increment.md](docs/sessioni/2026-12-28-thirteenth-increment.md).

@@ -5,10 +5,31 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "vega-compute"
 version = "0.1.0"
+description = "NumPy-first compute kernels with measured CPU/GPU and thread-count policies"
+readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Orlando Selenu" }]
+keywords = ["numpy", "numba", "benchmark", "vulkan", "wgpu", "threads", "gpu", "performance"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Topic :: System :: Benchmark",
+]
 dependencies = ["numpy>=1.26"]
+
+[project.urls]
+Homepage = "https://github.com/hedoluna/vega-compute"
+Repository = "https://github.com/hedoluna/vega-compute"
+Issues = "https://github.com/hedoluna/vega-compute/issues"
 [project.optional-dependencies]
 jit = ["numba==0.68.1"]
 vulkan = ["wgpu==0.33.0"]

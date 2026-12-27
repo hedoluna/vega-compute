@@ -52,7 +52,9 @@ def test_degenerate_shapes_rejected():
         slope.fused_slope(np.zeros((2, 1), dtype=np.float32), 1.0)
 
 
-def test_thread_resolution():
+def test_thread_resolution(tmp_path, monkeypatch):
+    # Isolated environment: the default policy must not depend on the machine.
+    monkeypatch.setenv("VEGA_COMPUTE_POLICY", str(tmp_path / "absent.json"))
     limit = slope.thread_limit()
     assert slope.resolve_threads(None) == min(slope.DEFAULT_THREADS, limit)
     assert slope.resolve_threads(1) == 1

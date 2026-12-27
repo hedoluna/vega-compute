@@ -211,6 +211,17 @@ module. The first call in a process pays the layer startup (≈1.2 s);
 warm calls pick the JIT cache back up from disk (2.9 ms at 1.28M elements
 versus ≈16 ms for the NumPy chain).
 
+The 1D chain ships the same contract as `fused_chain`: below ~1M elements the
+compiled serial kernel runs automatically (it wins there), above it the
+calibrated `chain_1d` policy applies.
+
+```python
+from vega_compute.fused_chain import fused_chain
+
+out = fused_chain(x, y, 6)  # auto: serial below 1M, calibrated policy above
+out = fused_chain(x, y, 6, threads=8)  # explicit count, strict validation
+```
+
 ## Related
 
 - [fft](https://github.com/hedoluna/fft) — FFT benchmarks and planning notes (open project).

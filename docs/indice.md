@@ -157,6 +157,14 @@ Calibration smoke on the P14s reproduced the documented policies in ~12 s
 (chain_1d → 6, stencil_2d → 16); the crossover sweep is on real hardware
 (Vega iGPU, AC power). The policy file stays user-local, not committed.
 
+## Code of the thirteenth increment (2026-12-28)
+
+| File | SHA256 | Bytes | Role |
+|---|---|---:|---|
+| src/vega_compute/fused_chain.py | `1ba792ae1675180072e9d2152d19d998a04a9e8f2034df1f7526d74b8f5f273d` | 2,061 | public 1D chain: serial below 1M, calibrated policy above, pool restored |
+| tests/test_fused_chain.py | `8d7295442eea5ba6902c93b064ac3cc8110d15e8bbec674bd577f72db2f90a20` | 3,157 | parity, pool spy, policy resolution, validation matrix |
+| docs/sessioni/2026-12-28-thirteenth-increment.md | `35e7d3011b910aa5678992772385b102783b8b8cc35da4f3ba35c9fff92f23de` | 2,276 | session log |
+
 The log hash must be recomputed and updated here after every change to it.
 This index does not include the hash of itself.
 
