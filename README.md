@@ -160,3 +160,37 @@ The report lists, per shape, `best_threads`, `best_median_ns`, and the individua
 ```
 
 The program measures `calculate_slope` from an external application, extracted verbatim from the source via AST without executing the module imports, with deterministic synthetic DEMs (seed 42). It compares the real NumPy code with a fused Numba kernel at 1, 2, 4, 6, 8, 12, and 16 threads, one process per thread count; `--reverse` reverses the candidate order. Every child records `environment` as in the other diagnostics. The extracted function must stay identical to the original source: any change to `calculate_slope` makes the measurements non-comparable.
+
+### Confirmation on the Real DEM Windows of `analyze_river`
+
+```powershell
+py -3.12 benchmarks\extract_real_dem.py --app-root <path\to\external-app>
+.venv\Scripts\python.exe benchmarks\validate_analyze_river.py --app-root <path\to\external-app> --sensors lhm --snapshot <snapshot.json> --output benchmarks\threads-ar-a.json
+.venv\Scripts\python.exe benchmarks\validate_analyze_river.py --app-root <path\to\external-app> --omp-wait default --reverse --output benchmarks\threads-ar-b.json
+```
+
+The extractor calls the external application's production path `clip_dem_to_bounds` for all the configured targets and writes the real clips to `benchmarks\data\analyze_river_real.npz`; it requires an environment with rasterio and geopandas (the external application's pins, present in the global Python 3.12: run it with `py -3.12`). The harness measures the same fused chain as `validate_slope.py` on those windows, with the cell of each one; `--windows` limits the windows, `--omp-wait passive` (default) sets `OMP_WAIT_POLICY=PASSIVE` in the children, `default` leaves the choice to libgomp. The result depends on the OpenMP wait protocol: compare only sessions with the same `--omp-wait`.
+
+## The Fused Slope Chain as a Library
+
+`vega_compute.slope` exposes the validated chain to integrators: the external application uses it behind the explicit `--fused-slope` option (only inside
+`generate_probability_map`, with a NumPy fallback when the library is not installed).
+
+```python
+from vega_compute.slope import fused_slope, resolve_threads
+
+slope = fused_slope(dem, cell_size)  # 16 threads by default
+slope = fused_slope(dem, cell_size, threads=8)
+resolve_threads(None)  # policy: min(16, limit), always validated
+```
+
+The policy is separate from the computation: `resolve_threads` validates and clamps,
+`fused_slope` allocates the output and restores the Numba mask even on error.
+Numba comes with the `jit` extra and is imported only in the paths that use the
+module. The first call in a process pays the layer startup (≈1.2 s);
+warm calls pick the JIT cache back up from disk (2.9 ms at 1.28M elements
+versus ≈16 ms for the NumPy chain).
+
+## Related
+
+- [fft](https://github.com/hedoluna/fft) — FFT benchmarks and planning notes (open project).

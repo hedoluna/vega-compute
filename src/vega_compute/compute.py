@@ -61,9 +61,7 @@ def matmul(a, b, backend="auto", *, tile=8, steps=1, profile=PROFILE):
     if a.ndim != 2 or b.ndim != 2 or a.shape[1] != b.shape[0]:
         raise ValueError("compatible 2D matrices are required")
     if type(steps) is not int or steps < 1 or (steps > 1 and b.shape[0] != b.shape[1]):
-        raise ValueError(
-            "steps deve essere positivo e B quadrata per prodotti ripetuti"
-        )
+        raise ValueError("steps must be positive and B square for repeated products")
 
     def cpu():
         out = a
@@ -96,6 +94,8 @@ def matmul(a, b, backend="auto", *, tile=8, steps=1, profile=PROFILE):
         if backend == "vulkan":
             raise
         warnings.warn(
-            f"Vulkan non disponibile, uso CPU: {exc}", RuntimeWarning, stacklevel=2
+            f"Vulkan unavailable, falling back to CPU: {exc}",
+            RuntimeWarning,
+            stacklevel=2,
         )
     return cpu()
