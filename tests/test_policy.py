@@ -67,12 +67,14 @@ def test_environment_variable_selects_file(tmp_path, monkeypatch):
 
 def test_slope_auto_resolution_uses_policy(tmp_path, monkeypatch):
     from vega_compute import slope
+    from vega_compute.threads import thread_limit
 
     monkeypatch.setenv(
         "VEGA_COMPUTE_POLICY",
         str(write_policy(tmp_path, {"stencil_2d": 4})),
     )
-    assert slope.resolve_threads(None) == min(4, slope.thread_limit())
-    assert slope.resolve_threads(9) == 9
+    limit = thread_limit()
+    assert slope.resolve_threads(None) == min(4, limit)
+    assert slope.resolve_threads(limit) == limit
     with pytest.raises(ValueError):
-        slope.resolve_threads(99999)
+        slope.resolve_threads(limit + 1)

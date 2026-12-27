@@ -27,9 +27,10 @@ def power_status():
 
     class _Status(ctypes.Structure):
         _fields_ = [
-            ("ac_line", ctypes.c_byte),
-            ("battery_flag", ctypes.c_byte),
-            ("battery_percent", ctypes.c_byte),
+            # Unsigned: the API's "unknown" is 255, which c_byte reads as -1.
+            ("ac_line", ctypes.c_ubyte),
+            ("battery_flag", ctypes.c_ubyte),
+            ("battery_percent", ctypes.c_ubyte),
             ("system_status_flag", ctypes.c_byte),
             ("battery_life", ctypes.c_ulong),
             ("battery_full_life", ctypes.c_ulong),
