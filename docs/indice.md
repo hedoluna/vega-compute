@@ -1,6 +1,6 @@
 # Data index and SHA256 catalog
 
-Catalog of the artifacts from the December 27–28, 2026 sessions (increments 7–14).
+Catalog of the artifacts from the December 27–28, 2026 sessions (increments 7–14 and release 0.2.0).
 The naming scheme follows the repository conventions: raw samples live in
 `benchmarks/` as `<topic>-p14s-<session>.json` with `<session>` = `a` (ascending
 order) or `b` (descending order); the code lives in `src/vega_compute/<module>.py`
@@ -168,6 +168,16 @@ Calibration smoke on the P14s reproduced the documented policies in ~12 s
 The log hash must be recomputed and updated here after every change to it.
 This index does not include the hash of itself.
 
+## Release 0.2.0 — 2026-12-28
+
+The release files are distributed on [PyPI](https://pypi.org/project/vega-compute/0.2.0/#files), not stored in Git. These checksums identify the uploaded files, not a future rebuild.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Release record](sessioni/2026-12-28-release-0.2.0.md) | `5449699491b5000c6295581446f00301ec0b2603d5c3057bd7093763a4cc3493` | 5,217 |
+| `vega_compute-0.2.0-py3-none-any.whl` | `20de8f16e9e070c6535dfc56ae6cd7422e6b4f3270bdc849ba7eab85d0987e65` | 51,108 |
+| `vega_compute-0.2.0.tar.gz` | `9df4071208c472194a85b022ee65e16f044e4b3c172ab597a2bf11c2fdfaa11c` | 62,432 |
+
 ## Not indexed
 
 - `profiles/` is gitignored: it holds local calibration profiles and
@@ -189,8 +199,12 @@ This index does not include the hash of itself.
   [docs/sessioni/2026-12-27-seventh-increment.md](sessioni/2026-12-27-seventh-increment.md),
   [docs/sessioni/2026-12-27-eighth-increment.md](sessioni/2026-12-27-eighth-increment.md),
   [docs/sessioni/2026-12-27-ninth-increment.md](sessioni/2026-12-27-ninth-increment.md),
-  [docs/sessioni/2026-12-27-tenth-increment.md](sessioni/2026-12-27-tenth-increment.md)
-  and [docs/sessioni/2026-12-27-eleventh-increment.md](sessioni/2026-12-27-eleventh-increment.md).
+  [docs/sessioni/2026-12-27-tenth-increment.md](sessioni/2026-12-27-tenth-increment.md),
+  [docs/sessioni/2026-12-27-eleventh-increment.md](sessioni/2026-12-27-eleventh-increment.md),
+  [calibration, 1D crossover and CI](sessioni/2026-12-28-twelfth-increment.md),
+  [1D API and packaging](sessioni/2026-12-28-thirteenth-increment.md),
+  [2D filter results](sessioni/2026-12-28-fourteenth-increment.md)
+  and [release decisions and verification](sessioni/2026-12-28-release-0.2.0.md).
 - Program usage: [README.md](../README.md).
 
 ## Weighted 2D filter (2026-12-28)

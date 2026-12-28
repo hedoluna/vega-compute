@@ -1,5 +1,10 @@
 # Vega Compute on the P14s
 
+**Release checkpoint, 2026-12-28:** [0.2.0 on PyPI](https://pypi.org/project/vega-compute/0.2.0/)
+was published and tested in a clean environment. Earlier references to publication
+as a pending decision are historical. Start with the [release record](docs/sessioni/2026-12-28-release-0.2.0.md)
+for decisions, failed attempts, verification and the limits of the measurements.
+
 ## Proposed Decision
 
 Optimize the total time of the recurring workloads across the local projects. Start from two linked measurements. The first locates where time is lost on the P14s. The second measures how much that cost weighs on a real OCR page. Keep NumPy as the numerical reference and RapidOCR with DirectML as the application reference. Use Vulkan for the experiments and evaluate OpenCL with a contained trial.
