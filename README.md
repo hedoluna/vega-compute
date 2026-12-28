@@ -1,25 +1,57 @@
 # Vega Compute
 
 [![CI](https://github.com/hedoluna/vega-compute/actions/workflows/ci.yml/badge.svg)](https://github.com/hedoluna/vega-compute/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/vega-compute.svg)](https://pypi.org/project/vega-compute/)
 
-Small NumPy-first library — and the full measurement log behind it — answering one question: **on a modest laptop, when does a GPU API actually beat the CPU, and how many threads should you use?**
+Vega Compute is a NumPy-first library for measuring CPU and GPU performance on your own machine. It includes compiled kernels for 1D chains, terrain slope and weighted 2D filters.
+
+On my laptop, the compiled CPU beat the integrated GPU in the 1D chain sweep. Eight passes of a 3×3 box filter on a 2048×2048 grid told a different story: **64.8 ms** on the GPU with the input already on the device and one final read, **96.2 ms** with a round trip per pass, and **98.2 ms** on the 16-thread CPU.
+
+## Install from PyPI
+
+Use Python 3.11 or newer. For NumPy matrix multiplication alone, `python -m pip install vega-compute` installs the [base package](https://pypi.org/project/vega-compute/). For the compiled CPU kernels and thread calibration, install the `jit` extra:
+
+```sh
+python -m pip install "vega-compute[jit]"
+python -m vega_compute.calibrate
+```
+
+Calibration benchmarks a 1D chain and a 2D slope kernel, then writes the selected thread counts to `~/.vega_compute/policy.json`. To try it without replacing your active policy, pass `--output trial.json`.
+
+```python
+import numpy as np
+from vega_compute import fused_stencil
+
+grid = np.arange(20, dtype=np.float32).reshape(4, 5)
+offsets = np.array([[0, -1], [0, 0], [0, 1]])
+smooth = fused_stencil(grid, offsets, np.array([0.25, 0.5, 0.25]))
+print(smooth[0])  # [0.25 1.   2.   3.   3.75]
+```
+
+To reproduce the **2D crossover** on a Vulkan-capable GPU, run:
+
+```sh
+python -m pip install "vega-compute[jit,vulkan]"
+python -m vega_compute.stencil_gpu --output profiles/stencil.json
+```
+
+The report includes raw timings for NumPy, compiled CPU and both GPU paths. Compare it with the [reference run](https://github.com/hedoluna/vega-compute/blob/main/benchmarks/crossover-2d-gpu-p14s.json) and the [measurement notes](https://github.com/hedoluna/vega-compute/blob/main/docs/sessioni/2026-12-28-fourteenth-increment.md).
 
 ## Findings (measured, not assumed)
 
 On the reference machine (Lenovo ThinkPad P14s Gen 1, Ryzen 7 PRO 4750U 8C/16T, Radeon Vega iGPU, Windows):
 
 - **For RAM-resident element-wise chains, the iGPU loses.** A numba-parallel fused CPU kernel beats the Vulkan/wgpu path once transfer cost is separated from kernel cost — the GPU "advantage" seen in naive benchmarks disappears when inputs and outputs live in host memory.
-- **The optimal thread count is load-shape specific on the same CPU.** 6 threads for 1D streaming chains at ~8M elements; 16 threads for a 2D slope stencil on real windows (4.6–6.2× vs NumPy); below ~1M elements the compiled serial kernel wins — don't parallelize.
-- **Measurement protocol silently decides winners.** The 2D "12 threads" optimum was an OpenMP artifact: with active worker spin-wait between reps, 12 wins; under passive wait or the libgomp default, 16 wins in both A/B sessions. Same code, same machine — different "truth".
-- **A fused CPU chain is flat in steps.** One memory pass regardless of depth: 5.4–5.8 ms at 8M elements for 1 to 16 dependent updates. The resident iGPU starts ~3 ms above it at every size (dispatch overhead) and never catches the calibrated CPU chain in this range — it only beats NumPy from 8–16 dependent steps at ≥ 4M elements.
-- **Repeated neighborhood filters can favor the iGPU.** Eight 3×3 box passes on a 2048² grid took 64.8 ms with input already resident and a single final read, versus 98.2 ms on the 16-thread CPU. Transferring on every pass took 96.2 ms. [Raw measurements](https://github.com/hedoluna/vega-compute/blob/main/benchmarks/crossover-2d-gpu-p14s.json).
+- **Thread counts depend on the workload.** The 1D streaming chain favored 6 threads at ~8M elements. The slope kernel favored 16 on large terrain grids (4.6–6.2× vs NumPy). Below 1,048,576 elements the 1D API defaults to serial JIT.
+- **OpenMP wait policy mattered.** The early 12-thread result for slope did not hold under passive wait. The later tests on real terrain grids favored 16 threads under both passive and default wait policies.
+- **Repeated filters can favor the iGPU.** For the 3×3 box average, the first tested depth where the resident GPU median beat the compiled CPU was 8 passes at 512² and 4 at 1024² and 2048². No win through 8 passes at 256². The lead at 2048² and 4 passes was under 1% in this session.
 - **One-time JIT startup is a real cost.** ~1.2 s per process for the numba runtime; warm calls run 2.9 ms where NumPy takes ~16 ms. That's why the real-application integration behind `fused_slope` is opt-in and off by default.
 
-**These policies are machine- and load-specific.** The value is not "always use 16 threads" — it is the calibration procedure that finds the numbers for *your* machine in ~2 minutes. Everything below is reproducible: raw JSON sessions, SHA256 catalog, and the full decision log (including wrong turns) are in the repo.
+**These are measurements on one machine, not universal thresholds.** The repository includes raw JSON sessions, a SHA256 catalog and the decision log.
 
 MIT licensed.
 
-## Getting Started in PowerShell
+## Development from a checkout (PowerShell)
 
 ```powershell
 py -3.13 -m venv .venv
@@ -48,33 +80,27 @@ d = compute.matmul(a, b, steps=6)  # six successive right multiplications by b
 
 ## Weighted 2D stencils
 
-Install `.[jit]` to use the compiled kernels. `fused_stencil` sums weighted
-samples at integer **(row, column)** offsets. Out-of-bounds samples use the
+`fused_stencil` sums weighted samples at integer **(row, column)** offsets.
+Out-of-bounds samples use the
 nearest edge. Inputs are converted to contiguous FP32. Like `fused_slope`,
 it reads the `stencil_2d` policy unless you pass `threads=`. This is a
 starting point calibrated on slope, not a measured optimum for every filter.
 
 ```python
 import numpy as np
-from vega_compute import fused_chain, fused_slope, fused_stencil
+from vega_compute import fused_slope, fused_stencil
 
-grid = np.arange(20, dtype=np.float32).reshape(4, 5)
-offsets = np.array([[0, -1], [0, 0], [0, 1]])
-smooth = fused_stencil(grid, offsets, np.array([0.25, 0.5, 0.25]))
+grid = np.random.default_rng(42).random((512, 512), dtype=np.float32)
+offsets = np.array([(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)])
+smooth = fused_stencil(grid, offsets, np.full(9, 1 / 9, dtype=np.float32))
 slope = fused_slope(smooth, 10.0)
-out = fused_chain(smooth.ravel(), slope.ravel(), 3)
 ```
 
 Slope is a nonlinear stencil with one-sided boundary differences, not a
 weighted sum. It shares thread selection and restoration with the linear
-kernel. The 2D diagnostic below measures a **3×3 box average**, not slope:
-
-```sh
-python -m vega_compute.stencil_gpu --output profiles/stencil.json
-```
-
-Install `.[jit,vulkan]` for the diagnostic. Each repetition starts from the
-same grid. `gpu_resident` excludes the initial upload and reads back once;
+kernel. The 2D diagnostic measures a **3×3 box average**, not slope.
+Each repetition starts from the same grid.
+`gpu_resident` excludes the initial upload and reads back once;
 `gpu_roundtrip` includes upload and readback at every step. Both are synchronized
 host times, not shader timestamps. `crossover` and `roundtrip_crossover`
 report the first **tested** depth at which the median beats each CPU reference,
