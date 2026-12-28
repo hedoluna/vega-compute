@@ -1,9 +1,10 @@
 # Vega Compute on the P14s
 
-**Release checkpoint, 2026-12-28:** [0.2.0 on PyPI](https://pypi.org/project/vega-compute/0.2.0/)
-was published and tested in a clean environment. Earlier references to publication
-as a pending decision are historical. Start with the [release record](docs/sessioni/2026-12-28-release-0.2.0.md)
-for decisions, failed attempts, verification and the limits of the measurements.
+**Release checkpoint, 2026-12-28:** [0.3.0 on PyPI](https://pypi.org/project/vega-compute/0.3.0/)
+was published and checked in a clean environment. Start with the
+[0.3.0 record](docs/sessioni/2026-12-28-release-0.3.0.md); the
+[0.2.0 record](docs/sessioni/2026-12-28-release-0.2.0.md) keeps the earlier
+decisions. References to publication as a pending decision are historical.
 
 ## Proposed Decision
 
@@ -643,4 +644,3 @@ PyOpenCL dependency out of the public backend API. Details, commands and
 limitations are in the [follow-up session record](docs/sessioni/2026-12-28-opencl-vulkan.md).
 The hardware integration test is marked `gpu` and excluded from CI runners
 without guaranteed adapters.
-

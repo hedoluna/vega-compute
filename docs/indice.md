@@ -280,6 +280,15 @@ not controlled. Hashes use LF.
 | [Fresh-process session B](../benchmarks/opencl-vulkan-p14s-2026-12-28-cold-final-b.json) | `227e1a576a394056412c1abe1dac9f14c9bda8d6f4bcf33048af17a5ae6b114f` | 3,547 |
 | [Session record](sessioni/2026-12-28-opencl-vulkan.md) | `b0ad2a7243e2d3e8c75e726dff3cb49ce6f65989afcd5a6df541b2d282807cf9` | 7,120 |
 
+## Release 0.3.0 — 2026-12-28
+
+Files are on [PyPI](https://pypi.org/project/vega-compute/0.3.0/#files); the
+record lists their checksums. Hashes use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Release record](sessioni/2026-12-28-release-0.3.0.md) | `86c4773d1d0bc6f7e3dec0e0176658a807058ce88a5dd029ce7a958911058c15` | 2,316 |
+
 ## Base-install smoke check
 
 The CI base-install matrix installs without extras, verifies they remain lazily
