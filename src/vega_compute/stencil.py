@@ -10,9 +10,11 @@ differences, not replicated samples.
 """
 
 from functools import cache
+from importlib.util import find_spec
 
 import numpy as np
 
+from .chain import validate_steps
 from .slope import _run_stencil
 
 
@@ -47,9 +49,10 @@ def validate_offsets(
 
 
 def numpy_stencil(
-    grid: np.ndarray, offsets: np.ndarray, weights: np.ndarray
+    grid: np.ndarray, offsets: np.ndarray, weights: np.ndarray, *, steps: int = 1
 ) -> np.ndarray:
     """Vectorized reference: clamped shifted views, the kernel's exact semantics."""
+    validate_steps(steps)
     offsets, weights = validate_offsets(offsets, weights)
     grid = _grid(grid)
     height, width = grid.shape
@@ -57,12 +60,44 @@ def numpy_stencil(
     shifts = np.clip(offsets, (1 - height, 1 - width), (height - 1, width - 1))
     top, left = np.maximum(0, -shifts.min(axis=0))
     bottom, right = np.maximum(0, shifts.max(axis=0))
-    padded = np.pad(grid, ((top, bottom), (left, right)), mode="edge")
-    out = np.zeros_like(grid)
-    for (row, col), weight in zip(shifts, weights, strict=True):
-        i, j = top + row, left + col
-        out += weight * padded[i : i + height, j : j + width]
-    return out
+    for _ in range(steps):
+        padded = np.pad(grid, ((top, bottom), (left, right)), mode="edge")
+        grid = np.zeros_like(grid)
+        for (row, col), weight in zip(shifts, weights, strict=True):
+            i, j = top + row, left + col
+            grid += weight * padded[i : i + height, j : j + width]
+    return grid
+
+
+def stencil(
+    grid,
+    offsets,
+    weights,
+    *,
+    steps: int = 1,
+    backend: str = "auto",
+    threads: int | None = None,
+) -> np.ndarray:
+    """Apply a replicated-edge FP32 filter, returning the final host grid.
+
+    Auto prefers the compiled CPU when installed. Vulkan is explicit and
+    transfers the grid only once in each direction, regardless of pass count.
+    """
+    validate_steps(steps)
+    if backend == "auto":
+        backend = "cpu" if find_spec("numba") is not None else "numpy"
+    if backend == "cpu":
+        return fused_stencil(grid, offsets, weights, steps=steps, threads=threads)
+    if threads is not None:
+        raise ValueError("threads requires the compiled CPU backend")
+    if backend == "numpy":
+        return numpy_stencil(grid, offsets, weights, steps=steps)
+    if backend == "vulkan":
+        from .stencil_gpu import from_host
+
+        offsets, weights = validate_offsets(offsets, weights)
+        return from_host(_grid(grid), offsets, weights, steps)
+    raise ValueError("backend must be auto, numpy, cpu or vulkan")
 
 
 def fused_stencil(
@@ -70,11 +105,15 @@ def fused_stencil(
     offsets: np.ndarray,
     weights: np.ndarray,
     *,
+    steps: int = 1,
     threads=None,
 ) -> np.ndarray:
-    """Full application stencil: allocation included, pool restored."""
+    """Apply successive CPU passes with at most two output grids."""
+    validate_steps(steps)
     offsets, weights = validate_offsets(offsets, weights)
-    return _run_stencil(_stencil_kernel(), _grid(grid), threads, offsets, weights)
+    return _run_stencil(
+        _stencil_kernel(), _grid(grid), threads, offsets, weights, steps=steps
+    )
 
 
 @cache

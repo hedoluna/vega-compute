@@ -3,7 +3,8 @@
 A stencil pass reads the full previous output, so passes cannot be fused into
 one dispatch: the depth dimension is sequential dispatches. ``resident`` keeps
 the ping-pong buffers on the GPU across all passes and reads once; ``roundtrip``
-uploads and reads back on every pass. The crossover answers the same question
+uploads and reads back on every pass. ``upload_once`` starts from a host grid
+and reads only the final result. The crossover answers the same question
 as the 1D module on the 2D family: at which size and depth does the integrated
 GPU beat the calibrated CPU?
 """
@@ -12,8 +13,9 @@ import argparse
 import json
 import platform
 import struct
-from functools import partial
+from functools import lru_cache, partial
 from pathlib import Path
+from threading import Lock
 
 import numpy as np
 
@@ -69,131 +71,158 @@ def _params_bytes(
     return bytes(data)
 
 
-class StencilPass:
-    """Ping-pong GPU stencil: resident passes or full roundtrips per step."""
+@lru_cache(maxsize=1)
+def _pipeline(device):
+    return device.create_compute_pipeline(
+        layout="auto",
+        compute={
+            "module": device.create_shader_module(code=SHADER),
+            "entry_point": "main",
+        },
+    )
 
-    def __init__(
-        self, device, grid: np.ndarray, offsets: np.ndarray, weights: np.ndarray
-    ):
+
+class _Workspace:
+    """Two device buffers; host input is never retained by the cache."""
+
+    def __init__(self, device, shape, params):
+        from wgpu import BufferUsage as U
+
+        self.d = device
+        self.height, self.width = shape
+        size = self.height * self.width * 4
+        if max(shape) > device.limits[
+            "max-compute-workgroups-per-dimension"
+        ] * WORKGROUP_SIDE or size > min(
+            device.limits["max-buffer-size"],
+            device.limits["max-storage-buffer-binding-size"],
+        ):
+            raise ValueError("Grid exceeds Vulkan buffer or dispatch limits")
+        self.groups = (
+            (self.width + WORKGROUP_SIDE - 1) // WORKGROUP_SIDE,
+            (self.height + WORKGROUP_SIDE - 1) // WORKGROUP_SIDE,
+        )
+        self.pipe = _pipeline(device)
+        self.buffers = [
+            device.create_buffer(size=size, usage=U.STORAGE | U.COPY_DST | U.COPY_SRC)
+            for _ in range(2)
+        ]
+        self.uniform = device.create_buffer_with_data(data=params, usage=U.UNIFORM)
+        a, b = self.buffers
+        self.bindings = (self._bind(a, b), self._bind(b, a))
+
+    def _bind(self, src, dst):
+        return self.d.create_bind_group(
+            layout=self.pipe.get_bind_group_layout(0),
+            entries=[
+                {
+                    "binding": i,
+                    "resource": {"buffer": buf, "size": buf.size, "offset": 0},
+                }
+                for i, buf in enumerate((src, dst, self.uniform))
+            ],
+        )
+
+    def _run(self, steps: int, first_binding) -> np.ndarray:
+        enc = self.d.create_command_encoder()
+        cp = enc.begin_compute_pass()
+        cp.set_pipeline(self.pipe)
+        for i in range(steps):
+            cp.set_bind_group(0, self.bindings[i % 2] if i else first_binding)
+            cp.dispatch_workgroups(*self.groups)
+        cp.end()
+        self.d.queue.submit([enc.finish()])
+        raw = self.d.queue.read_buffer(self.buffers[steps % 2])
+        return np.frombuffer(raw, dtype=np.float32).reshape(self.height, self.width)
+
+    def upload_once(self, steps: int, grid: np.ndarray) -> np.ndarray:
+        """One input upload and one final host read, with no intermediate copies."""
+        validate_steps(steps)
+        current = np.ascontiguousarray(grid, dtype=np.float32)
+        if current.shape != (self.height, self.width):
+            raise ValueError("Grid shape differs from the original input")
+        self.d.queue.write_buffer(self.buffers[0], 0, current)
+        return self._run(steps, self.bindings[0])
+
+
+_workspace = lru_cache(maxsize=1)(_Workspace)
+_lock = Lock()
+
+
+def from_host(grid, offsets, weights, steps):
+    """Run validated inputs on the shared, serialized workspace."""
+    from .gpu import device
+
+    params = _params_bytes(offsets, weights, grid.shape[1], grid.shape[0])
+    with _lock:
+        return _workspace(device(), grid.shape, params).upload_once(steps, grid)
+
+
+class StencilPass(_Workspace):
+    """Diagnostics keep an extra immutable input for the resident baseline."""
+
+    def __init__(self, device, grid, offsets, weights):
+        from wgpu import BufferUsage as U
+
         if (
             grid.ndim != 2
             or grid.dtype != np.float32
             or not grid.flags.c_contiguous
             or min(grid.shape) < 1
-            or max(grid.shape)
-            > device.limits["max-compute-workgroups-per-dimension"] * WORKGROUP_SIDE
-            or grid.nbytes
-            > min(
-                device.limits["max-buffer-size"],
-                device.limits["max-storage-buffer-binding-size"],
-            )
         ):
-            raise ValueError(
-                "FP32 contiguous 2D grids within dispatch limits are required"
-            )
+            raise ValueError("Non-empty FP32 contiguous 2D grids are required")
         offsets, weights = validate_offsets(offsets, weights)
-        from wgpu import BufferUsage as U
-
-        self.d = device
-        self.height, self.width = grid.shape
-        self.params = _params_bytes(offsets, weights, self.width, self.height)
-        self.groups = (
-            (self.width + WORKGROUP_SIDE - 1) // WORKGROUP_SIDE,
-            (self.height + WORKGROUP_SIDE - 1) // WORKGROUP_SIDE,
-        )
-        self.pipe = device.create_compute_pipeline(
-            layout="auto",
-            compute={
-                "module": device.create_shader_module(code=SHADER),
-                "entry_point": "main",
-            },
-        )
-        self.buffers = [
-            device.create_buffer(
-                size=grid.nbytes, usage=U.STORAGE | U.COPY_DST | U.COPY_SRC
-            )
-            for _ in range(3)
-        ]
-        # The resident scenario starts with the data already on the GPU.
-        self.d.queue.write_buffer(self.buffers[0], 0, grid)
-        self.uniform = device.create_buffer(
-            size=len(self.params), usage=U.UNIFORM | U.COPY_DST
-        )
-        self.d.queue.write_buffer(self.uniform, 0, self.params)
-        # The input never becomes a destination, even across mixed calls.
-        seed, a, b = self.buffers
-        pairs = [(seed, a), (a, b), (b, a)]
-        self.bindings = [
-            self.d.create_bind_group(
-                layout=self.pipe.get_bind_group_layout(0),
-                entries=[
-                    {
-                        "binding": i,
-                        "resource": {"buffer": buf, "size": buf.size, "offset": 0},
-                    }
-                    for i, buf in enumerate([src, dst, self.uniform])
-                ],
-            )
-            for src, dst in pairs
-        ]
-
-    def _run(self, steps: int, *, from_host: bool = False) -> np.ndarray:
-        enc = self.d.create_command_encoder()
-        cp = enc.begin_compute_pass()
-        cp.set_pipeline(self.pipe)
-        src = 1 if from_host else 0
-        for _ in range(steps):
-            cp.set_bind_group(0, self.bindings[src])
-            cp.dispatch_workgroups(*self.groups)
-            src = 2 if src == 1 else 1
-        cp.end()
-        self.d.queue.submit([enc.finish()])
-        raw = self.d.queue.read_buffer(self.buffers[src])
-        return np.frombuffer(raw, dtype=np.float32).reshape(self.height, self.width)
+        params = _params_bytes(offsets, weights, grid.shape[1], grid.shape[0])
+        super().__init__(device, grid.shape, params)
+        seed = device.create_buffer_with_data(data=grid, usage=U.STORAGE)
+        self._resident_binding = self._bind(seed, self.buffers[1])
 
     def resident(self, steps: int) -> np.ndarray:
         """Start from the immutable device input; read back only the last pass."""
         validate_steps(steps)
-        return self._run(steps)
+        return self._run(steps, self._resident_binding)
 
     def roundtrip(self, steps: int, grid: np.ndarray) -> np.ndarray:
         """One upload, dispatch and full read per pass."""
         validate_steps(steps)
-        current = np.ascontiguousarray(grid, dtype=np.float32)
-        if current.shape != (self.height, self.width):
-            raise ValueError("Grid shape differs from the original input")
         for _ in range(steps):
-            self.d.queue.write_buffer(self.buffers[1], 0, current)
-            current = self._run(1, from_host=True)
-        return current
+            grid = self.upload_once(1, grid)
+        return grid
 
 
-def _repeat(operation, grid, steps):
-    for _ in range(steps):
-        grid = operation(grid)
-    return grid
+def box_filter():
+    offsets = np.array(
+        [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1]],
+        dtype=np.int64,
+    )
+    return offsets, np.full(len(offsets), 1 / len(offsets), dtype=np.float32)
 
 
 def benchmark_2d(
-    device, side: int, steps_list, reps: int, offsets, weights, threads: int
+    device, side: int, steps_list, reps: int, offsets, weights, threads: int | None
 ):
-    """Synchronized application times including the final host read, not device timestamps."""
+    """Host times. Omit Vulkan or JIT runners if device or threads is None."""
     from .probe import measure
 
     grid = np.random.default_rng(42).random((side, side), dtype=np.float32)
-    job = StencilPass(device, grid, offsets, weights)
-    baseline = partial(numpy_stencil, offsets=offsets, weights=weights)
-    compiled = partial(fused_stencil, offsets=offsets, weights=weights, threads=threads)
+    job = StencilPass(device, grid, offsets, weights) if device is not None else None
     results = {}
     for steps in steps_list:
         validate_steps(steps)
-        runners = {
-            "numpy": partial(_repeat, baseline, grid, steps),
-            "cpu_stencil": partial(_repeat, compiled, grid, steps),
-            "gpu_resident": partial(job.resident, steps),
-            "gpu_roundtrip": partial(job.roundtrip, steps, grid),
-        }
-        results[steps] = measure(runners["numpy"](), runners, reps, report_error=True)
+        runners = {"numpy": partial(numpy_stencil, grid, offsets, weights, steps=steps)}
+        if threads is not None:
+            runners["cpu_stencil"] = partial(
+                fused_stencil, grid, offsets, weights, threads=threads, steps=steps
+            )
+        if job is not None:
+            runners.update(
+                gpu_resident=partial(job.resident, steps),
+                gpu_upload_once=partial(job.upload_once, steps, grid),
+                gpu_roundtrip=partial(job.roundtrip, steps, grid),
+            )
+        results[steps] = measure(
+            runners["numpy"](), runners, reps, report_error=True, report_first=True
+        )
     return results
 
 
@@ -201,11 +230,11 @@ def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sides", type=int, nargs="+", default=[256, 512, 1024, 2048])
     parser.add_argument("--steps", type=int, nargs="+", default=[1, 2, 4, 8])
-    parser.add_argument("--reps", type=int, default=12)
+    parser.add_argument("--reps", type=int, default=15)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
-    if args.reps < 4 or args.reps % 4:
-        parser.error("Use a positive multiple of four reps for balanced rotation")
+    if args.reps < 5 or args.reps % 5:
+        parser.error("Use a positive multiple of five reps for balanced rotation")
     if len(set(args.sides)) != len(args.sides) or not all(
         1 <= n <= 4096 for n in args.sides
     ):
@@ -222,11 +251,7 @@ def main(argv=None) -> None:
     from .monitor import power_status
     from .slope import resolve_threads
 
-    offsets = np.array(
-        [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1]],
-        dtype=np.int64,
-    )
-    weights = np.full(len(offsets), 1 / len(offsets), dtype=np.float32)
+    offsets, weights = box_filter()
     threads = resolve_threads()
     power = power_status()
     device = gpu.device()
@@ -252,6 +277,9 @@ def main(argv=None) -> None:
         "sizes": sizes,
         "crossover": crossover_per_size(
             sizes, gpu_runner="gpu_resident", cpu_runner="cpu_stencil"
+        ),
+        "upload_once_crossover": crossover_per_size(
+            sizes, gpu_runner="gpu_upload_once", cpu_runner="cpu_stencil"
         ),
         "roundtrip_crossover": crossover_per_size(
             sizes, gpu_runner="gpu_roundtrip", cpu_runner="cpu_stencil"

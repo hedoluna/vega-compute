@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from statistics import median
 from tempfile import NamedTemporaryFile
@@ -71,7 +72,19 @@ def calibrate(n, reps, steps):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    command = sys.argv[1:2]
+    if command == ["doctor"]:
+        from . import doctor
+
+        return doctor.main(sys.argv[2:])
+    if command == ["report"]:
+        from . import report
+
+        return report.main(sys.argv[2:])
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Other commands: python -m vega_compute {doctor,report} --help",
+    )
     parser.add_argument("--sizes", type=int, nargs="+", default=[512, 1024, 2048])
     parser.add_argument("--reps", type=int, default=9)
     parser.add_argument("--output", type=Path, default=compute.PROFILE)

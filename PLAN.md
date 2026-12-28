@@ -561,3 +561,23 @@ timestamps or an automatic dispatch policy. No temperature series was collected.
 Hardware parity and restart tests passed on Vulkan. Ubuntu 24.04 under WSL
 returned AC status, battery percentage and CPU load. The [session record](docs/sessioni/2026-12-28-fourteenth-increment.md)
 includes the measurement boundaries and data.
+
+## Fifteenth increment — filters, comparisons, report and doctor
+
+- CPU multipass now uses one Numba mask scope and at most two outputs.
+  The public `stencil` adds an explicit single-upload Vulkan path; `auto`
+  stays CPU-only. No active profile changes.
+- Matched FP32 controls include SciPy, OpenCV and NumPy gradient. Quick
+  and full reports include synchronized samples, warmup, dispersion,
+  temporary thread trials, transfer phases and hardware diagnostics.
+- P14s validation on battery (91% to 89%, no temperature or package
+  power readings): Vulkan beat the compiled CPU on the large eight-pass
+  box, but OpenCV `filter2D` was faster than both in the library run.
+  The two Vulkan protocols differed enough to rule out pooling them.
+  Repeat on AC before recommending any crossover as a policy.
+- 154 targeted tests passed locally, including hardware checks (none
+  skipped); Ruff check and format, Pyright and `pip check` passed.
+  Also exercised the NumPy-only install, both report modes, offline
+  rendering, the legacy CLI and both diagnostics. See the [experiment
+  record](docs/sessioni/2026-12-28-fifteenth-increment.md) for raw data,
+  measurement boundaries, review findings and API references.

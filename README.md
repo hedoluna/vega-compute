@@ -5,7 +5,43 @@
 
 Vega Compute is a NumPy-first library for measuring CPU and GPU performance on your own machine. It includes compiled kernels for 1D chains, terrain slope and weighted 2D filters.
 
-On my laptop, the compiled CPU beat the integrated GPU in the 1D chain sweep. Eight passes of a 3×3 box filter on a 2048×2048 grid told a different story: **64.8 ms** on the GPU with the input already on the device and one final read, **96.2 ms** with a round trip per pass, and **98.2 ms** on the 16-thread CPU.
+On my laptop, the compiled CPU beat the integrated GPU in the 1D chain sweep. Eight passes of a 3×3 box filter on a 2048×2048 grid told a different story in the 0.2.0 measurements: **64.8 ms** on the GPU with the input already on the device and one final read, **96.2 ms** with a round trip per pass, and **98.2 ms** on the 16-thread CPU.
+
+What if you already use OpenCV? In a [separate comparison on battery](https://github.com/hedoluna/vega-compute/blob/main/docs/sessioni/2026-12-28-fifteenth-increment.md), `cv2.filter2D` beat both my CPU and Vulkan implementations. Try the library you already have before replacing a filter.
+
+## Try the current checkout
+
+The commands below are new in the 0.3.0 source tree. They are **not in the
+0.2.0 wheel**. In a virtual environment from the repository root:
+
+```sh
+python -m pip install -e ".[jit,vulkan,compare]"
+python -m vega_compute doctor
+python -m vega_compute report --quick
+python -m vega_compute report --full --output profiles/report-full
+```
+
+With just `pip install -e .`, `doctor` and `report` still work: the report
+shows NumPy results and explains which optional comparisons are unavailable.
+`doctor --json` checks packages, CPU and Numba limits, the Vulkan adapter,
+device limits and driver, power, sensor availability and saved thread/matmul
+profiles. `--snapshot FILE` reads an existing LHM sensor snapshot. No tool
+starts a sensor service or changes your policy.
+
+`report` defaults to quick mode. It prints Markdown and saves `report.json`
+(raw samples and diagnostics), `report.md` and an offline `report.html` in
+a new timestamped directory under `profiles/`, or the directory specified
+by `--output`. Existing reports are not overwritten. The full mode adds
+larger arrays, more passes and repetitions, and optional SciPy/OpenCV controls.
+Run one benchmark at a time, preferably on AC power.
+
+The thread counts come from a fresh rotation of parallel candidates for the
+1D chain and slope, not a search for a universal optimum. The 2D filter
+borrows the slope count. GPU advice compares **host inputs** only, requiring
+a median reduction greater than 10% and wins in at least 75% of paired
+observations. The first call is reported separately from the warm medians;
+it is not a process cold-start measurement. Transfer phases are timed
+independently, not subtracted from the application timings.
 
 ## Install from PyPI
 
@@ -35,7 +71,7 @@ python -m pip install "vega-compute[jit,vulkan]"
 python -m vega_compute.stencil_gpu --output profiles/stencil.json
 ```
 
-The report includes raw timings for NumPy, compiled CPU and both GPU paths. Compare it with the [reference run](https://github.com/hedoluna/vega-compute/blob/main/benchmarks/crossover-2d-gpu-p14s.json) and the [measurement notes](https://github.com/hedoluna/vega-compute/blob/main/docs/sessioni/2026-12-28-fourteenth-increment.md).
+The 0.2.0 report includes NumPy, compiled CPU and two GPU paths. See the [reference run](https://github.com/hedoluna/vega-compute/blob/main/benchmarks/crossover-2d-gpu-p14s.json) and the [measurement notes](https://github.com/hedoluna/vega-compute/blob/main/docs/sessioni/2026-12-28-fourteenth-increment.md). The current checkout adds a third GPU path and reuses CPU buffers, so benchmark both sides again rather than mixing sessions.
 
 ## Findings (measured, not assumed)
 
@@ -55,7 +91,7 @@ MIT licensed.
 
 ```powershell
 py -3.13 -m venv .venv
-.venv\Scripts\python.exe -m pip install -e ".[jit,vulkan,tune,monitor,dev]"
+.venv\Scripts\python.exe -m pip install -e ".[jit,vulkan,tune,monitor,compare,dev]"
 .venv\Scripts\python.exe -m vega_compute --sizes 128 512 1024 2048 4096
 .venv\Scripts\python.exe -m vega_compute --steps 6 --sizes 512 1024 2048
 .venv\Scripts\python.exe -m vega_compute.calibrate
@@ -105,6 +141,55 @@ Each repetition starts from the same grid.
 host times, not shader timestamps. `crossover` and `roundtrip_crossover`
 report the first **tested** depth at which the median beats each CPU reference,
 or `null` if there is none. The shader supports up to 16 taps.
+
+### Repeated filters (0.3.0 source)
+
+```python
+import numpy as np
+from vega_compute import stencil
+
+grid = np.random.default_rng(42).random((512, 512), dtype=np.float32)
+offsets = [(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
+weights = np.full(9, 1 / 9, dtype=np.float32)
+cpu = stencil(grid, offsets, weights, steps=8, backend="cpu")
+gpu = stencil(grid, offsets, weights, steps=8, backend="vulkan")
+np.testing.assert_allclose(gpu, cpu, rtol=1e-5, atol=1e-6)
+```
+
+`backend="auto"` uses the compiled CPU if Numba is installed, otherwise
+NumPy. It never guesses a GPU threshold. `numpy` forces the reference;
+`cpu` requires `jit` and supports `threads=`. `fused_stencil(..., steps=8)`
+uses the same CPU implementation, sets the thread mask once and alternates
+two outputs without modifying the input. For one pass it allocates just one.
+`vulkan` requires the Vulkan extra and supports up to 16 taps. It uploads
+the input grid once, dispatches all passes in sequence and reads back once.
+The last device workspace is cached by shape and filter with serialized access.
+Explicit backends do not silently fall back. Import the callable with
+`from vega_compute import stencil`; import helper functions directly from
+`vega_compute.stencil`, not as attributes of the top-level callable.
+
+`python -m vega_compute.stencil_gpu` now rotates five runners (`--reps` a
+multiple of five, default 15). `gpu_upload_once` and `upload_once_crossover`
+are the new host-input measurements. `gpu_resident` still excludes upload;
+`gpu_roundtrip` includes Python submission and full readback per pass.
+
+### Compare with established libraries
+
+```sh
+python -m pip install -e ".[jit,compare]"
+python -m vega_compute.compare --side 512 --steps 4 --reps 6 --output profiles/compare.json
+```
+
+Add `--vulkan` with the Vulkan extra to include the public GPU call. The
+normalized 3×3 box includes SciPy `uniform_filter` and OpenCV `blur`. Both
+the box and an asymmetric weighted filter include `ndimage.correlate` and
+`filter2D` (correlation, not kernel reversal). Inputs and outputs are FP32
+with replicated edges. The slope control uses `numpy.gradient` with one-sided
+edges, once. All runners are checked against the entire reference grid.
+Repetitions round up to complete rotations. The comparison temporarily
+sets OpenCV's process-wide thread count and restores it; use an isolated
+process. The `compare` extra uses headless OpenCV; avoid installing multiple
+OpenCV distributions in one environment.
 
 ## Criteria and Limits
 

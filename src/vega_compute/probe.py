@@ -14,12 +14,14 @@ def measure(
     clock: Callable[[], int] = perf_counter_ns,
     *,
     report_error: bool = False,
+    report_first: bool = False,
     before_each: Callable[[str], None] | None = None,
 ):
     if reps < 1 or not runners:
         raise ValueError("At least one rep and one runner are required")
     samples: dict[str, list[int]] = {name: [] for name in runners}
     errors = dict.fromkeys(runners, 0.0)
+    first: dict[str, int] = {}
     names = list(runners)
     for i in range(-1, reps):
         offset = max(0, i) % len(names)
@@ -37,7 +39,10 @@ def measure(
                 or not np.allclose(out, reference, atol=1e-6, rtol=1e-5)
             ):
                 raise ArithmeticError(f"Invalid result for {name}, rep {i}")
-            if i >= 0:
+            if i == -1:
+                if report_first:
+                    first[name] = elapsed
+            else:
                 samples[name].append(elapsed)
                 if report_error:
                     errors[name] = max(
@@ -49,6 +54,7 @@ def measure(
             "samples_ns": values,
             "median_ns": median(values),
             **({"max_abs_error": errors[key]} if report_error else {}),
+            **({"first_ns": first[key]} if report_first else {}),
         }
         for key, values in samples.items()
     }

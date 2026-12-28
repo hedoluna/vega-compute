@@ -40,6 +40,15 @@ def test_bad_result_stops_measurement(bad):
         probe.measure(np.ones(3, dtype="f"), {"bad": lambda: bad}, 3)
 
 
+def test_first_observation_is_separate_from_warm_samples():
+    reference = np.ones(1)
+    ticks = iter([0, 100, 110, 115, 120, 127])
+    result = probe.measure(
+        reference, {"a": lambda: reference}, 2, ticks.__next__, report_first=True
+    )
+    assert result["a"] == {"first_ns": 100, "median_ns": 6, "samples_ns": [5, 7]}
+
+
 def test_invalid_reps():
     with pytest.raises(ValueError):
         probe.measure(np.ones(3), {}, 0)

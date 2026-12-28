@@ -249,6 +249,17 @@ The release files are distributed on [PyPI](https://pypi.org/project/vega-comput
 | [Vulkan crossover](../benchmarks/crossover-2d-gpu-p14s.json) | `4f80f1c3b389f5e8eb72abaeb401c4f06b5731f8e65a86ea54a0549e13d5e0a2` | 28,856 |
 | [Session record](sessioni/2026-12-28-fourteenth-increment.md) | `8a9bebbbaf4f5b6b0462e4ff93a0ca8770676835f23ada282f929fbcf118a685` | 2,060 |
 
+## 0.3.0 source — experimental machine report and comparison
+
+Both runs were on battery. Hashes use LF. The local HTML and Markdown
+are views, not additional sample sets.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Full report, P14s](../benchmarks/report-full-p14s-battery-2026-12-28.json) | `7bb455d38f6c800112320ffc2e3b77f288311d5efd707573b7ebef96701cf37a` | 61,181 |
+| [2048² library comparison, P14s](../benchmarks/compare-2048-p14s-battery-2026-12-28.json) | `f0c5bf5c9c46e599be676a8751510db1e9920251c54f4856904dc66dec881282` | 5,863 |
+| [Session record](sessioni/2026-12-28-fifteenth-increment.md) | `31fad7d386358c66d137e509d92e8be6baf0dfb93d2aaaedff9f6333fd4396f7` | 6,540 |
+
 ## External references
 
 URLs cited in the plan and the log:

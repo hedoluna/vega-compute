@@ -71,8 +71,8 @@ def _slope_kernel():
     return _kernel
 
 
-def _run_stencil(kernel, grid, threads, *args):
-    """Shared execution policy for weighted and nonlinear stencil kernels."""
+def _run_stencil(kernel, grid, threads, *args, steps=1):
+    """Keep the caller's input read-only and set the pool once per chain."""
     import numba as nb
 
     count = resolve_threads(threads)
@@ -81,9 +81,14 @@ def _run_stencil(kernel, grid, threads, *args):
     nb.set_num_threads(count)
     try:
         kernel(grid, out, *args)
+        if steps > 1:
+            scratch = np.empty_like(grid)
+            for _ in range(1, steps):
+                kernel(out, scratch, *args)
+                out, scratch = scratch, out
+        return out
     finally:
         nb.set_num_threads(original)
-    return out
 
 
 def fused_slope(dem, cell_size, *, threads=None):
