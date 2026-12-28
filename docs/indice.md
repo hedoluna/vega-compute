@@ -7,6 +7,41 @@ order) or `b` (descending order); the code lives in `src/vega_compute/<module>.p
 with tests in `tests/test_<module>.py`; the measurement scripts in `benchmarks/`.
 For this session only `docs/sessioni/` was introduced, for the session logs.
 
+## Find a file by name or digest
+
+The [complete SHA-256 manifest](vega-compute-efe29de.sha256) covers the 115
+tracked files at `efe29de63f30fb0d2bd5fb448a6909e1593161d6`, including all
+48 benchmark data files, the source, tests, session notes and the index at
+that revision. The manifest itself was added later. It is an immutable
+snapshot, not a list of the expected hashes of future revisions.
+
+| Looking for | Start here |
+|---|---|
+| Matrix multiplication, tile selection and stability | [Initial profile](../benchmarks/p14s-2026-12-27.json), [stability](../benchmarks/p14s-stability.json) |
+| Host transfers, full reads and 1D arithmetic | `benchmarks/transfers-*`, `readback-*`, `saxpy-*`, `chain-*` |
+| Fused execution and first-call costs | `benchmarks/fusion-*`, `cpu-fused-*`, [startup](../benchmarks/startup-p14s.json) |
+| Thread counts, tuning and real grids | `benchmarks/threads-*`, [grid metadata](../benchmarks/data/analyze_river_real.json), [grid archive](../benchmarks/data/analyze_river_real.npz) |
+| CPU vs Vulkan | [1D chain](../benchmarks/crossover-gpu-p14s.json), [2D filter](../benchmarks/crossover-2d-gpu-p14s.json), [timing boundaries](sessioni/2026-12-28-release-0.2.0.md) |
+| Published distributions | [Release checksums](#release-020--2026-12-28), [PyPI files](https://pypi.org/project/vega-compute/0.2.0/#files) |
+
+The manifest hashes the exact Git blob bytes, **not** the Git object IDs.
+Windows checkout conversion from LF to CRLF changes a file's byte count and
+digest. To verify the snapshot without touching your working tree, run this
+from the repository root in Git Bash or a POSIX shell:
+
+```bash
+revision=efe29de63f30fb0d2bd5fb448a6909e1593161d6
+manifest="$PWD/docs/vega-compute-efe29de.sha256"
+snapshot=$(mktemp -d) &&
+git -c core.autocrlf=false archive "$revision" | tar -xf - -C "$snapshot" &&
+(cd "$snapshot" && sha256sum -c "$manifest")
+```
+
+The tables below were recorded at different increments using local file
+bytes. Keep those historical checksums when later code changes. Use the
+manifest for a single revision, and compare built distributions with the
+published bytes, not a rebuild.
+
 ## Uniqueness rule (deduplication)
 
 Every artifact is identified by the full SHA256 of its content. Before adding
@@ -223,6 +258,16 @@ URLs cited in the plan and the log:
 - https://learn.microsoft.com/windows/win32/api/sysinfoapi/nf-sysinfoapi-getsystemtimes
 - https://numba.readthedocs.io/en/stable/developer/caching.html
 - https://numba.readthedocs.io/en/stable/user/threading-layer.html
+- [Numba parallel loops and fast math](https://numba.readthedocs.io/en/stable/user/performance-tips.html)
+- [WebGPU timing](https://webgpufundamentals.org/webgpu/lessons/webgpu-timing.html)
+- [WebGPU resource usage](https://gpuweb.github.io/gpuweb/#resource-usages)
+- [WGSL floating-point evaluation](https://www.w3.org/TR/WGSL/#floating-point-evaluation)
+- [wgpu queue](https://docs.rs/wgpu/latest/wgpu/struct.Queue.html)
+- [NumPy output buffers](https://numpy.org/doc/stable/reference/ufuncs.html)
+- [NumPy frombuffer](https://numpy.org/doc/stable/reference/generated/numpy.frombuffer.html)
+- [TIFF 6.0](https://download.osgeo.org/libtiff/doc/TIFF6.pdf)
+- [Linux CPU counters](https://man7.org/linux/man-pages/man5/proc_stat.5.html)
+- [Linux power supply class](https://docs.kernel.org/power/power_supply_class.html)
 
 Tools installed during these sessions: winget id
 `LibreHardwareMonitor.LibreHardwareMonitor`, version 0.9.6.
