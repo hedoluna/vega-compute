@@ -39,8 +39,8 @@ def fused_chain(
 ) -> np.ndarray:
     """Full application chain: allocation included, pool restored.
 
-    Automatic (``threads=None``): serial kernel below ``SERIAL_THRESHOLD``
-    elements — the pool is not touched — otherwise the calibrated policy.
+    Automatic (``threads=None``): exact confirmed count, otherwise serial
+    below ``SERIAL_THRESHOLD`` and the calibrated policy above.
     An explicit count always selects the parallel kernel, whatever the size.
     """
     import numba as nb
@@ -49,8 +49,12 @@ def fused_chain(
 
     x = np.ascontiguousarray(x, dtype=np.float32)
     y = np.ascontiguousarray(y, dtype=np.float32)
-    if threads is None and x.size < SERIAL_THRESHOLD:
-        return run(x, y, steps, parallel=False)
+    if threads is None:
+        from .profiles import cpu_threads
+
+        threads = cpu_threads("chain", x.shape, steps)
+        if threads == 0 or (threads is None and x.size < SERIAL_THRESHOLD):
+            return run(x, y, steps, parallel=False)
     count = resolve_threads(threads)
     original = nb.get_num_threads()
     nb.set_num_threads(count)

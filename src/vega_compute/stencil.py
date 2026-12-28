@@ -9,6 +9,7 @@ The slope kernel stays a separate family — its borders use one-sided
 differences, not replicated samples.
 """
 
+import warnings
 from functools import cache
 from importlib.util import find_spec
 
@@ -69,6 +70,48 @@ def numpy_stencil(
     return grid
 
 
+def _choice(shape, offsets, weights, steps, threads):
+    from .profiles import lookup
+    from .slope import resolve_threads
+
+    if find_spec("numba") is None:
+        if threads is not None:
+            raise ValueError("threads requires the compiled CPU backend (extra: jit)")
+        return "numpy", None, "Numba is not installed"
+    if threads is not None:
+        return "cpu", resolve_threads(threads), "Explicit thread count selects CPU"
+    entry, reason = lookup("stencil", shape, steps, offsets, weights)
+    if entry is None:
+        return "cpu", resolve_threads(), reason
+    if entry["vulkan"]:
+        from .stencil_gpu import warm
+
+        if entry["cold"] or warm(shape, offsets, weights):
+            return "vulkan", entry["threads"], reason
+        reason = "Confirmed only with a warm Vulkan workspace; CPU until primed"
+    return "cpu", entry["threads"], reason
+
+
+def explain(
+    grid, offsets, weights, *, steps: int = 1, threads: int | None = None
+) -> dict:
+    """Explain auto dispatch without running the filter or priming GPU buffers."""
+    validate_steps(steps)
+    offsets, weights = validate_offsets(offsets, weights)
+    shape = np.shape(grid)
+    if len(shape) != 2 or min(shape) < 1:
+        raise ValueError("Non-empty 2D grids are required")
+    backend, count, reason = _choice(shape, offsets, weights, steps, threads)
+    return {
+        "backend": backend,
+        "threads": count if backend == "cpu" else None,
+        "shape": list(shape),
+        "steps": steps,
+        "taps": len(weights),
+        "reason": reason,
+    }
+
+
 def stencil(
     grid,
     offsets,
@@ -80,12 +123,30 @@ def stencil(
 ) -> np.ndarray:
     """Apply a replicated-edge FP32 filter, returning the final host grid.
 
-    Auto prefers the compiled CPU when installed. Vulkan is explicit and
-    transfers the grid only once in each direction, regardless of pass count.
+    Auto needs a compatible confirmed profile to use Vulkan. A thread
+    override forces CPU. Explicit Vulkan never silently falls back.
     """
     validate_steps(steps)
     if backend == "auto":
-        backend = "cpu" if find_spec("numba") is not None else "numpy"
+        grid = _grid(grid)
+        offsets, weights = validate_offsets(offsets, weights)
+        backend, threads, _ = _choice(grid.shape, offsets, weights, steps, threads)
+        if backend == "vulkan":
+            from .stencil_gpu import from_host
+
+            try:
+                return from_host(grid, offsets, weights, steps)
+            except (ImportError, RuntimeError, OSError, ValueError) as exc:
+                warnings.warn(
+                    f"Vulkan unavailable; using CPU: {exc}",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
+                backend = "cpu"
+        if backend == "cpu":
+            return _run_stencil(
+                _stencil_kernel(), grid, threads, offsets, weights, steps=steps
+            )
     if backend == "cpu":
         return fused_stencil(grid, offsets, weights, steps=steps, threads=threads)
     if threads is not None:
@@ -111,9 +172,12 @@ def fused_stencil(
     """Apply successive CPU passes with at most two output grids."""
     validate_steps(steps)
     offsets, weights = validate_offsets(offsets, weights)
-    return _run_stencil(
-        _stencil_kernel(), _grid(grid), threads, offsets, weights, steps=steps
-    )
+    grid = _grid(grid)
+    if threads is None:
+        from .profiles import cpu_threads
+
+        threads = cpu_threads("stencil", grid.shape, steps, offsets, weights)
+    return _run_stencil(_stencil_kernel(), grid, threads, offsets, weights, steps=steps)
 
 
 @cache

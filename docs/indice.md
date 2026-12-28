@@ -239,6 +239,7 @@ The release files are distributed on [PyPI](https://pypi.org/project/vega-comput
   [calibration, 1D crossover and CI](sessioni/2026-12-28-twelfth-increment.md),
   [1D API and packaging](sessioni/2026-12-28-thirteenth-increment.md),
   [2D filter results](sessioni/2026-12-28-fourteenth-increment.md)
+  [OpenCL versus Vulkan with full readback](sessioni/2026-12-28-opencl-vulkan.md),
   and [release decisions and verification](sessioni/2026-12-28-release-0.2.0.md).
 - Program usage: [README.md](../README.md).
 
@@ -260,6 +261,34 @@ are views, not additional sample sets.
 | [2048² library comparison, P14s](../benchmarks/compare-2048-p14s-battery-2026-12-28.json) | `f0c5bf5c9c46e599be676a8751510db1e9920251c54f4856904dc66dec881282` | 5,863 |
 | [Session record](sessioni/2026-12-28-fifteenth-increment.md) | `31fad7d386358c66d137e509d92e8be6baf0dfb93d2aaaedff9f6333fd4396f7` | 6,540 |
 
+## OpenCL versus Vulkan — resident and end-to-end SAXPY
+
+Separate AC sessions with reversed runner order. PyOpenCL is installed in the
+local virtual environment only; it is not a package dependency. The process
+mode includes fresh Python startup and runtime setup; OS cold-cache state is
+not controlled. Hashes use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [OpenCL/Vulkan benchmark harness](../benchmarks/opencl_vulkan.py) | `dba4bc038f9a590e34f9f3c9d12a9a6c2a15ee7a2e2aa1ac12b4be7d7d3a02ae` | 11,281 |
+| [GPU integration test](../tests/test_opencl_vulkan.py) | `f1ffaf747b8620c9dbe98bfb53eab777daf4183819f1b35c2f4dcd22fd8de52a` | 1,620 |
+| [Initial resident session A](../benchmarks/opencl-vulkan-p14s-2026-12-28-a.json) | `834e1efd621aadae8f53a3c3a7a1c0fcedbe607755ba041753eb7465e4855494` | 8,168 |
+| [Initial resident session B](../benchmarks/opencl-vulkan-p14s-2026-12-28-b.json) | `8098d21393864e765d32284358b0cb94403045d87b1d9260a45a68bf15b8a90a` | 8,135 |
+| [Per-call upload session A](../benchmarks/opencl-vulkan-p14s-2026-12-28-full-a.json) | `8ab6e5c61a838ab9274024467c1418f9f1bd0d2cf6840ac577c15b541d126802` | 12,305 |
+| [Per-call upload session B](../benchmarks/opencl-vulkan-p14s-2026-12-28-full-b.json) | `32e54e3d8219c10a050d9b25f8fc572a95eb125c8137af01b49e387393119602` | 12,295 |
+| [Fresh-process session A](../benchmarks/opencl-vulkan-p14s-2026-12-28-cold-final-a.json) | `8b3dbe309c5cb255fbd8a99c92132d8a6da3783136999dbe0bb494e26b4ece6d` | 3,548 |
+| [Fresh-process session B](../benchmarks/opencl-vulkan-p14s-2026-12-28-cold-final-b.json) | `227e1a576a394056412c1abe1dac9f14c9bda8d6f4bcf33048af17a5ae6b114f` | 3,547 |
+| [Session record](sessioni/2026-12-28-opencl-vulkan.md) | `b0ad2a7243e2d3e8c75e726dff3cb49ce6f65989afcd5a6df541b2d282807cf9` | 7,120 |
+
+## Base-install smoke check
+
+The CI base-install matrix installs without extras, verifies they remain lazily
+unavailable, and runs the public benchmark API.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Smoke test](../tests/base_install_smoke.py) | `18ff46834ece2fe165926c4fbf2ea10b607a0a86751a350638a0f17855c54ed2` | 603 |
+
 ## External references
 
 URLs cited in the plan and the log:
@@ -274,6 +303,7 @@ URLs cited in the plan and the log:
 - [WebGPU resource usage](https://gpuweb.github.io/gpuweb/#resource-usages)
 - [WGSL floating-point evaluation](https://www.w3.org/TR/WGSL/#floating-point-evaluation)
 - [wgpu queue](https://docs.rs/wgpu/latest/wgpu/struct.Queue.html)
+- [PyOpenCL memory mapping and transfers](https://documen.tician.de/pyopencl/runtime_memory.html)
 - [NumPy output buffers](https://numpy.org/doc/stable/reference/ufuncs.html)
 - [NumPy frombuffer](https://numpy.org/doc/stable/reference/generated/numpy.frombuffer.html)
 - [TIFF 6.0](https://download.osgeo.org/libtiff/doc/TIFF6.pdf)

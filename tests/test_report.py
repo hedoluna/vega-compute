@@ -22,8 +22,11 @@ def test_gpu_advice_needs_margin_and_paired_wins():
             "gpu_upload_once": host,
         }
         assert not report.convincing_win(samples, "gpu_upload_once", "cpu_stencil")
-    assert report.convincing_win(
+    assert not report.convincing_win(
         {"cpu": cpu, "gpu": timing(80, 80, 80, 80, 110)}, "gpu", "cpu"
+    )
+    assert report.convincing_win(
+        {"cpu": timing(*[100] * 12), "gpu": timing(*[80] * 12)}, "gpu", "cpu"
     )
 
 

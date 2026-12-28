@@ -147,15 +147,26 @@ class _Workspace:
 
 _workspace = lru_cache(maxsize=1)(_Workspace)
 _lock = Lock()
+_warm_key = None
+
+
+def warm(shape, offsets, weights):
+    """Check the last successful workspace without initializing a device."""
+    with _lock:
+        return _warm_key == (shape, _params_bytes(offsets, weights, shape[1], shape[0]))
 
 
 def from_host(grid, offsets, weights, steps):
     """Run validated inputs on the shared, serialized workspace."""
     from .gpu import device
 
+    global _warm_key
     params = _params_bytes(offsets, weights, grid.shape[1], grid.shape[0])
     with _lock:
-        return _workspace(device(), grid.shape, params).upload_once(steps, grid)
+        _warm_key = None
+        result = _workspace(device(), grid.shape, params).upload_once(steps, grid)
+        _warm_key = (grid.shape, params)
+        return result
 
 
 class StencilPass(_Workspace):
@@ -199,7 +210,15 @@ def box_filter():
 
 
 def benchmark_2d(
-    device, side: int, steps_list, reps: int, offsets, weights, threads: int | None
+    device,
+    side: int,
+    steps_list,
+    reps: int,
+    offsets,
+    weights,
+    threads: int | None,
+    *,
+    adaptive=False,
 ):
     """Host times. Omit Vulkan or JIT runners if device or threads is None."""
     from .probe import measure
@@ -221,7 +240,12 @@ def benchmark_2d(
                 gpu_roundtrip=partial(job.roundtrip, steps, grid),
             )
         results[steps] = measure(
-            runners["numpy"](), runners, reps, report_error=True, report_first=True
+            runners["numpy"](),
+            runners,
+            reps,
+            report_error=True,
+            report_first=True,
+            adaptive=adaptive,
         )
     return results
 

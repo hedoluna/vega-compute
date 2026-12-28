@@ -51,6 +51,31 @@ def _cells(row):
     )
 
 
+def _evidence(row):
+    stats = row.get("stats")
+    if not stats:
+        return ""
+    low, high = stats["ci95_ns"]
+    flags = ", ".join(stats["flags"])
+    state = f"inconclusive ({flags})" if flags else "stable"
+    text = (
+        f"{row['backend']}: {state}. Median 95% CI {low / 1e6:.4g}–{high / 1e6:.4g} ms; "
+        f"P90/P95 {stats['p90_ns'] / 1e6:.4g}/{stats['p95_ns'] / 1e6:.4g} ms"
+    )
+    for label, key in (("drift", "drift_pct"), ("position spread", "order_effect_pct")):
+        if stats[key] is not None:
+            text += f"; {label} {stats[key]:.2f}%"
+    pair = row.get("paired")
+    if pair and pair["ci95"] is not None:
+        lo, hi = pair["ci95"]
+        verdict = "confirmed" if pair["confirmed"] else "not confirmed"
+        text += (
+            f"; vs {row['reference']}: {pair['wins']}/{row['reps']} wins, "
+            f"{pair['speedup']:.3g}x (95% CI {lo:.3g}–{hi:.3g}), advantage {verdict}"
+        )
+    return text
+
+
 def _inline(text):
     """Keep machine-provided labels on one line and out of Markdown syntax."""
     line = escape(" ".join(text.splitlines()), quote=False)
@@ -78,6 +103,9 @@ def markdown(data: dict) -> str:
         for row in rows:
             cells = (_inline(row["backend"]), *_cells(row))
             lines.append("| " + " | ".join(cells) + " |")
+        if rows[0].get("stats"):
+            lines.append("")
+            lines.extend(f"- {_inline(_evidence(row))}" for row in rows)
     bullets("Notes", data["notes"])
     lines.extend(["", "## Diagnostics", "", indent(data["diagnosis_text"], "    ")])
     return "\n".join(lines) + "\n"
@@ -140,7 +168,14 @@ def html(data: dict) -> str:
             parts.append(f'<tr><th scope="row">{escape(row["backend"])}</th>')
             parts.extend(f"<td>{escape(value)}</td>" for value in _cells(row))
             parts.append("</tr>")
-        parts.append("</tbody></table></div>")
+        parts.append("</tbody></table>")
+        if rows[0].get("stats"):
+            parts.append(
+                "<details><summary>Uncertainty and paired comparisons</summary><ul>"
+            )
+            parts.extend(f"<li>{escape(_evidence(row))}</li>" for row in rows)
+            parts.append("</ul></details>")
+        parts.append("</div>")
     bullets("Notes", data["notes"])
     parts.append(f"<h2>Diagnostics</h2><pre>{escape(data['diagnosis_text'])}</pre>")
     parts.append("</main></body></html>")

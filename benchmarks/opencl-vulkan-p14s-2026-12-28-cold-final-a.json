@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "created_at": "2026-12-28T16:44:11.068324+00:00",
+  "python": "3.13.17",
+  "numpy": "2.5.5",
+  "wgpu": "0.33.0",
+  "power": {
+    "ac_line": true,
+    "battery_percent": 100
+  },
+  "vulkan_device": "AMD Radeon PRO Graphics",
+  "reversed": false,
+  "include_transfers": true,
+  "process_startup": true,
+  "reps": 9,
+  "cases": [
+    {
+      "elements": 1048576,
+      "bytes_per_array": 4194304,
+      "order": [
+        "numpy_process",
+        "opencl_process",
+        "vulkan_process"
+      ],
+      "runners": {
+        "numpy_process": {
+          "samples_ns": [
+            387091900,
+            386684700,
+            375996500,
+            377555600,
+            384036700,
+            391046300,
+            388348500,
+            360938100,
+            357496600
+          ],
+          "median_ns": 384036700,
+          "max_abs_error": 0.0,
+          "first_ns": 377223100
+        },
+        "opencl_process": {
+          "samples_ns": [
+            872197000,
+            855912600,
+            862625300,
+            847900900,
+            825187100,
+            855424200,
+            876038600,
+            854920900,
+            868348800
+          ],
+          "median_ns": 855912600,
+          "max_abs_error": 0.0,
+          "first_ns": 891364400
+        },
+        "vulkan_process": {
+          "samples_ns": [
+            1731508800,
+            1721742000,
+            1698853800,
+            1707720500,
+            1719078800,
+            1673842000,
+            1724745000,
+            1735550400,
+            1694567200
+          ],
+          "median_ns": 1719078800,
+          "max_abs_error": 0.0,
+          "first_ns": 1735343800
+        }
+      }
+    },
+    {
+      "elements": 8388608,
+      "bytes_per_array": 33554432,
+      "order": [
+        "numpy_process",
+        "opencl_process",
+        "vulkan_process"
+      ],
+      "runners": {
+        "numpy_process": {
+          "samples_ns": [
+            547722700,
+            513259800,
+            544924400,
+            522418100,
+            522952400,
+            526688900,
+            512203000,
+            518436900,
+            538419200
+          ],
+          "median_ns": 522952400,
+          "max_abs_error": 0.0,
+          "first_ns": 518755000
+        },
+        "opencl_process": {
+          "samples_ns": [
+            1038277600,
+            1062323100,
+            1042601600,
+            1033729800,
+            1053846700,
+            1050716400,
+            1053839900,
+            1063304900,
+            1082257500
+          ],
+          "median_ns": 1053839900,
+          "max_abs_error": 0.0,
+          "first_ns": 1062358700
+        },
+        "vulkan_process": {
+          "samples_ns": [
+            1919823200,
+            1914130000,
+            1930297600,
+            1893876500,
+            1952729100,
+            1920352700,
+            1936269500,
+            1915380600,
+            1934666300
+          ],
+          "median_ns": 1920352700,
+          "max_abs_error": 0.0,
+          "first_ns": 1915326300
+        }
+      }
+    }
+  ],
+  "notes": [
+    "Each fresh-process sample includes interpreter launch, imports, input generation, backend/device setup, compilation where applicable, input movement, one dispatch and complete result readback.",
+    "OS cold file caches are not controlled; process startup is measured from the parent before spawn through JSON result receipt.",
+    "Every child validates the full result against the NumPy reference before returning its maximum absolute error."
+  ]
+}

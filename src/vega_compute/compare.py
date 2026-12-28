@@ -58,21 +58,33 @@ def _filters(grid, kernel, steps, threads, vulkan, *, box):
     return runners
 
 
-def _case(runners, reference, reps, **settings):
+def _case(runners, reference, reps, *, adaptive, **settings):
     # Each runner occupies each position equally often, excluding the warmup.
     count = len(runners)
     reps = ((reps + count - 1) // count) * count
+    results = measure(
+        runners[reference](),
+        runners,
+        reps,
+        report_error=True,
+        report_first=True,
+        adaptive=adaptive,
+    )
     return {
         **settings,
-        "reps": reps,
-        "runners": measure(
-            runners[reference](), runners, reps, report_error=True, report_first=True
-        ),
+        "reps": len(results[reference]["samples_ns"]),
+        "runners": results,
     }
 
 
 def benchmark(
-    side: int, steps: int, reps: int, *, threads: int, vulkan: bool = False
+    side: int,
+    steps: int,
+    reps: int,
+    *,
+    threads: int,
+    vulkan: bool = False,
+    adaptive: bool = False,
 ) -> dict:
     """Return JSON-ready settings, versions, thread limits and three cases.
 
@@ -124,6 +136,7 @@ def benchmark(
                 "numpy",
                 reps,
                 steps=steps,
+                adaptive=adaptive,
                 boundary="replicate",
                 kernel=kernel.tolist(),
             )
@@ -139,6 +152,7 @@ def benchmark(
         "numpy.gradient",
         reps,
         steps=1,
+        adaptive=adaptive,
         boundary="one-sided",
         cell_size=float(cell),
     )

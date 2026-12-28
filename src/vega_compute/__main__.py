@@ -81,9 +81,21 @@ def main():
         from . import report
 
         return report.main(sys.argv[2:])
+    if command == ["cold"]:
+        from . import cold
+
+        return cold.main(sys.argv[2:])
+    if command == ["diff"]:
+        from . import diff
+
+        return diff.main(sys.argv[2:])
+    if command == ["tune-profile"]:
+        from . import tune_profile
+
+        return tune_profile.main(sys.argv[2:])
     parser = argparse.ArgumentParser(
         description=__doc__,
-        epilog="Other commands: python -m vega_compute {doctor,report} --help",
+        epilog="Other commands: python -m vega_compute {doctor,report,cold,diff,tune-profile} --help",
     )
     parser.add_argument("--sizes", type=int, nargs="+", default=[512, 1024, 2048])
     parser.add_argument("--reps", type=int, default=9)
@@ -130,4 +142,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -1,0 +1,352 @@
+{
+  "schema": 1,
+  "created_at": "2026-12-28T13:08:51.573979+00:00",
+  "python": "3.13.17",
+  "numpy": "2.5.5",
+  "wgpu": "0.33.0",
+  "power": {
+    "ac_line": true,
+    "battery_percent": 100
+  },
+  "vulkan_device": "AMD Radeon PRO Graphics",
+  "reversed": true,
+  "reps": 16,
+  "cases": [
+    {
+      "elements": 1048576,
+      "bytes_per_array": 4194304,
+      "order": [
+        "vulkan",
+        "opencl_mapped",
+        "opencl_copy",
+        "numpy"
+      ],
+      "runners": {
+        "vulkan": {
+          "samples_ns": [
+            5188200,
+            5214400,
+            4921800,
+            4863300,
+            4749800,
+            4872300,
+            4618700,
+            4242900,
+            3307100,
+            4441000,
+            4012200,
+            4602800,
+            5207500,
+            3232700,
+            4540800,
+            4844000
+          ],
+          "median_ns": 4684250.0,
+          "max_abs_error": 0.0,
+          "first_ns": 144659300
+        },
+        "opencl_mapped": {
+          "samples_ns": [
+            3022900,
+            2852300,
+            3011000,
+            2660600,
+            2667200,
+            2647400,
+            3054000,
+            2713000,
+            3094800,
+            2670900,
+            2664200,
+            2662400,
+            2386200,
+            2754300,
+            2870500,
+            3078800
+          ],
+          "median_ns": 2733650.0,
+          "max_abs_error": 0.0,
+          "first_ns": 4706500
+        },
+        "opencl_copy": {
+          "samples_ns": [
+            2834100,
+            3082600,
+            2908000,
+            3557600,
+            3547900,
+            3323200,
+            3419500,
+            3068600,
+            3261200,
+            3207600,
+            3833400,
+            3195700,
+            5084400,
+            3095900,
+            2522200,
+            3977000
+          ],
+          "median_ns": 3234400.0,
+          "max_abs_error": 0.0,
+          "first_ns": 6467500
+        },
+        "numpy": {
+          "samples_ns": [
+            2725000,
+            2511500,
+            2616200,
+            2258800,
+            2237400,
+            2215400,
+            2236500,
+            2257800,
+            2247000,
+            2332800,
+            2607700,
+            2029200,
+            4294600,
+            2062700,
+            2139600,
+            2042500
+          ],
+          "median_ns": 2252400.0,
+          "max_abs_error": 0.0,
+          "first_ns": 2749900
+        }
+      },
+      "opencl_device": {
+        "platform": "AMD Accelerated Parallel Processing",
+        "device": "gfx90c",
+        "driver": "3584.0 (PAL,HSAIL)",
+        "version": "OpenCL 2.0 AMD-APP (3584.0)"
+      }
+    },
+    {
+      "elements": 4194304,
+      "bytes_per_array": 16777216,
+      "order": [
+        "vulkan",
+        "opencl_mapped",
+        "opencl_copy",
+        "numpy"
+      ],
+      "runners": {
+        "vulkan": {
+          "samples_ns": [
+            11746500,
+            12058700,
+            11249200,
+            11656500,
+            11694200,
+            11522400,
+            11684900,
+            11278700,
+            11180400,
+            10999200,
+            11774800,
+            10973100,
+            11021600,
+            11298600,
+            11411400,
+            12363000
+          ],
+          "median_ns": 11466900.0,
+          "max_abs_error": 0.0,
+          "first_ns": 12793800
+        },
+        "opencl_mapped": {
+          "samples_ns": [
+            7097800,
+            7214500,
+            6903900,
+            6288900,
+            6506000,
+            6441900,
+            7158000,
+            6400800,
+            5759700,
+            7228500,
+            6638900,
+            6439700,
+            6609900,
+            5590100,
+            7125800,
+            6498000
+          ],
+          "median_ns": 6557950.0,
+          "max_abs_error": 0.0,
+          "first_ns": 8274900
+        },
+        "opencl_copy": {
+          "samples_ns": [
+            8910700,
+            9163300,
+            9272600,
+            9061700,
+            9252300,
+            9324400,
+            8405900,
+            9909200,
+            8849200,
+            9016000,
+            8351100,
+            10344900,
+            10146200,
+            7936000,
+            8686400,
+            9238100
+          ],
+          "median_ns": 9112500.0,
+          "max_abs_error": 0.0,
+          "first_ns": 11796400
+        },
+        "numpy": {
+          "samples_ns": [
+            7701300,
+            7907200,
+            8206200,
+            8516900,
+            9499100,
+            8054400,
+            7885700,
+            8035200,
+            7980100,
+            7991100,
+            7976500,
+            7713500,
+            8079400,
+            10081800,
+            7909400,
+            8264100
+          ],
+          "median_ns": 8013150.0,
+          "max_abs_error": 0.0,
+          "first_ns": 8028400
+        }
+      },
+      "opencl_device": {
+        "platform": "AMD Accelerated Parallel Processing",
+        "device": "gfx90c",
+        "driver": "3584.0 (PAL,HSAIL)",
+        "version": "OpenCL 2.0 AMD-APP (3584.0)"
+      }
+    },
+    {
+      "elements": 8388608,
+      "bytes_per_array": 33554432,
+      "order": [
+        "vulkan",
+        "opencl_mapped",
+        "opencl_copy",
+        "numpy"
+      ],
+      "runners": {
+        "vulkan": {
+          "samples_ns": [
+            25126100,
+            21365300,
+            19425100,
+            19518200,
+            21225600,
+            19721500,
+            19308500,
+            19397400,
+            20024900,
+            19237100,
+            20002000,
+            19634400,
+            19464600,
+            19645100,
+            20283800,
+            19542800
+          ],
+          "median_ns": 19639750.0,
+          "max_abs_error": 0.0,
+          "first_ns": 23986400
+        },
+        "opencl_mapped": {
+          "samples_ns": [
+            11227600,
+            11160900,
+            11129800,
+            11890600,
+            10683800,
+            11993100,
+            10256500,
+            11605000,
+            10737700,
+            11080200,
+            11199100,
+            11701000,
+            11471500,
+            10366200,
+            11504900,
+            11373800
+          ],
+          "median_ns": 11213350.0,
+          "max_abs_error": 0.0,
+          "first_ns": 15972300
+        },
+        "opencl_copy": {
+          "samples_ns": [
+            16031600,
+            15042100,
+            16939300,
+            16417200,
+            15078300,
+            15990500,
+            15774100,
+            17348200,
+            17247300,
+            16331400,
+            15610400,
+            16446400,
+            16096500,
+            15704700,
+            15880800,
+            16048700
+          ],
+          "median_ns": 16040150.0,
+          "max_abs_error": 0.0,
+          "first_ns": 23820300
+        },
+        "numpy": {
+          "samples_ns": [
+            16059100,
+            15814100,
+            15732000,
+            15755400,
+            15999100,
+            15454900,
+            15860700,
+            15969300,
+            16217600,
+            16007900,
+            15991200,
+            16091800,
+            15836500,
+            15651200,
+            15798200,
+            15802600
+          ],
+          "median_ns": 15848600.0,
+          "max_abs_error": 0.0,
+          "first_ns": 24502400
+        }
+      },
+      "opencl_device": {
+        "platform": "AMD Accelerated Parallel Processing",
+        "device": "gfx90c",
+        "driver": "3584.0 (PAL,HSAIL)",
+        "version": "OpenCL 2.0 AMD-APP (3584.0)"
+      }
+    }
+  ],
+  "notes": [
+    "Resident inputs are uploaded before timing; each timed GPU call includes one dispatch and complete host readback.",
+    "OpenCL mapped output is copied into an owning NumPy array before stopping the timer.",
+    "Device/context/program creation and warm-up are excluded; process cold start is not measured.",
+    "The NumPy runner is a context baseline; OpenCL and Vulkan comparisons are host-synchronized wall times."
+  ]
+}

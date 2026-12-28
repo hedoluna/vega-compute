@@ -581,3 +581,66 @@ includes the measurement boundaries and data.
   rendering, the legacy CLI and both diagnostics. See the [experiment
   record](docs/sessioni/2026-12-28-fifteenth-increment.md) for raw data,
   measurement boundaries, review findings and API references.
+## OpenCL versus Vulkan — resident SAXPY with full readback (2026-12-28)
+
+The contained OpenCL trial ran on the P14s (`gfx90c`, AMD-APP 2.0) against
+the integrated Vulkan adapter. Both inputs were uploaded before timing; each
+timed call dispatched one FP32 SAXPY and returned the complete result to an
+owning NumPy array. OpenCL was tested with both blocking copy and an
+`ALLOC_HOST_PTR` output mapped to host and copied; Vulkan used synchronized
+full `read_buffer`. Two separate processes used 16 repetitions, with reversed
+runner order in session B. AC was connected; no temperature or package-power
+snapshot was active.
+
+Median milliseconds A / B:
+
+| Elements | NumPy | OpenCL copy | OpenCL mapped + host copy | Vulkan full readback |
+|---:|---:|---:|---:|---:|
+|1,048,576|2.921 / 2.252|3.476 / 3.234|3.101 / 2.734|5.603 / 4.684|
+|4,194,304|11.781 / 8.013|10.886 / 9.113|8.486 / 6.558|15.852 / 11.467|
+|8,388,608|16.106 / 15.849|15.148 / 16.040|11.147 / 11.213|20.814 / 19.640|
+
+Mapped OpenCL was 41.6–46.5% faster than Vulkan in both sessions; maximum
+absolute error was zero. NumPy was faster at 1M; mapped OpenCL was faster at
+4M and 8M. This supports a further prototype only for the measured
+resident-input SAXPY path. It does **not** establish a general backend policy
+or physical zero-copy behavior. Keep PyOpenCL experiment-only. Include startup,
+input movement, and a real application workload before any integration.
+Raw sessions: [A](benchmarks/opencl-vulkan-p14s-2026-12-28-a.json) and
+[B](benchmarks/opencl-vulkan-p14s-2026-12-28-b.json); harness:
+[benchmarks/opencl_vulkan.py](benchmarks/opencl_vulkan.py); narrative and
+measurement limits:
+[docs/sessioni/2026-12-28-opencl-vulkan.md](docs/sessioni/2026-12-28-opencl-vulkan.md).
+The OpenCL API follows [PyOpenCL's official runtime documentation](https://documen.tician.de/pyopencl/runtime_memory.html).
+
+### OpenCL follow-up — upload and fresh-process paths
+
+Extended the experiment with per-call uploads of both host inputs and full
+output readback, plus a separate fresh-process path that includes Python
+startup, backend setup/compilation, uploads, dispatch and full readback. Two
+AC sessions used reversed order; all results matched NumPy exactly.
+
+Median milliseconds A / B:
+
+| Elements | NumPy full | OpenCL copy full | OpenCL mapped full | Vulkan full |
+|---:|---:|---:|---:|---:|
+|1,048,576|2.124 / 2.131|5.008 / 5.045|4.798 / 4.848|6.481 / 6.857|
+|4,194,304|7.974 / 7.879|17.565 / 15.775|15.047 / 13.935|17.211 / 17.109|
+|8,388,608|15.818 / 16.116|28.355 / 29.437|24.255 / 25.160|31.028 / 31.059|
+
+Fresh-process medians, milliseconds A / B:
+
+| Elements | NumPy | OpenCL | Vulkan |
+|---:|---:|---:|---:|
+|1,048,576|0.384 / 0.382|0.856 / 0.871|1.719 / 1.745|
+|8,388,608|0.523 / 0.519|1.054 / 1.056|1.920 / 1.921|
+
+This synthetic SAXPY provides no reason to integrate OpenCL or select it
+automatically: NumPy is faster in the per-call full-transfer and fresh-process
+comparisons. OpenCL does beat Vulkan here, but the result does not transfer to
+a real workload without evidence. Keep the optional prototype and its
+PyOpenCL dependency out of the public backend API. Details, commands and
+limitations are in the [follow-up session record](docs/sessioni/2026-12-28-opencl-vulkan.md).
+The hardware integration test is marked `gpu` and excluded from CI runners
+without guaranteed adapters.
+

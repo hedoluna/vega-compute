@@ -96,4 +96,8 @@ def fused_slope(dem, cell_size, *, threads=None):
     grid = np.ascontiguousarray(dem, dtype=np.float32)
     if grid.ndim != 2 or min(grid.shape) < 2:
         raise ValueError("2D DEMs with at least 2 elements per side are required")
+    if threads is None:
+        from .profiles import cpu_threads
+
+        threads = cpu_threads("slope", grid.shape, 1)
     return _run_stencil(_slope_kernel(), grid, threads, grid.dtype.type(cell_size))
