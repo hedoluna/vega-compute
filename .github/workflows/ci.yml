@@ -22,7 +22,7 @@ jobs:
         # All extras so pyright sees the complete import surface.
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[jit,vulkan,tune,dev]"
+          pip install -e ".[jit,vulkan,tune,monitor,dev]"
       - name: Tests
         # The runners have no Vulkan adapter: GPU tests are excluded by marker.
         run: python -m pytest -q -m "not gpu"

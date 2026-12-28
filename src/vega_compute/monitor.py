@@ -13,16 +13,85 @@ import sys
 import threading
 import time
 from collections.abc import Callable, Mapping
+from pathlib import Path
 from statistics import fmean
 from typing import Protocol
 
 Reader = Callable[[], "Mapping[str, float | None] | None"]
 
 
-def power_status():
-    """AC line status and battery percentage; None outside Windows."""
-    if sys.platform != "win32":
+def _read_supply(path: Path):
+    try:
+        return path.read_text(encoding="ascii").strip()
+    except (OSError, UnicodeError):
         return None
+
+
+def _linux_power(root: Path):
+    online = []
+    capacities = []
+    try:
+        for supply in root.iterdir():
+            if _read_supply(supply / "scope") == "Device":
+                continue
+            kind = _read_supply(supply / "type")
+            if kind == "Battery":
+                value = _read_supply(supply / "capacity")
+                if value and value.isdecimal() and 0 <= int(value) <= 100:
+                    capacities.append(int(value))
+            elif kind in {"Mains", "USB", "USB_C", "USB_PD", "Wireless"}:
+                state = _read_supply(supply / "online")
+                if state in {"0", "1"}:
+                    online.append(state == "1")
+    except OSError:
+        return None
+    if not online and not capacities:
+        return None
+    return {
+        "ac_line": any(online) if online else None,
+        # Combining percentages requires each pack's full energy.
+        "battery_percent": capacities[0] if len(capacities) == 1 else None,
+    }
+
+
+def _linux_times(path: Path):
+    try:
+        with path.open(encoding="ascii") as stream:
+            fields = stream.readline().split()
+        if len(fields) < 5 or fields[0] != "cpu":
+            return None
+        # The guest columns have already been counted in user and nice.
+        times = tuple(map(int, fields[1:9]))
+    except (OSError, ValueError):
+        return None
+    return sum(times[3:5]), sum(times)
+
+
+def _posix_stats():
+    if os.name == "posix":
+        try:
+            import psutil
+        except ImportError:
+            return None
+        return psutil
+    return None
+
+
+def power_status():
+    """External power and battery percentage where the OS exposes them."""
+    if sys.platform == "linux":
+        return _linux_power(Path("/sys/class/power_supply"))
+    if sys.platform != "win32":
+        stats = _posix_stats()
+        if stats is None or not hasattr(stats, "sensors_battery"):
+            return None
+        try:
+            battery = stats.sensors_battery()
+        except (OSError, NotImplementedError):
+            return None
+        if battery is None:
+            return None
+        return {"ac_line": battery.power_plugged, "battery_percent": battery.percent}
     import ctypes
 
     class _Status(ctypes.Structure):
@@ -51,11 +120,21 @@ class CpuLoad:
     """CPU utilization percentage between two consecutive calls."""
 
     def __init__(self):
-        self._previous: tuple[int, int] | None = None
+        self._previous: tuple[float, float] | None = None
 
     def sample(self) -> float | None:
+        if sys.platform == "linux":
+            times = _linux_times(Path("/proc/stat"))
+            return self._update(*times) if times else None
         if sys.platform != "win32":
-            return None
+            stats = _posix_stats()
+            if stats is None:
+                return None
+            try:
+                cpu = stats.cpu_times()
+            except (OSError, NotImplementedError):
+                return None
+            return self._update(cpu.idle, sum(cpu))
         import ctypes
 
         idle, kernel, user = (ctypes.c_ulonglong() for _ in range(3))
@@ -63,14 +142,16 @@ class CpuLoad:
             ctypes.byref(idle), ctypes.byref(kernel), ctypes.byref(user)
         ):
             return None
-        total = kernel.value + user.value
-        if self._previous is None:
-            self._previous = (idle.value, total)
+        return self._update(idle.value, kernel.value + user.value)
+
+    def _update(self, idle: float, total: float) -> float | None:
+        previous = self._previous
+        self._previous = idle, total
+        if previous is None:
             return None
-        idle_delta = idle.value - self._previous[0]
-        total_delta = total - self._previous[1]
-        self._previous = (idle.value, total)
-        if total_delta <= 0:
+        idle_delta = idle - previous[0]
+        total_delta = total - previous[1]
+        if total_delta <= 0 or not 0 <= idle_delta <= total_delta:
             return None
         return 100.0 * (1.0 - idle_delta / total_delta)
 

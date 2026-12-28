@@ -1,6 +1,6 @@
 # Data index and SHA256 catalog
 
-Catalog of the artifacts from the December 27, 2026 sessions (increments 7–11).
+Catalog of the artifacts from the December 27–28, 2026 sessions (increments 7–14).
 The naming scheme follows the repository conventions: raw samples live in
 `benchmarks/` as `<topic>-p14s-<session>.json` with `<session>` = `a` (ascending
 order) or `b` (descending order); the code lives in `src/vega_compute/<module>.py`
@@ -192,6 +192,13 @@ This index does not include the hash of itself.
   [docs/sessioni/2026-12-27-tenth-increment.md](sessioni/2026-12-27-tenth-increment.md)
   and [docs/sessioni/2026-12-27-eleventh-increment.md](sessioni/2026-12-27-eleventh-increment.md).
 - Program usage: [README.md](../README.md).
+
+## Weighted 2D filter (2026-12-28)
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Vulkan crossover](../benchmarks/crossover-2d-gpu-p14s.json) | `4f80f1c3b389f5e8eb72abaeb401c4f06b5731f8e65a86ea54a0549e13d5e0a2` | 28,856 |
+| [Session record](sessioni/2026-12-28-fourteenth-increment.md) | `8a9bebbbaf4f5b6b0462e4ff93a0ca8770676835f23ada282f929fbcf118a685` | 2,060 |
 
 ## External references
 

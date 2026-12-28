@@ -29,18 +29,24 @@ def medians_ns(cell: dict[str, dict], runner: str) -> int:
     return int(cell[runner]["median_ns"])
 
 
-def crossover_per_size(sizes: dict[int, dict[int, dict]]) -> dict[int, dict]:
-    """First step count where ``gpu_batched`` wins, per size and reference."""
+def crossover_per_size(
+    sizes: dict[int, dict[int, dict]],
+    *,
+    gpu_runner: str = "gpu_batched",
+    cpu_runner: str = "cpu_jit",
+    base_runner: str = "numpy",
+) -> dict[int, dict]:
+    """First step count where the GPU runner wins, per size and reference."""
     validate_grid(sizes)
     crossover: dict[int, dict] = {}
     for size, cells in sizes.items():
         entry: dict[str, int | None] = {"vs_cpu_jit": None, "vs_numpy": None}
         for steps in sorted(cells):
             cell = cells[steps]
-            gpu_ns = medians_ns(cell, "gpu_batched")
-            if entry["vs_cpu_jit"] is None and gpu_ns < medians_ns(cell, "cpu_jit"):
+            gpu_ns = medians_ns(cell, gpu_runner)
+            if entry["vs_cpu_jit"] is None and gpu_ns < medians_ns(cell, cpu_runner):
                 entry["vs_cpu_jit"] = steps
-            if entry["vs_numpy"] is None and gpu_ns < medians_ns(cell, "numpy"):
+            if entry["vs_numpy"] is None and gpu_ns < medians_ns(cell, base_runner):
                 entry["vs_numpy"] = steps
         crossover[size] = entry
     return crossover

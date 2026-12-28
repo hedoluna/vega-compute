@@ -65,3 +65,24 @@ def test_crossover_handles_never_winning():
     }
     crossover = crossover_per_size(results)
     assert crossover[262144] == {"vs_cpu_jit": None, "vs_numpy": None}
+
+
+def test_crossover_runner_names_are_selectable():
+    results = {
+        4096: {
+            1: {
+                "cpu_stencil": sample(300),
+                "gpu_resident": sample(500),
+                "numpy": sample(600),
+            },
+            2: {
+                "cpu_stencil": sample(600),
+                "gpu_resident": sample(550),
+                "numpy": sample(1200),
+            },
+        }
+    }
+    crossover = crossover_per_size(
+        results, gpu_runner="gpu_resident", cpu_runner="cpu_stencil"
+    )
+    assert crossover[4096] == {"vs_cpu_jit": 2, "vs_numpy": 1}

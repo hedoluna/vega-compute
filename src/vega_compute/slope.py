@@ -71,18 +71,24 @@ def _slope_kernel():
     return _kernel
 
 
-def fused_slope(dem, cell_size, *, threads=None):
-    """Full application chain: allocation included, mask restored."""
+def _run_stencil(kernel, grid, threads, *args):
+    """Shared execution policy for weighted and nonlinear stencil kernels."""
     import numba as nb
 
-    grid = np.ascontiguousarray(dem, dtype=np.float32)
-    if grid.ndim != 2 or min(grid.shape) < 2:
-        raise ValueError("2D DEMs with at least 2 elements per side are required")
+    count = resolve_threads(threads)
     out = np.empty_like(grid)
     original = nb.get_num_threads()
-    nb.set_num_threads(resolve_threads(threads))
+    nb.set_num_threads(count)
     try:
-        _slope_kernel()(grid, out, grid.dtype.type(cell_size))
+        kernel(grid, out, *args)
     finally:
         nb.set_num_threads(original)
     return out
+
+
+def fused_slope(dem, cell_size, *, threads=None):
+    """Nonlinear gradient stencil with one-sided differences at the edges."""
+    grid = np.ascontiguousarray(dem, dtype=np.float32)
+    if grid.ndim != 2 or min(grid.shape) < 2:
+        raise ValueError("2D DEMs with at least 2 elements per side are required")
+    return _run_stencil(_slope_kernel(), grid, threads, grid.dtype.type(cell_size))

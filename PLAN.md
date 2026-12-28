@@ -537,3 +537,22 @@ remains an owner decision (account, name, maintenance); once decided it is
 clean. External reviews (Codex, agy) on the diff before commit — results in
 the session log. Session log:
 [docs/sessioni/2026-12-28-thirteenth-increment.md](docs/sessioni/2026-12-28-thirteenth-increment.md).
+
+## Fourteenth increment — weighted stencils and POSIX monitoring (2026-12-28)
+
+The package exports `fused_chain`, `fused_slope` and `fused_stencil`. The
+weighted stencil uses replicated edges; the nonlinear slope specialization
+keeps its one-sided differences. Both share the same thread policy and mask
+restoration. Linux monitoring uses sysfs and procfs; the optional `monitor`
+extra provides psutil on other POSIX systems.
+
+On the P14s, 12 rotated repetitions per cell compared the NumPy reference,
+16-thread compiled CPU, resident Vulkan and per-pass roundtrips. The first
+resident median below CPU was at 8 passes for 512², 4 for 1024² and 2048²,
+and none through 8 for 256². The lead at 2048² and 4 passes was under 1%.
+These are synchronized host measurements for one box filter, not GPU kernel
+timestamps or an automatic dispatch policy. No temperature series was collected.
+
+Hardware parity and restart tests passed on Vulkan. Ubuntu 24.04 under WSL
+returned AC status, battery percentage and CPU load. The [session record](docs/sessioni/2026-12-28-fourteenth-increment.md)
+includes the measurement boundaries and data.

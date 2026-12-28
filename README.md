@@ -12,6 +12,7 @@ On the reference machine (Lenovo ThinkPad P14s Gen 1, Ryzen 7 PRO 4750U 8C/16T, 
 - **The optimal thread count is load-shape specific on the same CPU.** 6 threads for 1D streaming chains at ~8M elements; 16 threads for a 2D slope stencil on real windows (4.6–6.2× vs NumPy); below ~1M elements the compiled serial kernel wins — don't parallelize.
 - **Measurement protocol silently decides winners.** The 2D "12 threads" optimum was an OpenMP artifact: with active worker spin-wait between reps, 12 wins; under passive wait or the libgomp default, 16 wins in both A/B sessions. Same code, same machine — different "truth".
 - **A fused CPU chain is flat in steps.** One memory pass regardless of depth: 5.4–5.8 ms at 8M elements for 1 to 16 dependent updates. The resident iGPU starts ~3 ms above it at every size (dispatch overhead) and never catches the calibrated CPU chain in this range — it only beats NumPy from 8–16 dependent steps at ≥ 4M elements.
+- **Repeated neighborhood filters can favor the iGPU.** Eight 3×3 box passes on a 2048² grid took 64.8 ms with input already resident and a single final read, versus 98.2 ms on the 16-thread CPU. Transferring on every pass took 96.2 ms. [Raw measurements](https://github.com/hedoluna/vega-compute/blob/main/benchmarks/crossover-2d-gpu-p14s.json).
 - **One-time JIT startup is a real cost.** ~1.2 s per process for the numba runtime; warm calls run 2.9 ms where NumPy takes ~16 ms. That's why the real-application integration behind `fused_slope` is opt-in and off by default.
 
 **These policies are machine- and load-specific.** The value is not "always use 16 threads" — it is the calibration procedure that finds the numbers for *your* machine in ~2 minutes. Everything below is reproducible: raw JSON sessions, SHA256 catalog, and the full decision log (including wrong turns) are in the repo.
@@ -22,10 +23,10 @@ MIT licensed.
 
 ```powershell
 py -3.13 -m venv .venv
-.venv\Scripts\python.exe -m pip install -e ".[vulkan,dev]"
+.venv\Scripts\python.exe -m pip install -e ".[jit,vulkan,tune,monitor,dev]"
 .venv\Scripts\python.exe -m vega_compute --sizes 128 512 1024 2048 4096
 .venv\Scripts\python.exe -m vega_compute --steps 6 --sizes 512 1024 2048
-.venv\Scripts\python.exe -m vega_compute.calibrate --output policy.json
+.venv\Scripts\python.exe -m vega_compute.calibrate
 .venv\Scripts\python.exe -m pytest -q
 .venv\Scripts\ruff.exe check src tests benchmarks
 .venv\Scripts\ruff.exe format --check src tests benchmarks
@@ -44,6 +45,40 @@ b = rng.standard_normal(a.shape, dtype=np.float32) / np.float32(np.sqrt(len(a)))
 c = compute.matmul(a, b)
 d = compute.matmul(a, b, steps=6)  # six successive right multiplications by b
 ```
+
+## Weighted 2D stencils
+
+Install `.[jit]` to use the compiled kernels. `fused_stencil` sums weighted
+samples at integer **(row, column)** offsets. Out-of-bounds samples use the
+nearest edge. Inputs are converted to contiguous FP32. Like `fused_slope`,
+it reads the `stencil_2d` policy unless you pass `threads=`. This is a
+starting point calibrated on slope, not a measured optimum for every filter.
+
+```python
+import numpy as np
+from vega_compute import fused_chain, fused_slope, fused_stencil
+
+grid = np.arange(20, dtype=np.float32).reshape(4, 5)
+offsets = np.array([[0, -1], [0, 0], [0, 1]])
+smooth = fused_stencil(grid, offsets, np.array([0.25, 0.5, 0.25]))
+slope = fused_slope(smooth, 10.0)
+out = fused_chain(smooth.ravel(), slope.ravel(), 3)
+```
+
+Slope is a nonlinear stencil with one-sided boundary differences, not a
+weighted sum. It shares thread selection and restoration with the linear
+kernel. The 2D diagnostic below measures a **3×3 box average**, not slope:
+
+```sh
+python -m vega_compute.stencil_gpu --output profiles/stencil.json
+```
+
+Install `.[jit,vulkan]` for the diagnostic. Each repetition starts from the
+same grid. `gpu_resident` excludes the initial upload and reads back once;
+`gpu_roundtrip` includes upload and readback at every step. Both are synchronized
+host times, not shader timestamps. `crossover` and `roundtrip_crossover`
+report the first **tested** depth at which the median beats each CPU reference,
+or `null` if there is none. The shader supports up to 16 taps.
 
 ## Criteria and Limits
 
@@ -156,6 +191,11 @@ The run compares NumPy, serial JIT, and parallel JIT at 1, 2, 4, 6, 8, 12, and 1
 
 Every report contains an `environment` block: AC line and battery percentage, aggregate session CPU utilization, and sensor readings. With `--sensors lhm` the program first queries the LibreHardwareMonitor CPU sensors via WMI and, if the namespace is not published, reads the snapshot file given with `--snapshot`, written by `benchmarks/lhm_live.ps1` launched with elevation (WinRing0 driver). `--poll-secs` adjusts the monitor interval, which samples outside the timed path; a snapshot file older than ten seconds is treated as absent.
 
+On Linux, power comes from `/sys/class/power_supply` and CPU utilization
+from `/proc/stat` (idle includes I/O wait). On other POSIX systems install
+`.[monitor]` for `psutil` readings where supported. Missing values are
+reported as `null`; temperature and package power still require a sensor reader.
+
 ## Searching the Thread Count with Optuna
 
 Requires the tune and jit extras. For every size and step combination the TPE search picks thread counts from 1 to the configured maximum and minimizes the median of the warm reps of the fused kernel.
@@ -194,7 +234,8 @@ The extractor calls the external application's production path `clip_dem_to_boun
 `generate_probability_map`, with a NumPy fallback when the library is not installed).
 
 ```python
-from vega_compute.slope import fused_slope, resolve_threads
+from vega_compute import fused_slope
+from vega_compute.slope import resolve_threads
 
 slope = fused_slope(dem, cell_size)  # 16 threads by default
 slope = fused_slope(dem, cell_size, threads=8)
@@ -216,7 +257,7 @@ compiled serial kernel runs automatically (it wins there), above it the
 calibrated `chain_1d` policy applies.
 
 ```python
-from vega_compute.fused_chain import fused_chain
+from vega_compute import fused_chain
 
 out = fused_chain(x, y, 6)  # auto: serial below 1M, calibrated policy above
 out = fused_chain(x, y, 6, threads=8)  # explicit count, strict validation

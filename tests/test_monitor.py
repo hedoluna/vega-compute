@@ -19,8 +19,39 @@ def test_power_status_shape():
     status = monitor.power_status()
     if status is None:
         pytest.skip("Power status unavailable on this platform")
-    assert isinstance(status["ac_line"], bool)
+    assert status["ac_line"] is None or isinstance(status["ac_line"], bool)
     assert status["battery_percent"] is None or 0 <= status["battery_percent"] <= 100
+
+
+def test_linux_power_supply(tmp_path):
+    mains = tmp_path / "AC"
+    battery = tmp_path / "BAT0"
+    mains.mkdir()
+    battery.mkdir()
+    (mains / "type").write_text("Mains\n")
+    (mains / "online").write_text("1\n")
+    (battery / "type").write_text("Battery\n")
+    (battery / "capacity").write_text("57\n")
+    assert monitor._linux_power(tmp_path) == {"ac_line": True, "battery_percent": 57}
+    (mains / "online").write_text("0")
+    (battery / "capacity").write_text("unknown")
+    assert monitor._linux_power(tmp_path) == {"ac_line": False, "battery_percent": None}
+    assert monitor._linux_power(tmp_path / "absent") is None
+
+
+def test_linux_load_ignores_guest_and_counts_iowait_as_idle(tmp_path):
+    stat = tmp_path / "stat"
+    counter = monitor.CpuLoad()
+    assert monitor._linux_times(stat) is None
+    stat.write_text("cpu  10 0 0 50 0 0 0 0 0 0\ncpu0 1 1 1 1\n")
+    first = monitor._linux_times(stat)
+    assert first is not None and first == (50, 60)
+    assert counter._update(*first) is None
+    stat.write_text("cpu  20 0 0 70 10 0 0 0 8 0\n")
+    second = monitor._linux_times(stat)
+    assert second is not None and second == (80, 100)
+    assert counter._update(*second) == 25.0
+    assert counter._update(*second) is None
 
 
 def test_monitor_without_sensors():

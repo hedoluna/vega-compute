@@ -3,9 +3,9 @@
 import numpy as np
 import pytest
 
-from vega_compute import fused_chain as module
+from vega_compute import fused_chain
 from vega_compute.chain import cpu
-from vega_compute.fused_chain import fused_chain
+from vega_compute.fused_chain import SERIAL_THRESHOLD, resolve_threads, thread_limit
 
 
 def sample_vectors(n=256, seed=3):
@@ -48,9 +48,7 @@ def test_auto_parallel_uses_calibrated_policy(tmp_path, monkeypatch):
     policy_file = tmp_path / "policy.json"
     policy_file.write_text('{"policies": {"chain_1d": 2}}', encoding="utf8")
     monkeypatch.setenv("VEGA_COMPUTE_POLICY", str(policy_file))
-    monkeypatch.setattr(module, "SERIAL_THRESHOLD", 256)
-
-    x, y = sample_vectors(256)  # exactly at the threshold: parallel path
+    x, y = sample_vectors(SERIAL_THRESHOLD)
     calls = []
     original = nb.set_num_threads
 
@@ -92,11 +90,11 @@ def test_resolve_threads_policy(monkeypatch, tmp_path):
     policy_file = tmp_path / "policy.json"
     policy_file.write_text('{"policies": {"chain_1d": 3}}', encoding="utf8")
     monkeypatch.setenv("VEGA_COMPUTE_POLICY", str(policy_file))
-    limit = module.thread_limit()
-    assert module.resolve_threads(None) == min(3, limit)
-    assert module.resolve_threads(1) == 1
-    assert module.resolve_threads(limit) == limit
+    limit = thread_limit()
+    assert resolve_threads(None) == min(3, limit)
+    assert resolve_threads(1) == 1
+    assert resolve_threads(limit) == limit
     with pytest.raises(ValueError):
-        module.resolve_threads(limit + 1)
+        resolve_threads(limit + 1)
     with pytest.raises(ValueError):
-        module.resolve_threads(2.5)
+        resolve_threads(2.5)
