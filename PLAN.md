@@ -9,6 +9,10 @@ environment. Start with the
 [0.2.0 record](docs/sessioni/2026-12-28-release-0.2.0.md) keep the earlier
 decisions. References to publication as a pending decision are historical.
 
+After the release, test coverage rose from 83% to 93% on this machine and CI
+began running the GPU tests on a software Vulkan driver
+([record](docs/sessioni/2026-12-29-test-coverage.md)).
+
 ## Proposed Decision
 
 Optimize the total time of the recurring workloads across the local projects. Start from two linked measurements. The first locates where time is lost on the P14s. The second measures how much that cost weighs on a real OCR page. Keep NumPy as the numerical reference and RapidOCR with DirectML as the application reference. Use Vulkan for the experiments and evaluate OpenCL with a contained trial.

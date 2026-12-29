@@ -364,6 +364,15 @@ use LF.
 |---|---|---:|
 | [Release record](sessioni/2026-12-29-release-0.3.2.md) | `204ad338253d1377a84fe3bb846b84747c72d24a1a03f7e8c644ebc692e6d8bd` | 1,604 |
 
+## Test coverage — 2026-12-29
+
+Hashes use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Session record](sessioni/2026-12-29-test-coverage.md) | `1cf3057c6861863c3d6d4b48c98a8855ca09bf97e1ba22c3ab720ecd291c8f45` | 1,506 |
+| [Software adapter hook](../tests/software_gpu/sitecustomize.py) | `7d0679956e5be565295a3890863f4ae309d8b0e264d31a7f5fdd9ea8b7b952da` | 634 |
+
 ## Base-install smoke check
 
 The CI base-install matrix installs without extras, verifies they remain lazily

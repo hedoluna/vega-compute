@@ -501,8 +501,7 @@ out = fused_chain(x, y, 6, threads=8)  # explicit count, strict validation
 
 ## Tests, coverage and mutation checks
 
-Install the complete test environment, then run the same non-hardware checks as
-CI:
+Install the complete test environment, then run the checks that need no GPU:
 
 ```sh
 python -m pip install -e ".[jit,vulkan,tune,monitor,compare,dev]"
@@ -513,9 +512,22 @@ python -m pyright --pythonpath .venv/Scripts/python.exe
 ```
 
 Use `.venv/bin/python` as the Pyright `--pythonpath` value on POSIX systems.
-Coverage measures branches in `vega_compute`; CI enforces a 65% minimum. Run
-without `-m "not gpu"` on a machine with the required adapters to include the
-hardware tests.
+Run without `-m "not gpu"` on a machine with the required adapters to include
+the hardware tests.
+
+Coverage counts lines and branches in `vega_compute`. CI requires:
+
+| CI job | GPU tests | Minimum | Measured on 2026-12-29 |
+|---|---|---:|---:|
+| Linux | on [lavapipe](https://docs.mesa3d.org/drivers/llvmpipe.html), a software Vulkan driver | 90% | 93% |
+| Windows | excluded | 65% | 78% |
+
+The library accepts only hardware adapters. For the Linux job,
+`tests/software_gpu/sitecustomize.py` makes a software one acceptable when that
+directory is on `PYTHONPATH`, which must be an absolute path because some tests
+start Python in other directories. Lavapipe checks that shaders return correct
+results. It says nothing about speed or about the AMD driver, so verify GPU
+changes on hardware as well.
 
 [Parrot](https://github.com/ghassan-gaidi/parrot) can audit test changes and
 mutation-test the changed production lines:
