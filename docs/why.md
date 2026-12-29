@@ -108,6 +108,12 @@ An earlier version of this page reported that the GPU beat the CPU. That came
 from a run on battery, where this machine is much slower and its timings vary
 widely. Measure on AC power.
 
+### Could a better driver help?
+
+For this model, I found no sign of it. The iGPU reads memory no faster than the
+CPU, and my own shaders did not beat llama.cpp. See the
+[trials and their numbers](sessioni/2026-12-29-igpu-llm-trials.md).
+
 ### What is still missing
 
 - Larger models. They are likely to be slow on this machine.

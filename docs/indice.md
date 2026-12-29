@@ -308,6 +308,19 @@ llama.cpp on AC power; method in [why.md](why.md). Hashes use LF.
 |---|---|---:|
 | [Prompt timings, P14s](../benchmarks/llm-prompt-p14s-ac-2026-12-29.json) | `b29613abb69e06865e89854309c1e9b7a5053225c45bba66a33ec91ed2c00eaf` | 7,816 |
 
+## iGPU trials for local LLMs — 2026-12-29
+
+Hashes use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Session record](sessioni/2026-12-29-igpu-llm-trials.md) | `d26e2361c48ed409c5e04b7a75898b11a123ad7e3655d299117354625416fc86` | 2,920 |
+| [Bandwidth script](../benchmarks/igpu_bandwidth.py) | `9c3ebbf8c499e983185589c623b42f3351bd93bceed01a246e334ee2645ab111` | 8,175 |
+| [Matmul script](../benchmarks/igpu_matmul.py) | `7bfa5243c672522932e69457c02606433b534616fd27050005031751a12f2304` | 9,163 |
+| [Bandwidth samples](../benchmarks/igpu-bandwidth-p14s-ac-2026-12-29.json) | `c9424cac97048f26a302e6ad25eeb6e951961f8bb52a4a9a25109cf443681d2e` | 4,688 |
+| [Matmul samples](../benchmarks/igpu-matmul-p14s-ac-2026-12-29.json) | `49cf0564075c7a698776f67b808c8bc5df1d610232d86e458bf2d61a89eea239` | 5,776 |
+| [llama.cpp timings](../benchmarks/llama-vulkan-ops-p14s-ac-2026-12-29.txt) | `e0121d1ab12980ac3ecbd668656d7de19fd90efd7f1eacf673a2749b83be024d` | 7,296 |
+
 ## Base-install smoke check
 
 The CI base-install matrix installs without extras, verifies they remain lazily
