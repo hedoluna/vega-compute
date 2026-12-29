@@ -39,3 +39,29 @@ Raw samples: [`benchmarks/results/fft/`](../../benchmarks/results/fft).
 - iGPU times moved up to about 5 times between rounds; the cause was not
   verified, so no single round should be quoted.
 - The Java side is not JMH and repeats one signal across the batch.
+
+## Second attempt: workgroup memory and mapped copies
+
+[`benchmarks/fft_local.py`](../../benchmarks/fft_local.py) computes radices up to
+256 in workgroup memory (32 KB), so 65536 points need 2 global passes instead of
+8, and moves data through persistent mapped buffers.
+
+**Better than the radix-4 shader on large batches, still not faster than SciPy
+except for a tie or slight win at 65536 × 64.** Single transforms stay slower.
+
+Milliseconds with copies, range of medians over three rounds:
+
+| Points × batch | Queue copies | Mapped copies | SciPy, all threads |
+|---|---:|---:|---:|
+| 1024 × 1024 | 7.87–9 | 7.72–10.5 | 4.23–5.11 |
+| 4096 × 1024 | 34–57.1 | 23.3–30.8 | 15.9–19.3 |
+| 65536 × 64 | 39.5–74.9 | 29.2–44.1 | 30.6–50.2 |
+| 65536 × 1 | 1.28–6.71 | 1.29–7.16 | 0.919–1.6 |
+
+Compute alone improved on radix-4 by about 1.2–1.9 times on large batches. Mapped
+copies helped large batches by about 1.15–1.8 times and did not help small ones.
+Rounds 1 and 2 used earlier scripts with the same engine (round keys differ
+slightly); round 3 used the script above.
+
+Raw samples: `shared-p14s-ac-2026-12-29-*.json` in
+[`benchmarks/results/fft/`](../../benchmarks/results/fft).

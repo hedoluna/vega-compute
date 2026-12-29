@@ -47,6 +47,7 @@ Nothing is scheduled. The repeated-filter trial on large grids was done on
 | `vega_compute.compare` before and after, to size the slope gain | Ratios from 1.02 to 2.13; discarded | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Several filter passes per row band, as a general speed-up | Faster only in some 16-pass cases; slower at 8192² | [band trial](experiments/2026-12-29-filters-temporal-blocking.md) |
 | Radix-4 FFT shader on the iGPU | Single transforms far slower than the CPU; batches at best on par | [FFT trial](experiments/2026-12-29-fft-igpu-vs-cpu.md) |
+| Shared-memory FFT with mapped copies | Beats radix-4; at best ties SciPy | [FFT trial](experiments/2026-12-29-fft-igpu-vs-cpu.md) |
 | Integrating OpenCL | Not justified | [OpenCL](experiments/2026-12-28-opencl-vs-vulkan.md) |
 | Concluding from a battery run that the GPU beat the CPU on an LLM | Wrong, corrected | [why](why-this-project-exists.md) |
 
