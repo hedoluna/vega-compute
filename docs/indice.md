@@ -242,6 +242,7 @@ The release files are distributed on [PyPI](https://pypi.org/project/vega-comput
   [OpenCL versus Vulkan with full readback](sessioni/2026-12-28-opencl-vulkan.md),
   and [release decisions and verification](sessioni/2026-12-28-release-0.2.0.md).
 - Program usage: [README.md](../README.md).
+- Motivation, driver limits and a first local LLM measurement: [why.md](why.md).
 
 ## Weighted 2D filter (2026-12-28)
 
@@ -288,6 +289,16 @@ record lists their checksums. Hashes use LF.
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
 | [Release record](sessioni/2026-12-28-release-0.3.0.md) | `86c4773d1d0bc6f7e3dec0e0176658a807058ce88a5dd029ce7a958911058c15` | 2,316 |
+
+## Release 0.3.1 — 2026-12-29
+
+Security fix. Files are on
+[PyPI](https://pypi.org/project/vega-compute/0.3.1/#files); the record lists
+their checksums. Hashes use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Release record](sessioni/2026-12-29-release-0.3.1.md) | `57ec48743eece5bcc3af70bc6ef4efef47d0cf9b96f660d6d258fdebb52d7940` | 1,934 |
 
 ## Base-install smoke check
 

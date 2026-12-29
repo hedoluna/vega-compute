@@ -9,6 +9,22 @@ On my laptop, the compiled CPU beat the integrated GPU in the 1D chain sweep. Ei
 
 What if you already use OpenCV? In a [separate comparison on battery](https://github.com/hedoluna/vega-compute/blob/main/docs/sessioni/2026-12-28-fifteenth-increment.md), `cv2.filter2D` beat both my CPU and Vulkan implementations. Try the library you already have before replacing a filter.
 
+## Why this exists
+
+I want to recover whatever performance this laptop still has, for local language
+models and for other number crunching. I found no Windows driver that lifts the
+limits of AMD's own on this chip, so Vega Compute works above the driver: it
+measures each path and you keep the one that wins. In a first test with a 1.5B
+model, the integrated GPU beat the CPU under llama.cpp. The full story, with its
+caveats, is in [Why this project exists](https://github.com/hedoluna/vega-compute/blob/main/docs/why.md).
+
+## 0.3.1: security fix
+
+On Windows, 0.2.0 and 0.3.0 could run a `powershell.exe` found in the current
+folder when reading sensors (`--sensors lhm`, and in 0.3.0 also `doctor` and
+`report`). Upgrade with `python -m pip install --upgrade vega-compute`.
+Details are in the [release record](https://github.com/hedoluna/vega-compute/blob/main/docs/sessioni/2026-12-29-release-0.3.1.md).
+
 ## New in 0.3.0: doctor and report
 
 In a virtual environment, with Python 3.11 or newer:

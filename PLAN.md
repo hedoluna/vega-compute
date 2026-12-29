@@ -1,9 +1,11 @@
 # Vega Compute on the P14s
 
-**Release checkpoint, 2026-12-28:** [0.3.0 on PyPI](https://pypi.org/project/vega-compute/0.3.0/)
-was published and checked in a clean environment. Start with the
-[0.3.0 record](docs/sessioni/2026-12-28-release-0.3.0.md); the
-[0.2.0 record](docs/sessioni/2026-12-28-release-0.2.0.md) keeps the earlier
+**Release checkpoint, 2026-12-29:** [0.3.1 on PyPI](https://pypi.org/project/vega-compute/0.3.1/),
+a security fix for the Windows sensor query, was published and checked in a
+clean environment. Start with the
+[0.3.1 record](docs/sessioni/2026-12-29-release-0.3.1.md); the
+[0.3.0 record](docs/sessioni/2026-12-28-release-0.3.0.md) and the
+[0.2.0 record](docs/sessioni/2026-12-28-release-0.2.0.md) keep the earlier
 decisions. References to publication as a pending decision are historical.
 
 ## Proposed Decision
