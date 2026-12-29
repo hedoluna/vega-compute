@@ -48,6 +48,7 @@ edited. Each holds only a pointer: add no content and do not delete it.
 | Several passes per row band (prototype) | [2026-12-29-filters-temporal-blocking.md](experiments/2026-12-29-filters-temporal-blocking.md) |
 | FFT on the iGPU (prototype) | [2026-12-29-fft-igpu-vs-cpu.md](experiments/2026-12-29-fft-igpu-vs-cpu.md) |
 | Mapped copies for the GPU filter (prototype) | [2026-12-29-filters-mapped-copies.md](experiments/2026-12-29-filters-mapped-copies.md) |
+| Measuring on Linux from USB | [linux-measurement-kit.md](linux-measurement-kit.md) |
 | Slope kernel | [2026-12-29-slope-kernel-speedup.md](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Tests, coverage, CI on lavapipe | [2026-12-29-test-coverage-ci-gpu.md](experiments/2026-12-29-test-coverage-ci-gpu.md) and [README](../README.md) |
 | OpenCL | [2026-12-28-opencl-vs-vulkan.md](experiments/2026-12-28-opencl-vs-vulkan.md) |

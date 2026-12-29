@@ -1,14 +1,14 @@
 # Status of ideas: next, open, worked, did not work
 
 Authoritative for what to try next and what has already been tried. Numbers live
-in the linked records; do not copy them elsewhere. State as of 2026-12-29.
+in the linked records; do not copy them elsewhere. State as of 2026-12-30.
 
 [Index](index-and-checksums.md) · [Plan and history](history/plan-and-increment-history.md)
 
 ## Next
 
-Nothing is scheduled. The repeated-filter trial on large grids was done on
-2026-12-29: [record](experiments/2026-12-29-filters-temporal-blocking.md).
+Measure on Linux with Mesa RADV, once the owner has a USB drive (expected in the
+following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 
 ## Open, not investigated or not done
 
@@ -25,8 +25,7 @@ Nothing is scheduled. The repeated-filter trial on large grids was done on
 | Slope and stencil profiles confirmed before the new kernels need a new search | [0.3.3](releases/2026-12-29-release-0.3.3.md) |
 | Band filtering with smaller bands or column tiles at 8192² | [band trial](experiments/2026-12-29-filters-temporal-blocking.md) |
 | Mapped staging buffers in the package GPU paths: gain on large filter grids, SAXPY and matmul not measured, not integrated | [mapped copies](experiments/2026-12-29-filters-mapped-copies.md) |
-| Time limit for the CI step that installs the Vulkan driver (it hung once) | suggested by Claude |
-| GitHub advisory or yank for the versions with the PowerShell flaw | offered by Claude, not done |
+| Yank 0.2.0 and 0.3.0 on PyPI (web only, owner); the [advisory](https://github.com/hedoluna/vega-compute/security/advisories/GHSA-9qqv-2c79-p3xv) is published | [0.3.1](releases/2026-12-29-release-0.3.1.md) |
 
 ## Worked
 
