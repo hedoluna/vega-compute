@@ -18,6 +18,16 @@ measures each path and you keep the one that wins. A 1.5B model runs under
 llama.cpp at a comfortable speed for short prompts, and on AC power the CPU was
 faster at it than the integrated GPU. The full story, with its caveats, is in [Why this project exists](https://github.com/hedoluna/vega-compute/blob/main/docs/why.md).
 
+## 0.3.2: faster CPU filters
+
+The compiled CPU kernel behind `fused_stencil` and `stencil(..., backend="cpu")`
+was rewritten so the compiler can vectorize it. Results are bit-identical. On my
+laptop it ran a 3×3 box filter 3 to 7 times faster than before, and faster than
+the integrated GPU in every case compared
+([numbers and limits](https://github.com/hedoluna/vega-compute/blob/main/docs/sessioni/2026-12-29-filters-ac.md)).
+If you confirmed a stencil profile with `tune-profile`, search it again: it was
+measured against the old kernel.
+
 ## 0.3.1: security fix
 
 On Windows, 0.2.0 and 0.3.0 could run a `powershell.exe` found in the current
@@ -194,7 +204,7 @@ On the reference machine (Lenovo ThinkPad P14s Gen 1, Ryzen 7 PRO 4750U 8C/16T, 
 - **For RAM-resident element-wise chains, the iGPU loses.** A numba-parallel fused CPU kernel beats the Vulkan/wgpu path once transfer cost is separated from kernel cost — the GPU "advantage" seen in naive benchmarks disappears when inputs and outputs live in host memory.
 - **Thread counts depend on the workload.** The 1D streaming chain favored 6 threads at ~8M elements. The slope kernel favored 16 on large terrain grids (4.6–6.2× vs NumPy). Below 1,048,576 elements the 1D API defaults to serial JIT.
 - **OpenMP wait policy mattered.** The early 12-thread result for slope did not hold under passive wait. The later tests on real terrain grids favored 16 threads under both passive and default wait policies.
-- **Repeated filters: the CPU won once its kernel was fixed.** Earlier releases showed the iGPU ahead at several depths, against a CPU kernel that was not vectorized. With the rewrite (not yet released), the CPU was faster in [every case compared](https://github.com/hedoluna/vega-compute/blob/main/docs/sessioni/2026-12-29-filters-ac.md).
+- **Repeated filters: the CPU won once its kernel was fixed.** Earlier releases showed the iGPU ahead at several depths, against a CPU kernel that was not vectorized. With the rewrite in 0.3.2, the CPU was faster in [every case compared](https://github.com/hedoluna/vega-compute/blob/main/docs/sessioni/2026-12-29-filters-ac.md).
 - **One-time JIT startup is a real cost.** ~1.2 s per process for the numba runtime; warm calls run 2.9 ms where NumPy takes ~16 ms. That's why the real-application integration behind `fused_slope` is opt-in and off by default.
 
 **These are measurements on one machine, not universal thresholds.** The repository includes raw JSON sessions, a SHA256 catalog and the decision log.
