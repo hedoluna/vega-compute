@@ -53,52 +53,65 @@ often it is the CPU, and sometimes it is a library you already have.
 
 ## And local LLMs?
 
-I expected this hardware to be useless for them. A small model does run at a
-usable speed for short prompts. Whether the integrated GPU helps is still open:
-my first synthetic test said yes, and tests with a real prompt mostly did not
-confirm it.
+I expected this hardware to be useless for them. A small model turns out to run
+at a comfortable speed. The integrated GPU does not help: on AC power the CPU
+was faster.
 
-All runs used Qwen2.5 1.5B Instruct, `Q4_K_M`, llama.cpp build 13793, on
-battery, on one machine.
+The runs used Qwen2.5 1.5B Instruct, `Q4_K_M`, llama.cpp build 13793, on AC
+power with the Windows "Balanced" plan, on one machine.
 
 ### With a real prompt
 
-`llama-server` with an 8192-token context, 8 CPU threads, all layers on the GPU
-for Vulkan. The prompt was text from this repository's README followed by
-"Summarize the text above in five bullet points.", and the answer was about
-160-200 tokens. Ranges are over three runs (two for the CPU at 6,000 tokens).
+`llama-server` with an 8192-token context. The prompt was text from this
+repository's README followed by "Summarize the text above in five bullet
+points.", with at most 200 tokens of answer. The GPU runs put all layers on
+Vulkan. Each cell is the median of three runs.
 
-| Prompt length | Wait before the answer, CPU / GPU | Writing, tokens/s, CPU / GPU |
-|---|---|---|
-| about 500 tokens | 4-8 s / 5-6 s | 19-27 / 10-20 |
-| about 2,000 tokens | 16-32 s / 12-19 s | 17-23 / 11-21 |
-| about 6,000 tokens | 65-71 s / 71-92 s | 14-15 / 8-15 |
+| Wait before the answer | CPU, 4 threads | CPU, 8 threads | CPU, 16 threads | GPU |
+|---|---:|---:|---:|---:|
+| about 500 tokens | 4.1 s | 2.6 s | 2.5 s | 2.9 s |
+| about 2,000 tokens | 16.5 s | 10.8 s | 10.2 s | 11.7 s |
+| about 6,000 tokens | 61.4 s | 39.6 s | 37.7 s | 51.0 s |
 
-So short texts are fine and long documents mean a wait of more than a minute.
-The one answer I read gave ten points instead of five and got the CPU/GPU
-comparison wrong, so check what a model this small tells you.
+| Writing, tokens per second | CPU, 4 threads | CPU, 8 threads | CPU, 16 threads | GPU |
+|---|---:|---:|---:|---:|
+| about 500 tokens | 30 | 34 | 33 | 22 |
+| about 2,000 tokens | 26 | 30 | 28 | 21 |
+| about 6,000 tokens | 17 | 22 | 23 | 17 |
+
+In the first of the three rounds some CPU runs were far slower: up to 124 s of
+waiting and as little as 2 tokens per second. The other two rounds agreed with
+each other. I do not know the cause; the
+[raw timings](../benchmarks/llm-prompt-p14s-ac-2026-12-29.json) include them.
+
+A short text is answered in a few seconds. A long one takes over half a minute
+before the first word. On battery, earlier, one answer gave ten points instead
+of five and got a CPU/GPU comparison wrong, so check what a model this small
+tells you.
 
 ### With synthetic tokens
 
-`llama-bench` with 3 repetitions feeds the model random tokens: 512 to read,
-128 to write.
+`llama-bench`, 8 threads, 3 repetitions, 512 random tokens to read and 128 to
+write:
 
 | Tokens per second (mean ± standard deviation) | Reading | Writing |
 |---|---:|---:|
-| CPU, first run | 64.6 ± 9.5 | 10.4 ± 2.3 |
-| Vulkan | 108.8 ± 1.7 | 14.0 ± 0.7 |
-| CPU, second run | 63.1 ± 1.9 | 9.9 ± 0.9 |
+| CPU, first run | 213.9 ± 2.6 | 37.1 ± 0.1 |
+| Vulkan | 210.5 ± 0.3 | 24.3 ± 0.1 |
+| CPU, second run | 217.3 ± 0.7 | 36.9 ± 0.6 |
 
-Here the GPU wins, but the CPU wrote more than twice as fast in two of the three
-server runs at 500 tokens, and close to twice in the third. I cannot explain the
-difference yet.
+Both methods agree: reading is close, writing is clearly faster on the CPU.
+
+### A correction
+
+An earlier version of this page reported that the GPU beat the CPU. That came
+from a run on battery, where this machine is much slower and its timings vary
+widely. Measure on AC power.
 
 ### What is still missing
 
-- Runs on AC power. On battery the same test varied by up to a factor of two.
-  I suspect power saving, but I have not checked.
-- Other CPU thread counts.
 - Larger models. They are likely to be slow on this machine.
+- Other quantizations, and a split of layers between CPU and GPU.
 
 Vega Compute does not run language models. llama.cpp does, and it is the tool
 to use for that today. If you have numbers from a Vega APU, I would like to see

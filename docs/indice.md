@@ -300,6 +300,14 @@ their checksums. Hashes use LF.
 |---|---|---:|
 | [Release record](sessioni/2026-12-29-release-0.3.1.md) | `57ec48743eece5bcc3af70bc6ef4efef47d0cf9b96f660d6d258fdebb52d7940` | 1,934 |
 
+## Local LLM timings — 2026-12-29
+
+llama.cpp on AC power; method in [why.md](why.md). Hashes use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Prompt timings, P14s](../benchmarks/llm-prompt-p14s-ac-2026-12-29.json) | `b29613abb69e06865e89854309c1e9b7a5053225c45bba66a33ec91ed2c00eaf` | 7,816 |
+
 ## Base-install smoke check
 
 The CI base-install matrix installs without extras, verifies they remain lazily

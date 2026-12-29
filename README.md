@@ -15,8 +15,8 @@ I want to recover whatever performance this laptop still has, for local language
 models and for other number crunching. I found no Windows driver that lifts the
 limits of AMD's own on this chip, so Vega Compute works above the driver: it
 measures each path and you keep the one that wins. A 1.5B model runs under
-llama.cpp at a usable speed for short prompts; whether the integrated GPU helps
-there is still undecided. The full story, with its caveats, is in [Why this project exists](https://github.com/hedoluna/vega-compute/blob/main/docs/why.md).
+llama.cpp at a comfortable speed for short prompts, and on AC power the CPU was
+faster at it than the integrated GPU. The full story, with its caveats, is in [Why this project exists](https://github.com/hedoluna/vega-compute/blob/main/docs/why.md).
 
 ## 0.3.1: security fix
 
