@@ -24,6 +24,7 @@ Nothing is scheduled. The repeated-filter trial on large grids was done on
 | AMD release notes could not be loaded, so the driver branch rests on a third-party listing | [why](why-this-project-exists.md) |
 | Slope and stencil profiles confirmed before the new kernels need a new search | [0.3.3](releases/2026-12-29-release-0.3.3.md) |
 | Band filtering with smaller bands or column tiles at 8192² | [band trial](experiments/2026-12-29-filters-temporal-blocking.md) |
+| Mapped staging buffers in the package GPU paths: gain on large filter grids, SAXPY and matmul not measured, not integrated | [mapped copies](experiments/2026-12-29-filters-mapped-copies.md) |
 | Time limit for the CI step that installs the Vulkan driver (it hung once) | suggested by Claude |
 | GitHub advisory or yank for the versions with the PowerShell flaw | offered by Claude, not done |
 
