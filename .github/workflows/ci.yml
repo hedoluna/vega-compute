@@ -61,6 +61,8 @@ jobs:
           pip install -e ".[jit,vulkan,tune,monitor,compare,dev]"
       - name: Install a software Vulkan driver
         if: runner.os == 'Linux'
+        # apt once hung for about nine minutes; fail early so it can be rerun.
+        timeout-minutes: 5
         run: |
           sudo apt-get update
           sudo apt-get install -y mesa-vulkan-drivers libvulkan1
