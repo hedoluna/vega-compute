@@ -355,6 +355,15 @@ Hashes use LF.
 | [compare-4096-p14s-ac-2026-12-29-steps16](../benchmarks/compare-4096-p14s-ac-2026-12-29-steps16.json) | `df7824ccd1d8bbb979676099912021df03dd8134c1177fd936304b3c4e511075` | 7,804 |
 | [compare-4096-p14s-ac-2026-12-29-steps4](../benchmarks/compare-4096-p14s-ac-2026-12-29-steps4.json) | `e8a343d283d92d801dd2efdbf35c076ea6b11b61148f5e5223995ebfda8a40ef` | 7,722 |
 
+## Release 0.3.2 — 2026-12-29
+
+Files are on [PyPI](https://pypi.org/project/vega-compute/0.3.2/#files). Hashes
+use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Release record](sessioni/2026-12-29-release-0.3.2.md) | `204ad338253d1377a84fe3bb846b84747c72d24a1a03f7e8c644ebc692e6d8bd` | 1,604 |
+
 ## Base-install smoke check
 
 The CI base-install matrix installs without extras, verifies they remain lazily
