@@ -7,7 +7,7 @@ Vega Compute is a NumPy-first library for measuring CPU and GPU performance on y
 
 On my laptop, the compiled CPU beat the integrated GPU in the 1D chain sweep. Eight passes of a 3×3 box filter on a 2048×2048 grid told a different story in the 0.2.0 measurements: **64.8 ms** on the GPU with the input already on the device and one final read, **96.2 ms** with a round trip per pass, and **98.2 ms** on the 16-thread CPU.
 
-What if you already use OpenCV? In a [separate comparison on battery](https://github.com/hedoluna/vega-compute/blob/main/docs/sessioni/2026-12-28-fifteenth-increment.md), `cv2.filter2D` beat both my CPU and Vulkan implementations. Try the library you already have before replacing a filter.
+What if you already use OpenCV? In a [separate comparison on battery](https://github.com/hedoluna/vega-compute/blob/main/docs/sessioni/2026-12-28-fifteenth-increment.md), `cv2.filter2D` beat both my CPU and Vulkan implementations. Try the library you already have before replacing a filter. [Later runs on AC power](https://github.com/hedoluna/vega-compute/blob/main/docs/sessioni/2026-12-29-filters-ac.md) agree: the GPU ties OpenCV at best.
 
 ## Why this exists
 

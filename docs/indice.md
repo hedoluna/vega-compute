@@ -325,6 +325,27 @@ Hashes use LF.
 | [Matmul samples](../benchmarks/igpu-matmul-p14s-ac-2026-12-29.json) | `49cf0564075c7a698776f67b808c8bc5df1d610232d86e458bf2d61a89eea239` | 5,776 |
 | [llama.cpp timings](../benchmarks/llama-vulkan-ops-p14s-ac-2026-12-29.txt) | `e0121d1ab12980ac3ecbd668656d7de19fd90efd7f1eacf673a2749b83be024d` | 7,296 |
 
+## Repeated filters on AC power — 2026-12-29
+
+Hashes use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Session record](sessioni/2026-12-29-filters-ac.md) | `331decea4416d2dc355c7416c1023d93108c94e6af9507b6eb5e2e9e7290beba` | 2,412 |
+| [stencil-p14s-ac-2026-12-29-16a](../benchmarks/stencil-p14s-ac-2026-12-29-16a.json) | `398d31af596cee5eba9bcc6fcab4d905564217431e72e7afb76a398a0cb789aa` | 64,999 |
+| [stencil-p14s-ac-2026-12-29-16b](../benchmarks/stencil-p14s-ac-2026-12-29-16b.json) | `6b8a996cb71e6be95e9eac2ec8601298fc3895e7e8db2fd38fc349eca810080a` | 64,979 |
+| [stencil-p14s-ac-2026-12-29-8a](../benchmarks/stencil-p14s-ac-2026-12-29-8a.json) | `0fdb7e7074e84a996861ba63ec8ebf1508db5c2296f5626bf82f02f63857371d` | 64,969 |
+| [stencil-p14s-ac-2026-12-29-8b](../benchmarks/stencil-p14s-ac-2026-12-29-8b.json) | `01ee3ac24b197dcc3c66383b871a707777563989600c77a6249f62e8e2cf179a` | 65,000 |
+| [compare-1024-p14s-ac-2026-12-29-steps1](../benchmarks/compare-1024-p14s-ac-2026-12-29-steps1.json) | `a00b0f666749dea4af46dbac11724b9068a92cb618000e3298e6fe373696974f` | 7,432 |
+| [compare-1024-p14s-ac-2026-12-29-steps16](../benchmarks/compare-1024-p14s-ac-2026-12-29-steps16.json) | `688270fe90ca380a811821856659a89275d3136d2909cc2fd337e97357f60cd4` | 7,593 |
+| [compare-1024-p14s-ac-2026-12-29-steps4](../benchmarks/compare-1024-p14s-ac-2026-12-29-steps4.json) | `eaadd31098ac6d2f7b731d67bc088e7f0899b625393077cc9cd243c8d5bb218a` | 7,483 |
+| [compare-2048-p14s-ac-2026-12-29-steps1](../benchmarks/compare-2048-p14s-ac-2026-12-29-steps1.json) | `75ce6c7f442f1b33f657b88a9dbea343539c7c4e14249531809a8a1bc9b7f5ef` | 7,502 |
+| [compare-2048-p14s-ac-2026-12-29-steps16](../benchmarks/compare-2048-p14s-ac-2026-12-29-steps16.json) | `a4981051a7d2f74faba2e79d81be926761fb938bfda4f821fd002f1653124d4b` | 7,703 |
+| [compare-2048-p14s-ac-2026-12-29-steps4](../benchmarks/compare-2048-p14s-ac-2026-12-29-steps4.json) | `776fb49d634a2173931bf79092c31c9de62adb63eee2be457ac8056c128b5532` | 7,617 |
+| [compare-4096-p14s-ac-2026-12-29-steps1](../benchmarks/compare-4096-p14s-ac-2026-12-29-steps1.json) | `ba7def1dbba2d5ae09d8de8796c5d064c29b68d4ac73f9d11dfeeafd2f707c2e` | 7,636 |
+| [compare-4096-p14s-ac-2026-12-29-steps16](../benchmarks/compare-4096-p14s-ac-2026-12-29-steps16.json) | `df7824ccd1d8bbb979676099912021df03dd8134c1177fd936304b3c4e511075` | 7,804 |
+| [compare-4096-p14s-ac-2026-12-29-steps4](../benchmarks/compare-4096-p14s-ac-2026-12-29-steps4.json) | `e8a343d283d92d801dd2efdbf35c076ea6b11b61148f5e5223995ebfda8a40ef` | 7,722 |
+
 ## Base-install smoke check
 
 The CI base-install matrix installs without extras, verifies they remain lazily
