@@ -314,7 +314,9 @@ Hashes use LF.
 
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
-| [Session record](sessioni/2026-12-29-igpu-llm-trials.md) | `38521f5590dd8f9127b4224c825de2e06e7d89c5070d477ab0d0c942e6090593` | 4,116 |
+| [Session record](sessioni/2026-12-29-igpu-llm-trials.md) | `d403c6438421cb625358ddae662c9b0438bc10a285aa7456644f31c9729a2d78` | 5,055 |
+| [Unpacking script](../benchmarks/igpu_unpack.py) | `39de375430809e7c665739daf60b673c5bd95f48c3b6ca7668ade33cae4add5f` | 7,109 |
+| [Unpacking samples](../benchmarks/igpu-unpack-p14s-ac-2026-12-29.json) | `1bb28ab907dd1a86fd99660ddcbc4fa1b4f927bf0cabdce3e0b73c3c584e6be8` | 5,537 |
 | [Peak script](../benchmarks/igpu_peak.py) | `13668d29e983965333c6125914821a55613ae5208ba63df12576e42e78decc2b` | 5,063 |
 | [Peak samples](../benchmarks/igpu-peak-p14s-ac-2026-12-29.json) | `cd86043591209be322123ed90cdcc85776a292f0337f98e9d2f088624b6fbc5a` | 18,712 |
 | [Bandwidth script](../benchmarks/igpu_bandwidth.py) | `9c3ebbf8c499e983185589c623b42f3351bd93bceed01a246e334ee2645ab111` | 8,175 |

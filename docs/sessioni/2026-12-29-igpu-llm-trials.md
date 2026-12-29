@@ -3,7 +3,7 @@
 [Why this project exists](../why.md) · [Plan](../../PLAN.md)
 
 Before considering a custom Windows driver for the Radeon Vega iGPU, two safe
-trials asked where the time goes, and a third measured the peak rate. The bar, set before measuring: keep going only
+trials asked where the time goes, and two more measured the ceilings. The bar, set before measuring: keep going only
 if there is at least 20% to gain over the CPU.
 
 **Answer: not found, so no driver work.** All runs on AC power, one machine
@@ -74,6 +74,27 @@ Qwen2.5 1.5B:
   in between, just under the upper line.
 - A first version of the script reported 4.4 TFLOPS in FP32. The lanes of each
   vector held equal values and the compiler computed only one of them.
+
+## 4. The ceiling once weights are unpacked
+
+[Script](../../benchmarks/igpu_unpack.py) ·
+[raw samples](../../benchmarks/igpu-unpack-p14s-ac-2026-12-29.json). The
+instruction mix of the tiled product with every operand in registers, best tile,
+median of 20 runs.
+
+| Test | GFLOPS |
+|---|---:|
+| Pure FP16 peak (section 3) | 1,376 |
+| Kernel pattern, unpacking replaced by one addition | 1,187 |
+| Kernel pattern with 4-bit unpacking | 1,050 |
+| Real matrix product today (ours and llama.cpp) | about 690-750 |
+
+- A real kernel also has to load weights and activations, so it would end up
+  below 1,050. The room left is at most about 40%, on reading the prompt only.
+- Clearing the 20% bar would take about 900 GFLOPS, 86% of this ceiling. Today's
+  kernels are near 70%. That looks unlikely, so the LLM work stops here.
+- A kernel that caches activations in shared memory was not tried. It remains a
+  possible exercise, not a priority.
 
 ## What the model itself does
 
