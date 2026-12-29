@@ -1,6 +1,6 @@
 # Can a new driver or shader speed up LLMs here? — 2026-12-29
 
-[Why this project exists](../why.md) · [Plan](../../PLAN.md)
+[Why this project exists](../why-this-project-exists.md) · [Plan](../history/plan-and-increment-history.md)
 
 Before considering a custom Windows driver for the Radeon Vega iGPU, two safe
 trials asked where the time goes, and two more measured the ceilings. The bar, set before measuring: keep going only
@@ -12,7 +12,7 @@ if there is at least 20% to gain over the CPU.
 ## 1. Memory bandwidth and latency
 
 [Script](../../benchmarks/igpu_bandwidth.py) ·
-[raw samples](../../benchmarks/igpu-bandwidth-p14s-ac-2026-12-29.json).
+[raw samples](../../benchmarks/results/llm-igpu/igpu-bandwidth-p14s-ac-2026-12-29.json).
 Median GB/s over ten rounds; the CPU column is the best of 4, 8 and 16 threads.
 
 | Operation | iGPU | CPU |
@@ -31,8 +31,8 @@ Median GB/s over ten rounds; the CPU column is the best of 4, 8 and 16 threads.
 ## 2. Our own multiplication shaders
 
 [Script](../../benchmarks/igpu_matmul.py) ·
-[raw samples](../../benchmarks/igpu-matmul-p14s-ac-2026-12-29.json) ·
-[llama.cpp timings](../../benchmarks/llama-vulkan-ops-p14s-ac-2026-12-29.txt)
+[raw samples](../../benchmarks/results/llm-igpu/igpu-matmul-p14s-ac-2026-12-29.json) ·
+[llama.cpp timings](../../benchmarks/results/llm-igpu/llama-vulkan-ops-p14s-ac-2026-12-29.txt)
 (build 13793, `GGML_VK_PERF_LOGGER=1`).
 
 One 8960×1536 product with 4-bit weights, the size of a feed-forward layer in
@@ -55,7 +55,7 @@ Qwen2.5 1.5B:
 ## 3. Achievable peak without memory traffic
 
 [Script](../../benchmarks/igpu_peak.py) ·
-[raw samples](../../benchmarks/igpu-peak-p14s-ac-2026-12-29.json). Chains of
+[raw samples](../../benchmarks/results/llm-igpu/igpu-peak-p14s-ac-2026-12-29.json). Chains of
 `a = a * m + c` in registers, best of 1 to 64 chains, median of 30 runs.
 
 | Precision | Measured | On paper (7 CUs at 1.6 GHz) |
@@ -78,7 +78,7 @@ Qwen2.5 1.5B:
 ## 4. The ceiling once weights are unpacked
 
 [Script](../../benchmarks/igpu_unpack.py) ·
-[raw samples](../../benchmarks/igpu-unpack-p14s-ac-2026-12-29.json). The
+[raw samples](../../benchmarks/results/llm-igpu/igpu-unpack-p14s-ac-2026-12-29.json). The
 instruction mix of the tiled product with every operand in registers, best tile,
 median of 20 runs.
 
@@ -107,7 +107,7 @@ Qwen2.5 1.5B, `llama-bench`, 8 threads, 3 repetitions, tokens per second:
 
 The `Q4_0` file was requantized from `Q4_K_M`, and the effect on answer quality
 was not assessed. These runs are a little different from the ones in
-[why.md](../why.md), taken earlier the same day.
+[why-this-project-exists.md](../why-this-project-exists.md), taken earlier the same day.
 
 ## Not tried
 

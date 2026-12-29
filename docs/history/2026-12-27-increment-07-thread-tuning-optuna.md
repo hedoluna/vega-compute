@@ -3,7 +3,7 @@
 Session run on the P14s (Ryzen 7 PRO 4750U, Windows build 10.0.26200),
 repository `C:/dev/vega-compute`, branch `main`, no commits made (forbidden
 without an explicit request). The technical record of the measurements is in
-[PLAN.md](../../PLAN.md), section "Seventh increment" with the subsections
+[plan-and-increment-history.md](plan-and-increment-history.md), section "Seventh increment" with the subsections
 "AC power confirmation" and "Validation on a real application". This document
 tracks what we meant to do, who said what, what worked and what didn't, so the
 work can resume without re-reading the conversation.

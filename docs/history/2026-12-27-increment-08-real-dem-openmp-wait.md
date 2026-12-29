@@ -64,7 +64,7 @@ every window ≥ ~0.6M elements, with 12 threads second within 5–10%
 
 The isolation shows the cause is the **protocol**, not the shape: the same
 synthetic squares as the seventh increment, run with `OMP_WAIT_POLICY=PASSIVE`
-(`benchmarks/threads-app-p14s-passive.json`), prefer 16 threads too
+(`benchmarks/results/threads/threads-app-p14s-passive.json`), prefer 16 threads too
 (1024²: 2.89 vs 3.02 ms; 2048²: 8.01 vs 9.21). The seventh increment's
 "12 threads" was therefore an artifact of the OpenMP workers' active wait
 between reps, not a property of the workload. Mechanistic hypothesis to

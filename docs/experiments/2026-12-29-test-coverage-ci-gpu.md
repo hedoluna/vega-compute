@@ -1,6 +1,6 @@
 # Test coverage and GPU tests in CI, 2026-12-29
 
-[Plan](../../PLAN.md) · [0.3.2 record](2026-12-29-release-0.3.2.md)
+[Plan](../history/plan-and-increment-history.md) · [0.3.2 record](../releases/2026-12-29-release-0.3.2.md)
 
 Tests and CI only: no package code changed and nothing was published to PyPI.
 
