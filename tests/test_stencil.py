@@ -140,3 +140,26 @@ def test_resolve_threads_policy(monkeypatch, tmp_path):
     policy_file.write_text('{"policies": {"stencil_2d": 0}}', encoding="utf8")
     with pytest.raises(ValueError, match="positive integer"):
         fused_stencil(grid, offsets, weights)
+
+
+@pytest.mark.parametrize("shape", [(1, 1), (1, 9), (9, 1), (2, 3), (7, 33), (31, 64)])
+@pytest.mark.parametrize(
+    "offsets",
+    [
+        [[i, j] for i in (-1, 0, 1) for j in (-1, 0, 1)],
+        [[0, 0], [-2, 5], [3, -4], [0, 8], [-8, 0]],
+        [[0, 100], [0, -100], [100, 100], [-100, -100]],
+        [[2147483647, -2147483648], [-2147483648, 2147483647], [0, 1]],
+    ],
+    ids=["box", "asymmetric", "beyond-grid", "int32-extremes"],
+)
+def test_borders_are_bit_identical_to_numpy(shape, offsets):
+    pytest.importorskip("numba")
+    rng = np.random.default_rng(7)
+    grid = rng.standard_normal(shape, dtype=np.float32)
+    offsets = np.array(offsets)
+    weights = rng.standard_normal(len(offsets), dtype=np.float32)
+    np.testing.assert_array_equal(
+        fused_stencil(grid, offsets, weights, steps=3, threads=2),
+        numpy_stencil(grid, offsets, weights, steps=3),
+    )

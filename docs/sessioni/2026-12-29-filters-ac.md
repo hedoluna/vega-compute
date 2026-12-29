@@ -5,8 +5,10 @@
 Question: where does the Radeon Vega iGPU beat the CPU on repeated 3×3 filters?
 All runs on AC power, one machine (Ryzen 7 PRO 4750U).
 
-**Answer: it beats this library's CPU kernel on large grids, but it only ties
-OpenCV at best.**
+**Answer: it beat the CPU kernel of that morning on large grids. That kernel was
+slow. With the rewritten one the CPU was faster than the iGPU in every case of
+the library comparison.** The first two tables below describe the old kernel; see
+[the rewrite](#the-cpu-kernel-rewrite).
 
 ## Against our compiled CPU kernel
 
@@ -60,3 +62,34 @@ Raw samples are the `compare-*-p14s-ac-2026-12-29-steps*.json` files in
 - `gpu_resident`, which excludes the upload, was sometimes slower than
   `gpu_upload_once` (2048², 4 passes: about 49 against 18 ms). The cause has not
   been investigated.
+
+## The CPU kernel rewrite
+
+The old kernel computed one output element at a time and clamped coordinates for
+every tap, which kept the inner loop from being vectorized. The new one adds one
+tap over a whole row at a time, with the two borders handled apart. The FP32
+additions happen in the same order, and the results are bit-identical to NumPy in
+the new edge-case tests.
+
+Same comparison tool and settings, 3×3 box filter, median milliseconds:
+
+| Grid, passes | Old kernel | New kernel | `cv2.filter2D` | iGPU |
+|---|---:|---:|---:|---:|
+| 1024², 1 | 3.8 | 1.1 | 0.9 | 6.8 |
+| 1024², 4 | 11.4 | 2.6 | 3.2 | 7.3 |
+| 1024², 16 | 40.6 | 5.1 | 8.6 | 14.5 |
+| 2048², 1 | 11.1 | 2.9 | 3.6 | 13.1 |
+| 2048², 4 | 41.7 | 9.7 | 13.3 | 20.3 |
+| 2048², 16 | 160.5 | 31.8 | 41.5 | 40.6 |
+| 4096², 1 | 61.3 | 8.2 | 12.7 | 40.2 |
+| 4096², 4 | 162.1 | 36.2 | 45.2 | 61.4 |
+| 4096², 16 | 643.0 | 122.9 | 146.2 | 138.7 |
+
+The old-kernel column is from the earlier run. Each case is a single run, and the
+margins over OpenCV are small enough to be re-checked before relying on them.
+Raw samples are the `compare-*-kernel2-steps*.json` files in
+[benchmarks](../../benchmarks).
+
+The CPU/GPU crossover tables above and the earlier `stencil_gpu` results use the
+old kernel as their CPU reference. Profiles confirmed with `tune-profile` before
+this change should be searched again.

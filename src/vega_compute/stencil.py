@@ -188,12 +188,25 @@ def _stencil_kernel():
     def kernel(grid, out, offsets, weights):
         height, width = grid.shape
         for i in prange(height):
-            for j in range(width):
-                acc = np.float32(0.0)
-                for k in range(offsets.shape[0]):
-                    row = min(max(np.int64(i) + offsets[k, 0], 0), height - 1)
-                    col = min(max(j + offsets[k, 1], 0), width - 1)
-                    acc += weights[k] * grid[row, col]
-                out[i, j] = acc
+            target = out[i]
+            target[:] = 0.0
+            # One tap over the whole row, in tap order: the same FP32 sums as a
+            # per-element loop, but with an inner loop that can be vectorized.
+            for k in range(offsets.shape[0]):
+                row = min(max(np.int64(i) + offsets[k, 0], 0), height - 1)
+                source = grid[row]
+                shift = offsets[k, 1]
+                weight = weights[k]
+                # Columns [left, right) read inside the row; the rest clamp.
+                left = min(max(-shift, 0), width)
+                right = max(min(width - shift, width), left)
+                for j in range(left):
+                    target[j] += weight * source[0]
+                inner = target[left:right]
+                shifted = source[left + shift : right + shift]
+                for j in range(inner.shape[0]):
+                    inner[j] += weight * shifted[j]
+                for j in range(right, width):
+                    target[j] += weight * source[width - 1]
 
     return kernel

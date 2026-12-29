@@ -331,7 +331,16 @@ Hashes use LF.
 
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
-| [Session record](sessioni/2026-12-29-filters-ac.md) | `331decea4416d2dc355c7416c1023d93108c94e6af9507b6eb5e2e9e7290beba` | 2,412 |
+| [Session record](sessioni/2026-12-29-filters-ac.md) | `6c26a4186f7c05d428381a57904477afa26f6c419b7814931d52ff4b35ea2aed` | 3,969 |
+| [compare-1024-p14s-ac-2026-12-29-kernel2-steps1](../benchmarks/compare-1024-p14s-ac-2026-12-29-kernel2-steps1.json) | `1287730168570c240b9a10a130f5c0e091ed60543d5b542fae6282b0399dd62a` | 7,405 |
+| [compare-1024-p14s-ac-2026-12-29-kernel2-steps16](../benchmarks/compare-1024-p14s-ac-2026-12-29-kernel2-steps16.json) | `1e2930420049461538a4e2f4176a2ab25f805bcbc822fa18dc820568525931e3` | 7,566 |
+| [compare-1024-p14s-ac-2026-12-29-kernel2-steps4](../benchmarks/compare-1024-p14s-ac-2026-12-29-kernel2-steps4.json) | `9899335f0ed846ed18913a2d0f63411d0b41fd837938e794f873c1269707e0da` | 7,454 |
+| [compare-2048-p14s-ac-2026-12-29-kernel2-steps1](../benchmarks/compare-2048-p14s-ac-2026-12-29-kernel2-steps1.json) | `55b18ce7a70d69837a6fa125275f2fc7b0819257f3c263b86035bc7a6f9dbe5d` | 7,477 |
+| [compare-2048-p14s-ac-2026-12-29-kernel2-steps16](../benchmarks/compare-2048-p14s-ac-2026-12-29-kernel2-steps16.json) | `4827054ef96d56d530f7eee4f94b9d38115b2aa8d43ba925f112dd9e155b342f` | 7,675 |
+| [compare-2048-p14s-ac-2026-12-29-kernel2-steps4](../benchmarks/compare-2048-p14s-ac-2026-12-29-kernel2-steps4.json) | `787e2a30302f39e0c017f10a5d4de90d56d065c2236792ad9bb6ff9593d9b0a1` | 7,594 |
+| [compare-4096-p14s-ac-2026-12-29-kernel2-steps1](../benchmarks/compare-4096-p14s-ac-2026-12-29-kernel2-steps1.json) | `ecbd0e420e228b06841867f6c6d7f6bd480bae4e8593614a4d4db57ddfe438b6` | 7,624 |
+| [compare-4096-p14s-ac-2026-12-29-kernel2-steps16](../benchmarks/compare-4096-p14s-ac-2026-12-29-kernel2-steps16.json) | `9ed9cd617b97a28eed8f2b142c3e6785d2c2d63d2f4387f5efaf95748e733342` | 7,804 |
+| [compare-4096-p14s-ac-2026-12-29-kernel2-steps4](../benchmarks/compare-4096-p14s-ac-2026-12-29-kernel2-steps4.json) | `f9a8132d44c6c177b8bc4f4efede3a2a9e619e2492f65b3c766cc4294506b88f` | 7,695 |
 | [stencil-p14s-ac-2026-12-29-16a](../benchmarks/stencil-p14s-ac-2026-12-29-16a.json) | `398d31af596cee5eba9bcc6fcab4d905564217431e72e7afb76a398a0cb789aa` | 64,999 |
 | [stencil-p14s-ac-2026-12-29-16b](../benchmarks/stencil-p14s-ac-2026-12-29-16b.json) | `6b8a996cb71e6be95e9eac2ec8601298fc3895e7e8db2fd38fc349eca810080a` | 64,979 |
 | [stencil-p14s-ac-2026-12-29-8a](../benchmarks/stencil-p14s-ac-2026-12-29-8a.json) | `0fdb7e7074e84a996861ba63ec8ebf1508db5c2296f5626bf82f02f63857371d` | 64,969 |
