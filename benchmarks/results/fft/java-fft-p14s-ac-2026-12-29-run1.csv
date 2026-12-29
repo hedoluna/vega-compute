@@ -1,0 +1,17 @@
+java,1024,1,single,0.01969814453125
+java,1024,64,single,1.2676
+java,1024,64,parallel,3.5198
+java,1024,1024,single,51.8462
+java,1024,1024,parallel,3.8528
+java,4096,1,single,0.101019140625
+java,4096,64,single,6.4213
+java,4096,64,parallel,1.4473
+java,4096,1024,single,85.5136
+java,4096,1024,parallel,15.7539
+java,16384,1,single,0.334315625
+java,16384,64,single,20.9535
+java,16384,64,parallel,8.1938
+java,65536,1,single,2.12445
+java,65536,64,single,154.0575
+java,65536,64,parallel,58.8306
+impl: Optimized FFT implementation (size 65536 via FFTOptimized32768 decomposition) (priority: 1)
