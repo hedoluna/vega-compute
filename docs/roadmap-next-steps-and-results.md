@@ -25,7 +25,6 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 | Slope and stencil profiles confirmed before the new kernels need a new search | [0.3.3](releases/2026-12-29-release-0.3.3.md) |
 | Band filtering with smaller bands or column tiles at 8192² | [band trial](experiments/2026-12-29-filters-temporal-blocking.md) |
 | Mapped staging buffers in the package GPU paths: gain on large filter grids, SAXPY and matmul not measured, not integrated | [mapped copies](experiments/2026-12-29-filters-mapped-copies.md) |
-| Yank 0.2.0 and 0.3.0 on PyPI (web only, owner); the [advisory](https://github.com/hedoluna/vega-compute/security/advisories/GHSA-9qqv-2c79-p3xv) is published | [0.3.1](releases/2026-12-29-release-0.3.1.md) |
 
 ## Worked
 
