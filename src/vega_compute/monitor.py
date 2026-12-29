@@ -285,8 +285,19 @@ LHM_QUERY = (
 def _default_runner() -> str:
     import subprocess
 
+    if sys.platform != "win32":
+        return ""
+    # Full path: Windows searches the current folder before System32 for a
+    # bare program name.
+    powershell = os.path.join(
+        os.environ.get("SystemRoot") or r"C:\Windows",
+        "System32",
+        "WindowsPowerShell",
+        "v1.0",
+        "powershell.exe",
+    )
     result = subprocess.run(
-        ["powershell.exe", "-NoProfile", "-Command", LHM_QUERY],
+        [powershell, "-NoProfile", "-Command", LHM_QUERY],
         capture_output=True,
         text=True,
         timeout=5,

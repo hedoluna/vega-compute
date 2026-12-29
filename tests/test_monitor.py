@@ -1,6 +1,7 @@
 """Tests for power, load and session sensor readings."""
 
 import json
+import os
 
 import pytest
 
@@ -204,3 +205,27 @@ def test_select_sensors_prefers_wmi_then_snapshot(tmp_path):
     }
     wmi_reader[0] = lambda: {"temperature_c": 60.0, "power_w": None}
     assert monitor.select_sensors(snapshot, wmi=wmi) is wmi_reader[0]
+
+
+def test_sensor_query_uses_the_system_powershell(monkeypatch):
+    import subprocess
+
+    calls = []
+
+    def run(command, **_):
+        calls.append(command[0])
+        return subprocess.CompletedProcess(command, 0, stdout="")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    monkeypatch.setattr(monitor.sys, "platform", "win32")
+    monkeypatch.setenv("SystemRoot", "system-root")
+    monitor.lhm_reader()
+    assert calls == [
+        os.path.join(
+            "system-root", "System32", "WindowsPowerShell", "v1.0", "powershell.exe"
+        )
+    ]
+
+    monkeypatch.setattr(monitor.sys, "platform", "linux")
+    monitor.lhm_reader()
+    assert len(calls) == 1
