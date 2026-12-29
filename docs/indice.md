@@ -314,7 +314,9 @@ Hashes use LF.
 
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
-| [Session record](sessioni/2026-12-29-igpu-llm-trials.md) | `d26e2361c48ed409c5e04b7a75898b11a123ad7e3655d299117354625416fc86` | 2,920 |
+| [Session record](sessioni/2026-12-29-igpu-llm-trials.md) | `38521f5590dd8f9127b4224c825de2e06e7d89c5070d477ab0d0c942e6090593` | 4,116 |
+| [Peak script](../benchmarks/igpu_peak.py) | `13668d29e983965333c6125914821a55613ae5208ba63df12576e42e78decc2b` | 5,063 |
+| [Peak samples](../benchmarks/igpu-peak-p14s-ac-2026-12-29.json) | `cd86043591209be322123ed90cdcc85776a292f0337f98e9d2f088624b6fbc5a` | 18,712 |
 | [Bandwidth script](../benchmarks/igpu_bandwidth.py) | `9c3ebbf8c499e983185589c623b42f3351bd93bceed01a246e334ee2645ab111` | 8,175 |
 | [Matmul script](../benchmarks/igpu_matmul.py) | `7bfa5243c672522932e69457c02606433b534616fd27050005031751a12f2304` | 9,163 |
 | [Bandwidth samples](../benchmarks/igpu-bandwidth-p14s-ac-2026-12-29.json) | `c9424cac97048f26a302e6ad25eeb6e951961f8bb52a4a9a25109cf443681d2e` | 4,688 |

@@ -3,7 +3,7 @@
 [Why this project exists](../why.md) · [Plan](../../PLAN.md)
 
 Before considering a custom Windows driver for the Radeon Vega iGPU, two safe
-trials asked where the time goes. The bar, set before measuring: keep going only
+trials asked where the time goes, and a third measured the peak rate. The bar, set before measuring: keep going only
 if there is at least 20% to gain over the CPU.
 
 **Answer: not found, so no driver work.** All runs on AC power, one machine
@@ -48,9 +48,32 @@ Qwen2.5 1.5B:
   and up to 1.5e-3 with FP16.
 - Splitting each row among threads made the vector product about three times
   faster than the first, one-thread-per-row attempt.
-- The matrix product reaches about half of the chip's theoretical peak in both
-  implementations. A better kernel may exist; these are simple tiles without
-  shared-memory caching.
+- An earlier version of this record said the matrix product reached about half of
+  the theoretical peak. That compared FP16 work with the FP32 figure. The next
+  section measures the peaks instead.
+
+## 3. Achievable peak without memory traffic
+
+[Script](../../benchmarks/igpu_peak.py) ·
+[raw samples](../../benchmarks/igpu-peak-p14s-ac-2026-12-29.json). Chains of
+`a = a * m + c` in registers, best of 1 to 64 chains, median of 30 runs.
+
+| Precision | Measured | On paper (7 CUs at 1.6 GHz) |
+|---|---:|---:|
+| FP32, `vec4` | 690 GFLOPS | about 1,430 GFLOPS |
+| FP16, `vec4` | 1,376 GFLOPS | about 2,870 GFLOPS |
+| FP16, `vec2` | 508 GFLOPS | about 2,870 GFLOPS |
+
+- Both `vec4` peaks are about half of the paper figure. The GPU clock under load
+  was not recorded, so the reason is not known.
+- The matrix product, at about 690-750 GFLOPS, is roughly half of the FP16 peak
+  measured here. A real kernel also has to load activations and unpack 4-bit
+  weights, so it cannot reach that peak.
+- The bar set before this measurement was: above 1.4 TFLOPS, try to write a
+  better kernel; below 1, stop; in between, the margin is modest. The result is
+  in between, just under the upper line.
+- A first version of the script reported 4.4 TFLOPS in FP32. The lanes of each
+  vector held equal values and the compiler computed only one of them.
 
 ## What the model itself does
 
