@@ -28,12 +28,13 @@ the integrated GPU in every case compared
 If you confirmed a stencil profile with `tune-profile`, search it again: it was
 measured against the old kernel.
 
-## Unreleased: faster slope
+## 0.3.3: faster slope
 
-On `main`, `fused_slope` is 1.2 to 1.5 times faster than in 0.3.2 on the P14s
+`fused_slope` is 1.2 to 1.5 times faster than in 0.3.2 on the P14s
 between 512² and 4096²
-([measurements](docs/sessioni/2026-12-29-slope-kernel.md)). Results can differ
-from 0.3.2 in the last FP32 digits.
+([measurements](https://github.com/hedoluna/vega-compute/blob/main/docs/sessioni/2026-12-29-slope-kernel.md)).
+Results can differ from 0.3.2 in the last FP32 digits. If you confirmed a slope
+profile with `tune-profile`, search it again.
 
 ## 0.3.1: security fix
 
