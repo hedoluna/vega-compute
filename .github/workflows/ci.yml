@@ -67,7 +67,7 @@ jobs:
       - name: Tests and coverage, GPU tests on lavapipe
         if: runner.os == 'Linux'
         env:
-          PYTHONPATH: tests/software_gpu
+          PYTHONPATH: ${{ github.workspace }}/tests/software_gpu
         run: python -m pytest -q --cov --cov-report=term-missing --cov-fail-under=90
       - name: Tests and coverage
         # No Vulkan adapter on these runners: GPU tests are excluded by marker.
