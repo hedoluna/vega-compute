@@ -373,6 +373,17 @@ Hashes use LF.
 | [Session record](sessioni/2026-12-29-test-coverage.md) | `1cf3057c6861863c3d6d4b48c98a8855ca09bf97e1ba22c3ab720ecd291c8f45` | 1,506 |
 | [Software adapter hook](../tests/software_gpu/sitecustomize.py) | `7d0679956e5be565295a3890863f4ae309d8b0e264d31a7f5fdd9ea8b7b952da` | 634 |
 
+## Slope kernel — 2026-12-29
+
+Hashes use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Session record](sessioni/2026-12-29-slope-kernel.md) | `12b159e7c9a41f39c62e8909609651ba5f3df22e30ae2febb82705b0a16f2f80` | 1,839 |
+| [A/B script](../benchmarks/slope_ab.py) | `80ef1c6c3fb6d896ffd993b15588ca968621ca689487e039cd7ebd2f5b2b6e29` | 2,435 |
+| [slope-ab session a](../benchmarks/slope-ab-p14s-ac-2026-12-29-a.json) | `19581cf848ed0948e4e4e2b5b1e74ec31b42101b3141152458ed87cf04023797` | 7,600 |
+| [slope-ab session b](../benchmarks/slope-ab-p14s-ac-2026-12-29-b.json) | `5926b874df8c7e0441fb3e0d1554996ccdf57df01b02d3c5707bdc344e8b5e13` | 7,626 |
+
 ## Base-install smoke check
 
 The CI base-install matrix installs without extras, verifies they remain lazily

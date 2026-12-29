@@ -50,21 +50,24 @@ def _slope_kernel():
         @njit(parallel=True, fastmath=False, cache=True)
         def kernel(dem, out, h):
             n0, n1 = dem.shape
+            twice = h + h  # stays FP32, unlike 2 * h
             for i in prange(n0):
-                for j in range(n1):
-                    if i == 0:
-                        gy = (dem[1, j] - dem[0, j]) / h
-                    elif i == n0 - 1:
-                        gy = (dem[n0 - 1, j] - dem[n0 - 2, j]) / h
-                    else:
-                        gy = (dem[i + 1, j] - dem[i - 1, j]) / (2 * h)
-                    if j == 0:
-                        gx = (dem[i, 1] - dem[i, 0]) / h
-                    elif j == n1 - 1:
-                        gx = (dem[i, n1 - 1] - dem[i, n1 - 2]) / h
-                    else:
-                        gx = (dem[i, j + 1] - dem[i, j - 1]) / (2 * h)
+                above = max(np.int64(i) - 1, 0)
+                below = min(np.int64(i) + 1, n0 - 1)
+                dy = twice if below - above == 2 else h
+                up, down, row = dem[above], dem[below], dem[i]
+                for j, a, b in ((0, 0, 1), (n1 - 1, n1 - 2, n1 - 1)):
+                    gy = (down[j] - up[j]) / dy
+                    gx = (row[b] - row[a]) / h
                     out[i, j] = np.degrees(np.arctan(np.sqrt(gx * gx + gy * gy)))
+                # Interior columns on slices: no per-element border tests.
+                target = out[i, 1 : n1 - 1]
+                upper, lower = up[1 : n1 - 1], down[1 : n1 - 1]
+                left, right = row[: n1 - 2], row[2:]
+                for j in range(target.shape[0]):
+                    gy = (lower[j] - upper[j]) / dy
+                    gx = (right[j] - left[j]) / twice
+                    target[j] = np.degrees(np.arctan(np.sqrt(gx * gx + gy * gy)))
             return out
 
         _kernel = kernel

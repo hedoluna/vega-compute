@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from vega_compute import slope
+from vega_compute.calibrate import numpy_slope
 
 
 def reference(dem, cell_size):
@@ -81,3 +82,41 @@ def test_result_independent_of_thread_count():
     single = slope.fused_slope(dem, 10.0, threads=1)
     every = slope.fused_slope(dem, 10.0)
     assert np.allclose(single, every, rtol=0.0, atol=0.0)
+
+
+def max_ulp(a, b):
+    """Distance in representable FP32 values; NaN positions must already match."""
+    np.testing.assert_array_equal(np.isnan(a), np.isnan(b))
+    valid = ~np.isnan(a)
+    left, right = (x[valid].view(np.int32).astype(np.int64) for x in (a, b))
+    return int(np.abs(left - right).max(initial=0))
+
+
+@pytest.mark.parametrize(
+    "shape", [(2, 2), (2, 9), (9, 2), (3, 3), (3, 17), (17, 3), (65, 47)]
+)
+@pytest.mark.parametrize("cell_size", [0.1, 1.0, 26.7183544454635, -2.0])
+def test_every_row_and_column_matches_numpy_gradient(shape, cell_size):
+    rng = np.random.default_rng(11)
+    for scale in (1e-3, 1.0, 1e6):
+        dem = (rng.standard_normal(shape) * scale).astype(np.float32)
+        ref = numpy_slope(dem, np.float32(cell_size))
+        assert max_ulp(slope.fused_slope(dem, cell_size), ref) <= 4
+
+
+@pytest.mark.parametrize("cell_size", [0.0, np.inf, np.nan])
+def test_degenerate_cell_sizes_follow_numpy(cell_size):
+    dem = sample_dem(5, 6)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ref = numpy_slope(dem, np.float32(cell_size))
+    assert max_ulp(slope.fused_slope(dem, cell_size), ref) <= 4
+
+
+@pytest.mark.parametrize("position", [(0, 0), (2, 3), (4, 5), (0, 3), (2, 0)])
+def test_non_finite_samples_spread_like_numpy(position):
+    for value in (np.nan, np.inf):
+        dem = sample_dem(5, 6)
+        dem[position] = value
+        with np.errstate(invalid="ignore"):
+            ref = numpy_slope(dem, np.float32(3))
+        assert max_ulp(slope.fused_slope(dem, 3.0), ref) <= 4
