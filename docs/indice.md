@@ -379,10 +379,19 @@ Hashes use LF.
 
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
-| [Session record](sessioni/2026-12-29-slope-kernel.md) | `12b159e7c9a41f39c62e8909609651ba5f3df22e30ae2febb82705b0a16f2f80` | 1,839 |
+| [Session record](sessioni/2026-12-29-slope-kernel.md) | `a2f757ce34c51ca74b8139dd2c9b6cac1d4663388c65488590a20d08a82cef53` | 1,845 |
 | [A/B script](../benchmarks/slope_ab.py) | `80ef1c6c3fb6d896ffd993b15588ca968621ca689487e039cd7ebd2f5b2b6e29` | 2,435 |
 | [slope-ab session a](../benchmarks/slope-ab-p14s-ac-2026-12-29-a.json) | `19581cf848ed0948e4e4e2b5b1e74ec31b42101b3141152458ed87cf04023797` | 7,600 |
 | [slope-ab session b](../benchmarks/slope-ab-p14s-ac-2026-12-29-b.json) | `5926b874df8c7e0441fb3e0d1554996ccdf57df01b02d3c5707bdc344e8b5e13` | 7,626 |
+
+## Release 0.3.3 — 2026-12-29
+
+Files are on [PyPI](https://pypi.org/project/vega-compute/0.3.3/#files). Hashes
+use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Release record](sessioni/2026-12-29-release-0.3.3.md) | `a413bca770cfd63ae8a23bc1deab972ec20953942f5b115fc039574fde55134a` | 1,671 |
 
 ## Base-install smoke check
 

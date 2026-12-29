@@ -2,7 +2,7 @@
 
 [Plan](../../PLAN.md) · [0.3.2 record](2026-12-29-release-0.3.2.md)
 
-On `main` only: not part of a PyPI release.
+Released in [0.3.3](2026-12-29-release-0.3.3.md).
 
 ## Change
 

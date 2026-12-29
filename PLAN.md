@@ -1,9 +1,10 @@
 # Vega Compute on the P14s
 
-**Release checkpoint, 2026-12-29:** [0.3.2 on PyPI](https://pypi.org/project/vega-compute/0.3.2/),
-with the vectorized CPU stencil kernel, was published and checked in a clean
+**Release checkpoint, 2026-12-29:** [0.3.3 on PyPI](https://pypi.org/project/vega-compute/0.3.3/),
+with the faster slope kernel, was published and checked in a clean
 environment. Start with the
-[0.3.2 record](docs/sessioni/2026-12-29-release-0.3.2.md); the
+[0.3.3 record](docs/sessioni/2026-12-29-release-0.3.3.md); the
+[0.3.2 record](docs/sessioni/2026-12-29-release-0.3.2.md), the
 [0.3.1 record](docs/sessioni/2026-12-29-release-0.3.1.md), the
 [0.3.0 record](docs/sessioni/2026-12-28-release-0.3.0.md) and the
 [0.2.0 record](docs/sessioni/2026-12-28-release-0.2.0.md) keep the earlier
@@ -13,8 +14,8 @@ After the release, test coverage rose from 83% to 93% on this machine and CI
 began running the GPU tests on a software Vulkan driver
 ([record](docs/sessioni/2026-12-29-test-coverage.md)).
 
-The slope kernel on `main` is now 1.2 to 1.5 times faster than in 0.3.2
-([record](docs/sessioni/2026-12-29-slope-kernel.md)); not yet released.
+The slope kernel is now 1.2 to 1.5 times faster than in 0.3.2
+([record](docs/sessioni/2026-12-29-slope-kernel.md)), released in 0.3.3.
 
 ## Proposed Decision
 
