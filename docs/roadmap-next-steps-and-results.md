@@ -5,21 +5,10 @@ in the linked records; do not copy them elsewhere. State as of 2026-12-29.
 
 [Index](index-and-checksums.md) · [Plan and history](history/plan-and-increment-history.md)
 
-## Next: repeated filters on large grids
+## Next
 
-Recorded at the owner's request on 2026-12-29, to be tried later. Not started:
-the laptop was on battery.
-
-- Idea, suggested by Claude: every pass now rereads the whole grid from RAM.
-  Running several passes over a block that stays in cache might reduce that
-  traffic. **Nothing has been implemented or measured.**
-- Starting point: the rewritten CPU kernel, OpenCV and the iGPU in the
-  [filter record](experiments/2026-12-29-filters-cpu-vs-igpu.md). Those cases are single
-  runs, so measure the baseline again first.
-- Before starting: AC power. Follow [AGENTS.md](../AGENTS.md): define the cases
-  and write the tests first.
-- A related attempt that did not pay off: a chunked version of the SAXPY chain
-  showed no clear gain (below). That is a different kernel.
+Nothing is scheduled. The repeated-filter trial on large grids was done on
+2026-12-29: [record](experiments/2026-12-29-filters-temporal-blocking.md).
 
 ## Open, not investigated or not done
 
@@ -34,6 +23,7 @@ the laptop was on battery.
 | Linux drivers, RADV on Windows | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 | AMD release notes could not be loaded, so the driver branch rests on a third-party listing | [why](why-this-project-exists.md) |
 | Slope and stencil profiles confirmed before the new kernels need a new search | [0.3.3](releases/2026-12-29-release-0.3.3.md) |
+| Band filtering with smaller bands or column tiles at 8192² | [band trial](experiments/2026-12-29-filters-temporal-blocking.md) |
 | Time limit for the CI step that installs the Vulkan driver (it hung once) | suggested by Claude |
 | GitHub advisory or yank for the versions with the PowerShell flaw | offered by Claude, not done |
 
@@ -55,6 +45,7 @@ the laptop was on battery.
 | iGPU for LLM generation | CPU faster on AC | [why](why-this-project-exists.md) |
 | Chunked, vectorizable SAXPY chain (prototype, not kept) | 0.9-1.1x against the current kernel at 2^20 and 2^23 elements, 1, 6 and 16 steps | this table only |
 | `vega_compute.compare` before and after, to size the slope gain | Ratios from 1.02 to 2.13; discarded | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
+| Several filter passes per row band, as a general speed-up | Faster only in some 16-pass cases; slower at 8192² | [band trial](experiments/2026-12-29-filters-temporal-blocking.md) |
 | Integrating OpenCL | Not justified | [OpenCL](experiments/2026-12-28-opencl-vs-vulkan.md) |
 | Concluding from a battery run that the GPU beat the CPU on an LLM | Wrong, corrected | [why](why-this-project-exists.md) |
 

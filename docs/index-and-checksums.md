@@ -45,6 +45,7 @@ edited. Each holds only a pointer: add no content and do not delete it.
 | Why the project exists, drivers, LLM timings | [why-this-project-exists.md](why-this-project-exists.md) |
 | Driver and shader trials for LLMs | [2026-12-29-llm-igpu-driver-shader-trials.md](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 | Repeated filters, stencil kernel | [2026-12-29-filters-cpu-vs-igpu.md](experiments/2026-12-29-filters-cpu-vs-igpu.md) |
+| Several passes per row band (prototype) | [2026-12-29-filters-temporal-blocking.md](experiments/2026-12-29-filters-temporal-blocking.md) |
 | Slope kernel | [2026-12-29-slope-kernel-speedup.md](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Tests, coverage, CI on lavapipe | [2026-12-29-test-coverage-ci-gpu.md](experiments/2026-12-29-test-coverage-ci-gpu.md) and [README](../README.md) |
 | OpenCL | [2026-12-28-opencl-vs-vulkan.md](experiments/2026-12-28-opencl-vs-vulkan.md) |
