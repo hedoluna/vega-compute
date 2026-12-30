@@ -2,6 +2,9 @@
 
 [Previous trials](2026-12-29-llm-igpu-driver-shader-trials.md) · [Plan](../history/plan-and-increment-history.md)
 
+> These numbers describe the code up to 0.3.4. The GPU filter was then rewritten:
+> see [shared-memory filters](2026-12-30-igpu-shared-memory-filters.md).
+
 Question: where does the Radeon Vega iGPU beat the CPU on repeated 3×3 filters?
 All runs on AC power, one machine (Ryzen 7 PRO 4750U).
 

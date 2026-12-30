@@ -30,7 +30,8 @@ python -m pip install "vega-compute[jit,vulkan]"
 python -m vega_compute.stencil_gpu --output profiles/stencil.json
 ```
 
-The 0.2.0 reference run includes NumPy, compiled CPU and two GPU paths. See the [reference run](https://github.com/hedoluna/vega-compute/blob/main/benchmarks/results/filters/crossover-2d-gpu-p14s.json) and the [measurement notes](https://github.com/hedoluna/vega-compute/blob/main/docs/history/2026-12-28-increment-14-weighted-stencils-posix-monitor.md). Version 0.3.0 adds a third GPU path and reuses CPU buffers, so benchmark both sides again rather than mixing sessions.
+It compares NumPy, the compiled CPU and three GPU paths, described under
+[repeated filters](#repeated-filters).
 
 ## Doctor and report
 
@@ -169,10 +170,10 @@ do not establish a real-workload advantage or a general OpenCL dispatch policy.
 On the reference machine (Lenovo ThinkPad P14s Gen 1, Ryzen 7 PRO 4750U 8C/16T, Radeon Vega iGPU, Windows):
 
 - **For RAM-resident element-wise chains, the iGPU loses.** A numba-parallel fused CPU kernel beats the Vulkan/wgpu path once transfer cost is separated from kernel cost — the GPU "advantage" seen in naive benchmarks disappears when inputs and outputs live in host memory.
-- **Thread counts depend on the workload.** The 1D streaming chain favored 6 threads at ~8M elements. The slope kernel favored 16 on large terrain grids (4.6–6.2× vs NumPy). Below 1,048,576 elements the 1D API defaults to serial JIT.
-- **OpenMP wait policy mattered.** The early 12-thread result for slope did not hold under passive wait. The later tests on real terrain grids favored 16 threads under both passive and default wait policies.
-- **Repeated filters: the CPU won once its kernel was fixed.** Earlier releases showed the iGPU ahead at several depths, against a CPU kernel that was not vectorized. With the rewrite in 0.3.2, the CPU was faster in [every case compared](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-29-filters-cpu-vs-igpu.md).
-- **One-time JIT startup is a real cost.** ~1.2 s per process for the numba runtime; warm calls run 2.9 ms where NumPy takes ~16 ms. That's why the real-application integration behind `fused_slope` is opt-in and off by default.
+- **Thread counts depend on the workload.** The 1D streaming chain favored 6 threads at ~8M elements; below 1,048,576 elements it defaults to serial JIT. For slope and filters no count beat 16 threads by 20% [across the board](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-30-cpu-thread-counts.md).
+- **Repeated filters: it depends on size and passes.** Up to 1024×1024 the CPU is faster. With 16 passes of a 3×3 box on 4096×4096 and 8192×8192 grids the iGPU is [about twice as fast](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-30-igpu-shared-memory-filters.md). This needs the code after 0.3.4; before it the CPU won [every case compared](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-29-filters-cpu-vs-igpu.md).
+- **Creating the output grid can cost more than the computation.** Reusing it with `out=` made single slope and filter calls [about 2 to 5 times faster](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-30-slope-vectorized-arctangent.md) (after 0.3.4).
+- **One-time JIT startup is a real cost:** about 1.2 s per process for the Numba runtime.
 
 **These are measurements on one machine, not universal thresholds.** The repository includes raw JSON sessions, a SHA256 catalog and the decision log.
 
@@ -222,7 +223,7 @@ slope = fused_slope(smooth, 10.0)
 ```
 
 For repeated calls on grids of the same size, pass `out=` to `fused_slope`,
-`fused_stencil` or `stencil` (not in 0.3.4): the result is written there and the
+`fused_stencil` or `stencil` (after 0.3.4): the result is written there and the
 same array is returned, which avoids creating a grid each time.
 
 ```python
@@ -247,7 +248,7 @@ host times, not shader timestamps. `crossover` and `roundtrip_crossover`
 report the first **tested** depth at which the median beats each CPU reference,
 or `null` if there is none. The shader supports up to 16 taps.
 
-### Repeated filters (0.3.0)
+### Repeated filters
 
 ```python
 import numpy as np
@@ -266,18 +267,20 @@ NumPy. It picks Vulkan only for a workload you confirmed with `tune-profile`,
 and never guesses a GPU threshold. `numpy` forces the reference;
 `cpu` requires `jit` and supports `threads=`. `fused_stencil(..., steps=8)`
 uses the same CPU implementation, sets the thread mask once and alternates
-two outputs without modifying the input. For one pass it allocates just one.
+two grids without modifying the input. For one pass it needs just one.
 `vulkan` requires the Vulkan extra and supports up to 16 taps. It uploads
 the input grid once, dispatches all passes in sequence and reads back once.
+After 0.3.4, filters with offsets up to 2 cells advance four steps per dispatch,
+and the cached workspace holds four grids of device memory instead of two.
 The last device workspace is cached by shape and filter with serialized access.
 Explicit backends do not silently fall back. Import the callable with
 `from vega_compute import stencil`; import helper functions directly from
 `vega_compute.stencil`, not as attributes of the top-level callable.
 
-`python -m vega_compute.stencil_gpu` now rotates five runners (`--reps` a
+`python -m vega_compute.stencil_gpu` rotates five runners (`--reps` a
 multiple of five, default 15). `gpu_upload_once` and `upload_once_crossover`
-are the new host-input measurements. `gpu_resident` still excludes upload;
-`gpu_roundtrip` includes Python submission and full readback per pass.
+start from a host grid, like a call to `stencil`. `gpu_resident` excludes the
+upload; `gpu_roundtrip` includes Python submission and full readback per pass.
 
 ### Compare with established libraries
 
@@ -468,12 +471,11 @@ resolve_threads(None)  # calibrated policy file when present, else 16
 The policy is separate from the computation: without an explicit count,
 `resolve_threads` reads the calibrated policy file when present
 (`python -m vega_compute.calibrate` writes it; 16 otherwise) and clamps to the
-limit; `fused_slope` allocates the output and restores the Numba mask even on
-error.
+limit; `fused_slope` allocates the output unless you pass `out=`, and restores
+the Numba mask even on error.
 Numba comes with the `jit` extra and is imported only in the paths that use the
-module. The first call in a process pays the layer startup (≈1.2 s);
-warm calls pick the JIT cache back up from disk (2.9 ms at 1.28M elements
-versus ≈16 ms for the NumPy chain).
+module. The first call in a process pays the layer startup (≈1.2 s); the
+compiled code is cached on disk.
 
 The 1D chain ships the same contract as `fused_chain`: below ~1M elements the
 compiled serial kernel runs automatically (it wins there), above it the
@@ -533,16 +535,20 @@ test files. On Windows, make sure Parrot's `python3` runner resolves to the
 project test environment. Mutation survivors need review; equivalent mutants
 and intentionally unsupported cases are not automatically test defects.
 
-## Earlier headline figures
-
-Kept as a record. The CPU filter kernel behind these figures was replaced in
-0.3.2; see the findings above.
-
-On my laptop, the compiled CPU beat the integrated GPU in the 1D chain sweep. Eight passes of a 3×3 box filter on a 2048×2048 grid told a different story in the 0.2.0 measurements: **64.8 ms** on the GPU with the input already on the device and one final read, **96.2 ms** with a round trip per pass, and **98.2 ms** on the 16-thread CPU.
-
-What if you already use OpenCV? In a [separate comparison on battery](https://github.com/hedoluna/vega-compute/blob/main/docs/history/2026-12-28-increment-15-filters-report-doctor.md), `cv2.filter2D` beat both my CPU and Vulkan implementations. Try the library you already have before replacing a filter. [Later runs on AC power](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-29-filters-cpu-vs-igpu.md) found that the CPU kernel used for these figures was slow: the rewritten one beat the GPU in every case compared.
-
 ## Changes by version
+
+### After 0.3.4 (on `main`, not released)
+
+- `fused_slope`, `fused_stencil` and `stencil` accept `out=`, a grid to reuse.
+- `fused_slope` computes the arctangent with a vectorizable polynomial, within
+  2 ULP. Complete calls are 1.16 to 1.45 times faster than in 0.3.4; results can
+  differ in the last FP32 digits
+  ([measurements](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-30-slope-vectorized-arctangent.md)).
+- `stencil(..., backend="vulkan")` advances four steps per dispatch for filters
+  with offsets up to 2 cells and copies through mapped buffers. It keeps four
+  grids of device memory instead of two
+  ([measurements](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-30-igpu-shared-memory-filters.md)).
+- If you confirmed a slope or stencil profile with `tune-profile`, search it again.
 
 ### 0.3.4: documentation and examples
 
@@ -562,8 +568,7 @@ profile with `tune-profile`, search it again.
 
 The compiled CPU kernel behind `fused_stencil` and `stencil(..., backend="cpu")`
 was rewritten so the compiler can vectorize it. Results are bit-identical. On my
-laptop it ran a 3×3 box filter 3 to 7 times faster than before, and faster than
-the integrated GPU in every case compared
+laptop it ran a 3×3 box filter 3 to 7 times faster than before
 ([numbers and limits](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-29-filters-cpu-vs-igpu.md)).
 If you confirmed a stencil profile with `tune-profile`, search it again: it was
 measured against the old kernel.

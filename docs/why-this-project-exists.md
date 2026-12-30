@@ -102,12 +102,6 @@ write:
 
 Both methods agree: reading is close, writing is clearly faster on the CPU.
 
-### A correction
-
-An earlier version of this page reported that the GPU beat the CPU. That came
-from a run on battery, where this machine is much slower and its timings vary
-widely. Measure on AC power.
-
 ### Could a better driver help?
 
 For this model, I found no sign of it. The iGPU reads memory no faster than the

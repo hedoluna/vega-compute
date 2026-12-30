@@ -2,6 +2,9 @@
 
 [Repeated filters](2026-12-29-filters-cpu-vs-igpu.md) · [Next steps](../roadmap-next-steps-and-results.md)
 
+> Mapped copies are now in the package, together with
+> [tiled passes](2026-12-30-igpu-shared-memory-filters.md). This is the earlier trial.
+
 Question: does moving data through persistent mapped buffers, instead of
 `write_buffer` and `read_buffer`, speed up the package's GPU filter?
 

@@ -1,7 +1,7 @@
 # Status of ideas: next, open, worked, did not work
 
 Authoritative for what to try next and what has already been tried. Numbers live
-in the linked records; do not copy them elsewhere. State as of 2026-12-30.
+in the linked records; do not copy them elsewhere. State as of 2026-12-31.
 
 [Index](index-and-checksums.md) · [Plan and history](history/plan-and-increment-history.md)
 
@@ -10,11 +10,12 @@ in the linked records; do not copy them elsewhere. State as of 2026-12-30.
 Measure on Linux with Mesa RADV, once the owner has a USB drive (expected in the
 following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 
+Release what is on `main` after 0.3.4: [list](reference.md#changes-by-version).
+
 Measured on 2026-12-30, not in the package:
 
 | What | Before adopting it |
 |---|---|
-| [Several filter steps in iGPU shared memory](experiments/2026-12-30-igpu-shared-memory-filters.md) | Integrate with mapped copies; repeat with other filters |
 | Compiled block bootstrap with the caller's NumPy random generator: identical results in a prototype, 12x on 10,000 paths of 126 steps (not kept in the repository) | Decide whether it belongs here |
 
 ## Open, not investigated or not done
@@ -25,14 +26,15 @@ Measured on 2026-12-30, not in the package:
 | `gpu_resident`, without upload, was sometimes slower than `gpu_upload_once` | [filters](experiments/2026-12-29-filters-cpu-vs-igpu.md) |
 | Some CPU LLM runs in the first AC round were far slower; cause unknown | [why](why-this-project-exists.md) |
 | `llama-bench` and `llama-server` disagreed on battery; not explained | session of 2026-12-29 |
-| Slope reaches 1.2-1.5x, a reciprocal prototype 1.8-1.9x; the arctangent dominates the kernel, reciprocals alone gave at most 1.07x; the old figure stays unexplained | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
+| An early slope prototype with reciprocals measured 1.8-1.9x; reciprocals alone later gave at most 1.07x, so that figure stays unexplained | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
+| Tiled iGPU filter at 2048², 16 passes: two sessions differ by up to 2x; GPU clocks not recorded | [shared memory](experiments/2026-12-30-igpu-shared-memory-filters.md) |
+| Tiled iGPU filter with radius above 2, and timings with other filters | [shared memory](experiments/2026-12-30-igpu-shared-memory-filters.md) |
 | Larger models, other quantizations, CPU/GPU layer split | [why](why-this-project-exists.md) |
 | A shared-memory kernel for prompt reading | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 | Linux drivers, RADV on Windows | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 | AMD release notes could not be loaded, so the driver branch rests on a third-party listing | [why](why-this-project-exists.md) |
-| Slope and stencil profiles confirmed before the new kernels need a new search | [0.3.3](releases/2026-12-29-release-0.3.3.md) |
 | Band filtering with smaller bands or column tiles at 8192² | [band trial](experiments/2026-12-29-filters-temporal-blocking.md) |
-| Mapped staging buffers in the package GPU paths: gain on large filter grids, SAXPY and matmul not measured, not integrated | [mapped copies](experiments/2026-12-29-filters-mapped-copies.md) |
+| Mapped staging buffers in the other GPU paths (SAXPY, matmul): not measured; filters use them | [mapped copies](experiments/2026-12-29-filters-mapped-copies.md) |
 | AMD Vega ISA read only in part (Zen 2 guide: microarchitecture chapter read); Radeon GPU Analyzer not tried, `gfx90c` support unchecked | session of 2026-12-30 |
 | From those manuals, not tried: row widths and column tiles | session of 2026-12-30 |
 | Results from other machines: form published, none received; no script to validate submissions | [form](../.github/ISSUE_TEMPLATE/measurements.yml) |
@@ -44,8 +46,9 @@ Measured on 2026-12-30, not in the package:
 |---|---|
 | Vectorizing the CPU stencil: taps over whole rows, borders apart, bit-identical | [filters](experiments/2026-12-29-filters-cpu-vs-igpu.md) |
 | `out=` on slope and filters, to reuse the output grid; in the package, not released | [arctangent and output grid](experiments/2026-12-30-slope-vectorized-arctangent.md) |
+| Four filter steps per dispatch in iGPU shared memory, with mapped copies; in the package, not released | [shared memory](experiments/2026-12-30-igpu-shared-memory-filters.md) |
 | Vectorized arctangent in slope, up to 2 ULP; in the package, not released | [arctangent](experiments/2026-12-30-slope-vectorized-arctangent.md) |
-| Same idea for slope, keeping FP32 | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
+| Slope: borders apart, rows as slices, FP32 divisor | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Alternating old and new kernel in one process (`benchmarks/slope_ab.py`) to get a stable ratio | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Running GPU tests in CI on lavapipe; running kernels' `py_func` for coverage | [coverage](experiments/2026-12-29-test-coverage-ci-gpu.md) |
 | Splitting each row among threads in the matrix-vector shader | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
@@ -64,10 +67,17 @@ Measured on 2026-12-30, not in the package:
 | Several stencil taps per pass on the CPU | At most 1.14x with 16 threads; up to 1.44x only with 25 taps, large grids and 1 thread | [taps trial](experiments/2026-12-30-stencil-taps-per-pass.md) |
 | A different default than 16 CPU threads for stencil and slope | No count 20% faster across the board; 8 threads slower for slope at sides 4096 and 8192 | [thread counts](experiments/2026-12-30-cpu-thread-counts.md) |
 | Integrating OpenCL | Not justified | [OpenCL](experiments/2026-12-28-opencl-vs-vulkan.md) |
-| Concluding from a battery run that the GPU beat the CPU on an LLM | Wrong, corrected | [why](why-this-project-exists.md) |
+| Concluding from a battery run that the GPU beat the CPU on an LLM | Wrong: on AC power the CPU was faster | [why](why-this-project-exists.md) |
 
 ## Traps that cost time
 
+- Time the public call, not only the kernel: a slope kernel 1.5-3.7x faster was
+  1.16-1.45x faster as a complete call.
+- A numerical limit that barely holds on Windows can fail on Linux: slope against
+  NumPy stayed within 4 ULP on one and reached 5 on the other, most likely
+  because of NumPy's own FP32 arctangent.
+- In a shader, equal weights written as constants, or several taps reading the
+  same cell, changed the last digits. Read weights from a buffer.
 - Battery runs on this laptop vary widely. Measure on AC, or do not measure.
 - A peak benchmark with equal values in every vector lane lets the compiler
   compute one lane and report an impossible figure.

@@ -1,6 +1,7 @@
 # Data index and SHA256 catalog
 
-Catalog of the artifacts from the December 27–28, 2026 sessions (increments 7–14 and release 0.2.0).
+Where the documents and the raw measurement data are, with their hashes.
+
 ## Layout
 
 | Path | Contents |
@@ -44,16 +45,16 @@ edited. Each holds only a pointer: add no content and do not delete it.
 | What to try next; what worked and what did not | [roadmap-next-steps-and-results.md](roadmap-next-steps-and-results.md) |
 | Why the project exists, drivers, LLM timings | [why-this-project-exists.md](why-this-project-exists.md) |
 | Driver and shader trials for LLMs | [2026-12-29-llm-igpu-driver-shader-trials.md](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
-| Repeated filters, stencil kernel | [2026-12-29-filters-cpu-vs-igpu.md](experiments/2026-12-29-filters-cpu-vs-igpu.md) |
+| Repeated filters up to 0.3.4, CPU stencil kernel | [2026-12-29-filters-cpu-vs-igpu.md](experiments/2026-12-29-filters-cpu-vs-igpu.md) |
 | Several stencil taps per pass (prototype) | [2026-12-30-stencil-taps-per-pass.md](experiments/2026-12-30-stencil-taps-per-pass.md) |
 | CPU thread count for stencil and slope | [2026-12-30-cpu-thread-counts.md](experiments/2026-12-30-cpu-thread-counts.md) |
-| Several filter steps in iGPU shared memory (prototype) | [2026-12-30-igpu-shared-memory-filters.md](experiments/2026-12-30-igpu-shared-memory-filters.md) |
+| GPU filters: four steps per dispatch in shared memory | [2026-12-30-igpu-shared-memory-filters.md](experiments/2026-12-30-igpu-shared-memory-filters.md) |
 | Slope with a vectorized arctangent, cost of the output grid | [2026-12-30-slope-vectorized-arctangent.md](experiments/2026-12-30-slope-vectorized-arctangent.md) |
 | Several passes per row band (prototype) | [2026-12-29-filters-temporal-blocking.md](experiments/2026-12-29-filters-temporal-blocking.md) |
 | FFT on the iGPU (prototype) | [2026-12-29-fft-igpu-vs-cpu.md](experiments/2026-12-29-fft-igpu-vs-cpu.md) |
-| Mapped copies for the GPU filter (prototype) | [2026-12-29-filters-mapped-copies.md](experiments/2026-12-29-filters-mapped-copies.md) |
+| Mapped copies for the GPU filter, first trial | [2026-12-29-filters-mapped-copies.md](experiments/2026-12-29-filters-mapped-copies.md) |
 | Measuring on Linux from USB | [linux-measurement-kit.md](linux-measurement-kit.md) |
-| Slope kernel | [2026-12-29-slope-kernel-speedup.md](experiments/2026-12-29-slope-kernel-speedup.md) |
+| Slope kernel of 0.3.3 | [2026-12-29-slope-kernel-speedup.md](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Tests, coverage, CI on lavapipe | [2026-12-29-test-coverage-ci-gpu.md](experiments/2026-12-29-test-coverage-ci-gpu.md) and [reference](reference.md) |
 | OpenCL | [2026-12-28-opencl-vs-vulkan.md](experiments/2026-12-28-opencl-vs-vulkan.md) |
 | Each release | `releases/*-release-<version>.md` |
@@ -386,7 +387,7 @@ Hashes use LF.
 
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
-| [Session record](experiments/2026-12-29-filters-cpu-vs-igpu.md) | `dfe7f2c1c8d1b2678946931624fc32a642013d823aa83c32e380b9ec2b33fab8` | 4,074 |
+| [Session record](experiments/2026-12-29-filters-cpu-vs-igpu.md) | `876bbff223c223187065eadbf1378b771ba8e64b23bdf1232eb9a8e54b743816` | 4,230 |
 | [compare-1024-p14s-ac-2026-12-29-kernel2-steps1](../benchmarks/results/filters/compare-1024-p14s-ac-2026-12-29-new-stencil-kernel-steps1.json) | `1287730168570c240b9a10a130f5c0e091ed60543d5b542fae6282b0399dd62a` | 7,405 |
 | [compare-1024-p14s-ac-2026-12-29-kernel2-steps16](../benchmarks/results/filters/compare-1024-p14s-ac-2026-12-29-new-stencil-kernel-steps16.json) | `1e2930420049461538a4e2f4176a2ab25f805bcbc822fa18dc820568525931e3` | 7,566 |
 | [compare-1024-p14s-ac-2026-12-29-kernel2-steps4](../benchmarks/results/filters/compare-1024-p14s-ac-2026-12-29-new-stencil-kernel-steps4.json) | `9899335f0ed846ed18913a2d0f63411d0b41fd837938e794f873c1269707e0da` | 7,454 |
@@ -434,7 +435,7 @@ Hashes use LF.
 
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
-| [Session record](experiments/2026-12-29-slope-kernel-speedup.md) | `a020442022e078890a9ea6c13c7f668911911f20118f5983fe4a137f1337c6d1` | 1,924 |
+| [Session record](experiments/2026-12-29-slope-kernel-speedup.md) | `b2f81e2d905d786ff6dbbc5e61ce645aa30a446a805df588d0961f06e2b1529a` | 2,015 |
 | [A/B script](../benchmarks/slope_ab.py) | `80ef1c6c3fb6d896ffd993b15588ca968621ca689487e039cd7ebd2f5b2b6e29` | 2,435 |
 | [slope-ab session a](../benchmarks/results/slope/slope-ab-p14s-ac-2026-12-29-a.json) | `19581cf848ed0948e4e4e2b5b1e74ec31b42101b3141152458ed87cf04023797` | 7,600 |
 | [slope-ab session b](../benchmarks/results/slope/slope-ab-p14s-ac-2026-12-29-b.json) | `5926b874df8c7e0441fb3e0d1554996ccdf57df01b02d3c5707bdc344e8b5e13` | 7,626 |
@@ -517,10 +518,13 @@ Hashes use LF.
 
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
-| [Session record](experiments/2026-12-30-igpu-shared-memory-filters.md) | `fa44d3c528c68932586166c6e73111cec45664d38d77d897db296341fbaa201a` | 2,885 |
-| [Script](../benchmarks/stencil_shared.py) | `f77004d375c92c2e08f45b1323b29d6c047bc54ca24a03cd5992c2818f3adb2f` | 8,549 |
+| [Session record](experiments/2026-12-30-igpu-shared-memory-filters.md) | `a9e8c56c4fd08d79a41aa373ecbd76d5fb7274ccf29235b0aeda1014d5bd5768` | 6,573 |
+| [Script](../benchmarks/stencil_shared.py) | `b9bc917851b25141df3702ef5844eae65670686e858e5627085c10f1b41ed420` | 8,653 |
 | [Raw samples, session a](../benchmarks/results/filters/stencil-shared-p14s-ac-2026-12-30-a.json) | `d1559319673950cedb92be2189f5eaebe356937b3aa6cde9343fa58334aaf061` | 28,286 |
 | [Raw samples, session b](../benchmarks/results/filters/stencil-shared-p14s-ac-2026-12-30-b.json) | `f45ac66b3baddeae240a5e630aa0188477e63b22177d040fba0f21b0a0b64f7d` | 16,743 |
+| [Package comparison script](../benchmarks/stencil_gpu_ab.py) | `7619ef726cd0cbbb47919967fd44706baccb3355999cdaf4b95f79b15fc4c27f` | 4,352 |
+| [Package samples, session a](../benchmarks/results/filters/stencil-gpu-ab-p14s-ac-2026-12-30-a.json) | `e989f471fe9b7568148655a92714f430a798983727951b89c9b827231fea5b5e` | 29,389 |
+| [Package samples, session b](../benchmarks/results/filters/stencil-gpu-ab-p14s-ac-2026-12-30-b.json) | `fd5c9cfc8ed7e47d89ea690ac98251edcadc8456883b36e4e6ff714678660e3b` | 29,306 |
 
 ## Slope arctangent trial — 2026-12-30
 

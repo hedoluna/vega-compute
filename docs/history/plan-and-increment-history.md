@@ -1,14 +1,8 @@
 # Vega Compute on the P14s
 
-**Release checkpoint, 2026-12-29:** [0.3.3 on PyPI](https://pypi.org/project/vega-compute/0.3.3/),
-with the faster slope kernel, was published and checked in a clean
-environment. Start with the
-[0.3.3 record](../releases/2026-12-29-release-0.3.3.md); the
-[0.3.2 record](../releases/2026-12-29-release-0.3.2.md), the
-[0.3.1 record](../releases/2026-12-29-release-0.3.1.md), the
-[0.3.0 record](../releases/2026-12-28-release-0.3.0.md) and the
-[0.2.0 record](../releases/2026-12-28-release-0.2.0.md) keep the earlier
-decisions. References to publication as a pending decision are historical.
+Historical log. Current releases: [PyPI](https://pypi.org/project/vega-compute/), one
+record each in [docs/releases](../releases). References below to publication as a
+pending decision are historical.
 
 What to try next, and what did or did not work, is kept in
 [docs/roadmap-next-steps-and-results.md](../roadmap-next-steps-and-results.md).

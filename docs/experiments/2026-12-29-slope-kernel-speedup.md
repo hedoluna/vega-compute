@@ -2,7 +2,8 @@
 
 [Plan](../history/plan-and-increment-history.md) · [0.3.2 record](../releases/2026-12-29-release-0.3.2.md)
 
-Released in [0.3.3](../releases/2026-12-29-release-0.3.3.md).
+Released in [0.3.3](../releases/2026-12-29-release-0.3.3.md). Later work:
+[vectorized arctangent and `out=`](2026-12-30-slope-vectorized-arctangent.md).
 
 ## Change
 
