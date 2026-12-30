@@ -281,6 +281,10 @@ The report lists, per shape, `best_threads`, `best_median_ns`, and the individua
 
 ## Validation on a Real Application
 
+The example is `analyze_river`, a function in a private project of the author:
+a statistical geological search over terrain elevation models. The commands
+below need that source code; the recorded results are in `benchmarks/`.
+
 ```powershell
 .venv\Scripts\python.exe benchmarks\validate_slope.py --app-root <path\to\external-app> --output benchmarks\threads-app-a.json
 .venv\Scripts\python.exe benchmarks\validate_slope.py --app-root <path\to\external-app> --reverse --output benchmarks\threads-app-b.json

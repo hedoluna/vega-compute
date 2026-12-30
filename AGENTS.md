@@ -6,4 +6,4 @@
 - Before the next step, run pytest, Ruff check and format --check, and Pyright with the local venv. For GPU code, verify on hardware as well, declare any skipped tests, and record the results in the plan.
 - Keep the raw samples free of private data. Separate kernel duration, synchronized time with full readback, and application cost. Keep the experimental profiles separate from the active ones.
 - Never commit or publish without an explicit request.
-- The repository must not reference the owner's other private projects; only the open project fft may be linked.
+- The repository must not reference the owner's other private projects; only the open project fft may be linked. One exception, allowed by the owner: the function `analyze_river` may be cited as an example, with no more than a vague description of its project and nothing about where the owner lives.
