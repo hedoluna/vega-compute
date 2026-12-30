@@ -14,6 +14,7 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 
 | Item | Where it comes from |
 |---|---|
+| In one session, 25 taps and slope on 256x256 grids took milliseconds (8 and 16 threads); cause not looked for | [thread counts](experiments/2026-12-30-cpu-thread-counts.md) |
 | `gpu_resident`, without upload, was sometimes slower than `gpu_upload_once` | [filters](experiments/2026-12-29-filters-cpu-vs-igpu.md) |
 | Some CPU LLM runs in the first AC round were far slower; cause unknown | [why](why-this-project-exists.md) |
 | `llama-bench` and `llama-server` disagreed on battery; not explained | session of 2026-12-29 |
@@ -25,7 +26,8 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 | Slope and stencil profiles confirmed before the new kernels need a new search | [0.3.3](releases/2026-12-29-release-0.3.3.md) |
 | Band filtering with smaller bands or column tiles at 8192² | [band trial](experiments/2026-12-29-filters-temporal-blocking.md) |
 | Mapped staging buffers in the package GPU paths: gain on large filter grids, SAXPY and matmul not measured, not integrated | [mapped copies](experiments/2026-12-29-filters-mapped-copies.md) |
-| AMD Vega ISA and Zen 2 optimization guide not read; Radeon GPU Analyzer not tried, `gfx90c` support unchecked | session of 2026-12-30 |
+| AMD Vega ISA read only in part (Zen 2 guide: microarchitecture chapter read); Radeon GPU Analyzer not tried, `gfx90c` support unchecked | session of 2026-12-30 |
+| From those manuals, not tried: vectorized arctan and reciprocals in slope (results change), row widths and column tiles, several stencil steps in iGPU shared memory | session of 2026-12-30 |
 | Results from other machines: form published, none received; no script to validate submissions | [form](../.github/ISSUE_TEMPLATE/measurements.yml) |
 | Announcing the project (a draft exists, not posted); a CHANGELOG | session of 2026-12-30 |
 
@@ -50,6 +52,8 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 | Several filter passes per row band, as a general speed-up | Faster only in some 16-pass cases; slower at 8192² | [band trial](experiments/2026-12-29-filters-temporal-blocking.md) |
 | Radix-4 FFT shader on the iGPU | Single transforms far slower than the CPU; batches at best on par | [FFT trial](experiments/2026-12-29-fft-igpu-vs-cpu.md) |
 | Shared-memory FFT with mapped copies | Beats radix-4; at best ties SciPy | [FFT trial](experiments/2026-12-29-fft-igpu-vs-cpu.md) |
+| Several stencil taps per pass on the CPU | At most 1.14x with 16 threads; up to 1.44x only with 25 taps, large grids and 1 thread | [taps trial](experiments/2026-12-30-stencil-taps-per-pass.md) |
+| A different default than 16 CPU threads for stencil and slope | No count 20% faster across the board; 8 threads slower for slope at sides 4096 and 8192 | [thread counts](experiments/2026-12-30-cpu-thread-counts.md) |
 | Integrating OpenCL | Not justified | [OpenCL](experiments/2026-12-28-opencl-vs-vulkan.md) |
 | Concluding from a battery run that the GPU beat the CPU on an LLM | Wrong, corrected | [why](why-this-project-exists.md) |
 

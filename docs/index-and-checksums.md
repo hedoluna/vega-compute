@@ -45,6 +45,8 @@ edited. Each holds only a pointer: add no content and do not delete it.
 | Why the project exists, drivers, LLM timings | [why-this-project-exists.md](why-this-project-exists.md) |
 | Driver and shader trials for LLMs | [2026-12-29-llm-igpu-driver-shader-trials.md](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 | Repeated filters, stencil kernel | [2026-12-29-filters-cpu-vs-igpu.md](experiments/2026-12-29-filters-cpu-vs-igpu.md) |
+| Several stencil taps per pass (prototype) | [2026-12-30-stencil-taps-per-pass.md](experiments/2026-12-30-stencil-taps-per-pass.md) |
+| CPU thread count for stencil and slope | [2026-12-30-cpu-thread-counts.md](experiments/2026-12-30-cpu-thread-counts.md) |
 | Several passes per row band (prototype) | [2026-12-29-filters-temporal-blocking.md](experiments/2026-12-29-filters-temporal-blocking.md) |
 | FFT on the iGPU (prototype) | [2026-12-29-fft-igpu-vs-cpu.md](experiments/2026-12-29-fft-igpu-vs-cpu.md) |
 | Mapped copies for the GPU filter (prototype) | [2026-12-29-filters-mapped-copies.md](experiments/2026-12-29-filters-mapped-copies.md) |
@@ -485,3 +487,24 @@ URLs cited in the plan and the log:
 
 Tools installed during these sessions: winget id
 `LibreHardwareMonitor.LibreHardwareMonitor`, version 0.9.6.
+
+## Stencil taps trial — 2026-12-30
+
+Hashes use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Session record](experiments/2026-12-30-stencil-taps-per-pass.md) | `ea8d3b4cd6adc5d0b10fb231832fb1fb587a7f0a32b5cb018174aead75e17774` | 2,390 |
+| [A/B script](../benchmarks/stencil_taps_ab.py) | `6bb17539036aa80d82f4d17781c8727fbd6509cd9c81a6a550f4238194dd35de` | 8,741 |
+| [Raw samples](../benchmarks/results/stencil-taps/stencil-taps-p14s-ac-2026-12-30.json) | `5eecb9625df82e58bbfa7eff1e80fca7d2086c3887918df61fa7e6667adcda14` | 116,005 |
+
+## Thread count trial — 2026-12-30
+
+Hashes use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Session record](experiments/2026-12-30-cpu-thread-counts.md) | `ff83ef3dfb493e4907c56cee5ec4fc2e6eaaa9fbdc79858cb4d68d8e96e87cdb` | 1,954 |
+| [A/B script](../benchmarks/threads_ab.py) | `96c3f92e064242818f6afdce8ce615d2bb21966d67cd820dc5b5bfb740b96213` | 3,409 |
+| [Raw samples, session a](../benchmarks/results/threads/threads-ab-p14s-ac-2026-12-30-a.json) | `cd3458931f5bf2b930f04285474c386f2b87789809cd77cd77d008ca257fda6d` | 37,980 |
+| [Raw samples, session b](../benchmarks/results/threads/threads-ab-p14s-ac-2026-12-30-b.json) | `6db47a7981c817a5155fd799cbec7af110151eb6eb38b0f61a18d80b92fde12b` | 37,108 |
