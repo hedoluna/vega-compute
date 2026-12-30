@@ -32,6 +32,138 @@ python -m vega_compute.stencil_gpu --output profiles/stencil.json
 
 The 0.2.0 reference run includes NumPy, compiled CPU and two GPU paths. See the [reference run](https://github.com/hedoluna/vega-compute/blob/main/benchmarks/results/filters/crossover-2d-gpu-p14s.json) and the [measurement notes](https://github.com/hedoluna/vega-compute/blob/main/docs/history/2026-12-28-increment-14-weighted-stencils-posix-monitor.md). Version 0.3.0 adds a third GPU path and reuses CPU buffers, so benchmark both sides again rather than mixing sessions.
 
+## Doctor and report
+
+In a virtual environment, with Python 3.11 or newer:
+
+```sh
+python -m pip install "vega-compute[jit,vulkan,compare]"
+python -m vega_compute doctor
+python -m vega_compute report --quick
+python -m vega_compute report --full --output profiles/report-full
+```
+
+With just `pip install vega-compute`, `doctor` and `report` still work: the
+report shows NumPy results and explains which optional comparisons are
+unavailable. `doctor --json` checks packages, CPU and Numba limits, the Vulkan
+adapter, device limits and driver, power, sensor availability and saved
+thread/matmul profiles. `--snapshot FILE` reads an existing LHM sensor
+snapshot. No tool starts a sensor service or changes your policy.
+
+`report` defaults to quick mode. It prints Markdown and saves `report.json`
+(raw samples and diagnostics), `report.md` and an offline `report.html` in
+a new timestamped directory under `profiles/`, or the directory specified
+by `--output`. Existing reports are not overwritten.
+`--adaptive` stops stable cases early; `--share` also writes a redacted
+`share.json` with its SHA-256 (nothing is uploaded).
+The full mode adds larger arrays, more passes and repetitions, and optional
+SciPy/OpenCV controls.
+Run one benchmark at a time, preferably on AC power.
+
+The thread counts come from a fresh rotation of parallel candidates for the
+1D chain and slope, not a search for a universal optimum. The 2D filter
+borrows the slope count. GPU advice compares **host inputs** only, requiring
+a median reduction greater than 10% and wins in at least 75% of paired
+observations. The first call is reported separately from the warm medians;
+it is not a process cold-start measurement. Transfer phases are timed
+independently, not subtracted from the application timings.
+
+### Benchmark your own function
+
+The public `benchmark` API measures callables with the same arguments,
+checks shape, dtype and numerical error, and returns raw samples plus a
+Markdown summary. For asynchronous APIs, make readback part of the runner
+and provide a `synchronize` callback when needed.
+
+```python
+import numpy as np
+from vega_compute import benchmark
+
+x = np.arange(4096, dtype=np.float32)
+result = benchmark(
+    {
+        "numpy": lambda value: value * value,
+        "candidate": lambda value: np.square(value),
+    },
+    args=(x,),
+    reference="numpy",
+    repetitions=24,
+    workload_id="square-f32-4096-v1",
+)
+result.save("profiles/square.json")
+```
+
+`workload_id` is an explicit, stable identifier for comparing custom
+benchmarks; Vega Compute does not fingerprint source code or array contents.
+Save a report to a new path only. Compare two JSON reports with:
+
+```sh
+python -m vega_compute diff baseline.json candidate.json --fail-on-regression 15 --json
+```
+
+The gate returns 0 for pass, 1 for a confirmed regression and 2 for
+inconclusive or invalid evidence. It requires compatible protocols and
+diagnostics, including stable AC power; it does not make different machines
+comparable.
+
+### Cold-start and profile experiments
+
+`cold` launches fresh child processes and reports process-to-first-call,
+first-call, warm-call, backend-switch and estimated break-even costs. NumPy
+is the baseline; optional backends must be selected explicitly:
+
+```sh
+python -m vega_compute cold --sides 64 128 --steps 2 --reps 8 --trials 2 --backends numpy cpu vulkan --threads 2 --output profiles/cold.json
+```
+
+`tune-profile` (extras `jit,tune`) searches one exact chain, slope or stencil
+workload. Search output is a candidate, not an active policy. Confirm it in a
+second process; activation requires two compatible AC sessions and an exact
+workload match. Add `--vulkan` to a stencil search to include the GPU:
+
+```sh
+python -m vega_compute tune-profile --operation stencil --shape 1024 1024 --steps 4 --trials 30 --reps 12 --output profiles/stencil-trial.json
+python -m vega_compute tune-profile --confirm profiles/stencil-trial.json --output profiles/stencil-confirm.json --activate
+```
+
+Activated choices are stored in `~/.vega_compute/confirmed.json` (override with
+`VEGA_COMPUTE_PROFILES`). `fused_chain`, `fused_slope` and `stencil` use them
+only for the same shape, steps and filter on AC power, with unchanged hardware
+and runtime. `explain` reports what `stencil(..., backend="auto")` would pick,
+and why, without running the filter:
+
+```python
+import numpy as np
+from vega_compute import explain
+
+grid = np.zeros((1024, 1024), dtype=np.float32)
+offsets = [(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
+print(explain(grid, offsets, np.full(9, 1 / 9, dtype=np.float32), steps=4))
+```
+
+After `report` creates a JSON file, export a filtered copy locally:
+
+```python
+import json
+from pathlib import Path
+from vega_compute import share
+
+data = json.loads(Path("profiles/report-full/report.json").read_text(encoding="utf-8"))
+share.save(data, Path("profiles/report-share.json"))
+```
+
+The helper writes a SHA-256 sidecar and refuses to overwrite either file.
+The export reduces identifiers but does not make timings or hardware metadata
+anonymous; inspect it before sharing.
+
+OpenCL remains experiment-only. The source-tree harness compares both resident
+inputs and per-call uploads, with full host readback, and has a fresh-process
+mode that includes runtime setup and compilation. On the P14s, mapped OpenCL
+beat Vulkan when the inputs were already on the device; with uploads included,
+NumPy beat both ([session notes](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-28-opencl-vs-vulkan.md)).
+These synthetic SAXPY results
+do not establish a real-workload advantage or a general OpenCL dispatch policy.
+
 ## Findings (measured, not assumed)
 
 On the reference machine (Lenovo ThinkPad P14s Gen 1, Ryzen 7 PRO 4750U 8C/16T, Radeon Vega iGPU, Windows):
@@ -43,8 +175,6 @@ On the reference machine (Lenovo ThinkPad P14s Gen 1, Ryzen 7 PRO 4750U 8C/16T, 
 - **One-time JIT startup is a real cost.** ~1.2 s per process for the numba runtime; warm calls run 2.9 ms where NumPy takes ~16 ms. That's why the real-application integration behind `fused_slope` is opt-in and off by default.
 
 **These are measurements on one machine, not universal thresholds.** The repository includes raw JSON sessions, a SHA256 catalog and the decision log.
-
-MIT licensed.
 
 ## Development from a checkout (PowerShell)
 
@@ -308,9 +438,12 @@ The extractor calls the external application's production path `clip_dem_to_boun
 `generate_probability_map`, with a NumPy fallback when the library is not installed).
 
 ```python
+import numpy as np
 from vega_compute import fused_slope
 from vega_compute.slope import resolve_threads
 
+dem = np.random.default_rng(42).random((512, 512), dtype=np.float32)
+cell_size = 10.0
 slope = fused_slope(dem, cell_size)  # 16 threads by default
 slope = fused_slope(dem, cell_size, threads=8)
 resolve_threads(None)  # calibrated policy file when present, else 16
@@ -331,8 +464,11 @@ compiled serial kernel runs automatically (it wins there), above it the
 calibrated `chain_1d` policy applies.
 
 ```python
+import numpy as np
 from vega_compute import fused_chain
 
+x = np.random.default_rng(42).random(4096, dtype=np.float32)
+y = np.ones_like(x)
 out = fused_chain(x, y, 6)  # auto: confirmed profile, else serial below 1M
 out = fused_chain(x, y, 6, threads=8)  # explicit count, strict validation
 ```
@@ -383,11 +519,28 @@ and intentionally unsupported cases are not automatically test defects.
 
 ## Earlier headline figures
 
+Kept as a record. The CPU filter kernel behind these figures was replaced in
+0.3.2; see the findings above.
+
 On my laptop, the compiled CPU beat the integrated GPU in the 1D chain sweep. Eight passes of a 3×3 box filter on a 2048×2048 grid told a different story in the 0.2.0 measurements: **64.8 ms** on the GPU with the input already on the device and one final read, **96.2 ms** with a round trip per pass, and **98.2 ms** on the 16-thread CPU.
 
 What if you already use OpenCV? In a [separate comparison on battery](https://github.com/hedoluna/vega-compute/blob/main/docs/history/2026-12-28-increment-15-filters-report-doctor.md), `cv2.filter2D` beat both my CPU and Vulkan implementations. Try the library you already have before replacing a filter. [Later runs on AC power](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-29-filters-cpu-vs-igpu.md) found that the CPU kernel used for these figures was slow: the rewritten one beat the GPU in every case compared.
 
 ## Changes by version
+
+### 0.3.4: documentation and examples
+
+The package code is the same as 0.3.3. The README was shortened, the details
+moved to this page, and runnable scripts were added in `examples/`, which the
+source archive now includes.
+
+### 0.3.3: faster slope
+
+`fused_slope` is 1.2 to 1.5 times faster than in 0.3.2 on the P14s
+between 512² and 4096²
+([measurements](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-29-slope-kernel-speedup.md)).
+Results can differ from 0.3.2 in the last FP32 digits. If you confirmed a slope
+profile with `tune-profile`, search it again.
 
 ### 0.3.2: faster CPU filters
 
@@ -399,14 +552,6 @@ the integrated GPU in every case compared
 If you confirmed a stencil profile with `tune-profile`, search it again: it was
 measured against the old kernel.
 
-### 0.3.3: faster slope
-
-`fused_slope` is 1.2 to 1.5 times faster than in 0.3.2 on the P14s
-between 512² and 4096²
-([measurements](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-29-slope-kernel-speedup.md)).
-Results can differ from 0.3.2 in the last FP32 digits. If you confirmed a slope
-profile with `tune-profile`, search it again.
-
 ### 0.3.1: security fix
 
 On Windows, 0.2.0 and 0.3.0 could run a `powershell.exe` found in the current
@@ -414,134 +559,7 @@ folder when reading sensors (`--sensors lhm`, and in 0.3.0 also `doctor` and
 `report`). Upgrade with `python -m pip install --upgrade vega-compute`.
 Details are in the [release record](https://github.com/hedoluna/vega-compute/blob/main/docs/releases/2026-12-29-release-0.3.1.md).
 
-### New in 0.3.0: doctor and report
+### 0.3.0: doctor and report
 
-In a virtual environment, with Python 3.11 or newer:
-
-```sh
-python -m pip install "vega-compute[jit,vulkan,compare]"
-python -m vega_compute doctor
-python -m vega_compute report --quick
-python -m vega_compute report --full --output profiles/report-full
-```
-
-With just `pip install vega-compute`, `doctor` and `report` still work: the
-report shows NumPy results and explains which optional comparisons are
-unavailable. `doctor --json` checks packages, CPU and Numba limits, the Vulkan
-adapter, device limits and driver, power, sensor availability and saved
-thread/matmul profiles. `--snapshot FILE` reads an existing LHM sensor
-snapshot. No tool starts a sensor service or changes your policy.
-
-`report` defaults to quick mode. It prints Markdown and saves `report.json`
-(raw samples and diagnostics), `report.md` and an offline `report.html` in
-a new timestamped directory under `profiles/`, or the directory specified
-by `--output`. Existing reports are not overwritten.
-`--adaptive` stops stable cases early; `--share` also writes a redacted
-`share.json` with its SHA-256 (nothing is uploaded).
-The full mode adds larger arrays, more passes and repetitions, and optional
-SciPy/OpenCV controls.
-Run one benchmark at a time, preferably on AC power.
-
-The thread counts come from a fresh rotation of parallel candidates for the
-1D chain and slope, not a search for a universal optimum. The 2D filter
-borrows the slope count. GPU advice compares **host inputs** only, requiring
-a median reduction greater than 10% and wins in at least 75% of paired
-observations. The first call is reported separately from the warm medians;
-it is not a process cold-start measurement. Transfer phases are timed
-independently, not subtracted from the application timings.
-
-### Benchmark your own function
-
-The public `benchmark` API measures callables with the same arguments,
-checks shape, dtype and numerical error, and returns raw samples plus a
-Markdown summary. For asynchronous APIs, make readback part of the runner
-and provide a `synchronize` callback when needed.
-
-```python
-import numpy as np
-from vega_compute import benchmark
-
-x = np.arange(4096, dtype=np.float32)
-result = benchmark(
-    {
-        "numpy": lambda value: value * value,
-        "candidate": lambda value: np.square(value),
-    },
-    args=(x,),
-    reference="numpy",
-    repetitions=24,
-    workload_id="square-f32-4096-v1",
-)
-result.save("profiles/square.json")
-```
-
-`workload_id` is an explicit, stable identifier for comparing custom
-benchmarks; Vega Compute does not fingerprint source code or array contents.
-Save a report to a new path only. Compare two JSON reports with:
-
-```sh
-python -m vega_compute diff baseline.json candidate.json --fail-on-regression 15 --json
-```
-
-The gate returns 0 for pass, 1 for a confirmed regression and 2 for
-inconclusive or invalid evidence. It requires compatible protocols and
-diagnostics, including stable AC power; it does not make different machines
-comparable.
-
-### Cold-start and profile experiments
-
-`cold` launches fresh child processes and reports process-to-first-call,
-first-call, warm-call, backend-switch and estimated break-even costs. NumPy
-is the baseline; optional backends must be selected explicitly:
-
-```sh
-python -m vega_compute cold --sides 64 128 --steps 2 --reps 8 --trials 2 --backends numpy cpu vulkan --threads 2 --output profiles/cold.json
-```
-
-`tune-profile` (extras `jit,tune`) searches one exact chain, slope or stencil
-workload. Search output is a candidate, not an active policy. Confirm it in a
-second process; activation requires two compatible AC sessions and an exact
-workload match. Add `--vulkan` to a stencil search to include the GPU:
-
-```sh
-python -m vega_compute tune-profile --operation stencil --shape 1024 1024 --steps 4 --trials 30 --reps 12 --output profiles/stencil-trial.json
-python -m vega_compute tune-profile --confirm profiles/stencil-trial.json --output profiles/stencil-confirm.json --activate
-```
-
-Activated choices are stored in `~/.vega_compute/confirmed.json` (override with
-`VEGA_COMPUTE_PROFILES`). `fused_chain`, `fused_slope` and `stencil` use them
-only for the same shape, steps and filter on AC power, with unchanged hardware
-and runtime. `explain` reports what `stencil(..., backend="auto")` would pick,
-and why, without running the filter:
-
-```python
-import numpy as np
-from vega_compute import explain
-
-grid = np.zeros((1024, 1024), dtype=np.float32)
-offsets = [(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
-print(explain(grid, offsets, np.full(9, 1 / 9, dtype=np.float32), steps=4))
-```
-
-After `report` creates a JSON file, export a filtered copy locally:
-
-```python
-import json
-from pathlib import Path
-from vega_compute import share
-
-data = json.loads(Path("profiles/report-full/report.json").read_text(encoding="utf-8"))
-share.save(data, Path("profiles/report-share.json"))
-```
-
-The helper writes a SHA-256 sidecar and refuses to overwrite either file.
-The export reduces identifiers but does not make timings or hardware metadata
-anonymous; inspect it before sharing.
-
-OpenCL remains experiment-only. The source-tree harness compares both resident
-inputs and per-call uploads, with full host readback, and has a fresh-process
-mode that includes runtime setup and compilation. On the P14s, mapped OpenCL
-beat Vulkan when the inputs were already on the device; with uploads included,
-NumPy beat both ([session notes](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-28-opencl-vs-vulkan.md)).
-These synthetic SAXPY results
-do not establish a real-workload advantage or a general OpenCL dispatch policy.
+Added `doctor`, `report`, the `benchmark` API and repeated filters; see
+[Doctor and report](#doctor-and-report).
