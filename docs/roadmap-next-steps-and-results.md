@@ -25,6 +25,9 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 | Slope and stencil profiles confirmed before the new kernels need a new search | [0.3.3](releases/2026-12-29-release-0.3.3.md) |
 | Band filtering with smaller bands or column tiles at 8192² | [band trial](experiments/2026-12-29-filters-temporal-blocking.md) |
 | Mapped staging buffers in the package GPU paths: gain on large filter grids, SAXPY and matmul not measured, not integrated | [mapped copies](experiments/2026-12-29-filters-mapped-copies.md) |
+| AMD Vega ISA and Zen 2 optimization guide not read; Radeon GPU Analyzer not tried, `gfx90c` support unchecked | session of 2026-12-30 |
+| Results from other machines: form published, none received; no script to validate submissions | [form](../.github/ISSUE_TEMPLATE/measurements.yml) |
+| New release so that PyPI shows the current README; announcing the project; a CHANGELOG | session of 2026-12-30 |
 
 ## Worked
 
