@@ -528,8 +528,8 @@ Hashes use LF.
 
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
-| [Session record](experiments/2026-12-30-slope-vectorized-arctangent.md) | `593433a7f14794b75607b47652a1d708db9f20524eb14314038f87685a80cdbe` | 4,308 |
-| [Script](../benchmarks/slope_atan_ab.py) | `d1d51deccccd52b0956daca9198bbb7c9cf66baa9344c75d5d783b899fa0b63c` | 5,396 |
+| [Session record](experiments/2026-12-30-slope-vectorized-arctangent.md) | `5a95f27d42b0313d3790cebaed9d9943501f3356b0f61d539261ec1ca0a12974` | 5,327 |
+| [Script](../benchmarks/slope_atan_ab.py) | `451545be90efe0a754250d017336130fac070c4aecb35b1d183b21bde13c2ac1` | 5,350 |
 | [Raw samples, session a](../benchmarks/results/slope/slope-atan-p14s-ac-2026-12-30-a.json) | `e5366b6c8ea6591c34c93dca309c532421b92689b771ea6da94d2dbaedbc8409` | 21,873 |
 | [Raw samples, session b](../benchmarks/results/slope/slope-atan-p14s-ac-2026-12-30-b.json) | `d9c14fa525834c26a35d7eac579b076e3828ee9b187e74f346caf6ad613164e8` | 21,713 |
 | [Allocation script](../benchmarks/output_allocation.py) | `d97a37d0b4aa78e762d1196d303941e1727a7fbcab51bcf3ef33f43d43b5a70c` | 2,632 |
@@ -537,3 +537,5 @@ Hashes use LF.
 | [Allocation samples, session b](../benchmarks/results/slope/output-allocation-p14s-ac-2026-12-30-b.json) | `df501deb35bb9312d30942711a74a9c4f76b5011116d3a07d06d73ae1eaecf7e` | 54,979 |
 | [Complete calls, session a](../benchmarks/results/slope/slope-integrated-p14s-ac-2026-12-30-a.json) | `853f69d66e3ae50d5012a630050a0ad9ca5d9820496afca41bc7f177b0ea46ae` | 7,581 |
 | [Complete calls, session b](../benchmarks/results/slope/slope-integrated-p14s-ac-2026-12-30-b.json) | `df0ab7d68cea75f3b2918554f7c8ea37a79c8d67203007007e34d42ac1e61cff` | 7,586 |
+| [Fixed version against 0.3.4](../benchmarks/results/slope/slope-degrees-vs-0.3.4-p14s-ac-2026-12-30.json) | `27eab8aa933dba0801d9d3bda27662630915a4194eda90f474342363b199f0a9` | 7,580 |
+| [Fixed version against the first](../benchmarks/results/slope/slope-degrees-vs-first-p14s-ac-2026-12-30.json) | `cdda5bead50d0df350eb346a107b90f0bf7ca9063a0eb0515493ac33af90927f` | 7,575 |

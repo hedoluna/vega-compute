@@ -44,7 +44,7 @@ Measured on 2026-12-30, not in the package:
 |---|---|
 | Vectorizing the CPU stencil: taps over whole rows, borders apart, bit-identical | [filters](experiments/2026-12-29-filters-cpu-vs-igpu.md) |
 | `out=` on slope and filters, to reuse the output grid; in the package, not released | [arctangent and output grid](experiments/2026-12-30-slope-vectorized-arctangent.md) |
-| Vectorized arctangent in slope, up to 3 ULP; in the package, not released | [arctangent](experiments/2026-12-30-slope-vectorized-arctangent.md) |
+| Vectorized arctangent in slope, up to 2 ULP; in the package, not released | [arctangent](experiments/2026-12-30-slope-vectorized-arctangent.md) |
 | Same idea for slope, keeping FP32 | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Alternating old and new kernel in one process (`benchmarks/slope_ab.py`) to get a stable ratio | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Running GPU tests in CI on lavapipe; running kernels' `py_func` for coverage | [coverage](experiments/2026-12-29-test-coverage-ci-gpu.md) |

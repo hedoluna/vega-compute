@@ -43,7 +43,7 @@ def resolve_threads(threads=None) -> int:
 
 
 def _arctan_degrees(x):
-    """Arctangent in degrees of a non-negative FP32 value, within 3 ULP.
+    """Arctangent in degrees of a non-negative FP32 value, within 2 ULP.
 
     Cephes ``atanf`` as selections and one division. The library call it
     replaces ran one element at a time and dominated the kernel.
@@ -52,12 +52,12 @@ def _arctan_degrees(x):
     high, mid = x > f(2.41421356237), x > f(0.41421356237)
     num = f(-1) if high else (x - f(1) if mid else x)
     den = x if high else (x + f(1) if mid else f(1))
-    base = f(np.pi / 2) if high else (f(np.pi / 4) if mid else f(0))
+    base = f(90) if high else (f(45) if mid else f(0))  # exact in degrees
     t = num / den
     z = t * t
     p = (f(8.05374449538e-2) * z + f(-1.38776856032e-1)) * z
     p = (p + f(1.99777106478e-1)) * z + f(-3.33329491539e-1)
-    return (base + (p * z * t + t)) * f(180 / np.pi)
+    return base + (p * z * t + t) * f(180 / np.pi)
 
 
 def _slope_kernel():

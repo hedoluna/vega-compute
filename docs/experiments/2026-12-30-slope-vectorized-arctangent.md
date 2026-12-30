@@ -23,6 +23,24 @@ medians in ms. [Script](../../benchmarks/slope_ab.py) with revision `84010c9`.
 Raw samples: [a](../../benchmarks/results/slope/slope-integrated-p14s-ac-2026-12-30-a.json),
 [b](../../benchmarks/results/slope/slope-integrated-p14s-ac-2026-12-30-b.json).
 
+### After the accuracy fix
+
+The first version (`b6cae5b`) added 45 or 90 degrees in radians and converted
+afterwards, with errors up to 3 ULP. On the Linux CI, one comparison with the NumPy
+chain then differed by 5 ULP, over the test limit of 4. Adding them in degrees
+brings the maximum to 2 ULP. One session, same method, medians in ms:
+
+| Grid | 0.3.4 → fixed | First version → fixed |
+|---|---:|---:|
+| 512² | 0.52 → 0.44 (1.18×) | 0.42 → 0.42 (1.00×) |
+| 1024² | 1.39 → 1.20 (1.16×) | 1.15 → 1.12 (1.03×) |
+| 2048² | 5.84 → 4.77 (1.23×) | 4.80 → 4.88 (0.98×) |
+| 4096² | 23.22 → 18.63 (1.25×) | 18.53 → 18.44 (1.00×) |
+
+Raw samples: [0.3.4](../../benchmarks/results/slope/slope-degrees-vs-0.3.4-p14s-ac-2026-12-30.json),
+[first version](../../benchmarks/results/slope/slope-degrees-vs-first-p14s-ac-2026-12-30.json). The other timings on
+this page were taken with the first version.
+
 ## Reusing the output grid
 
 Most of the remaining time went into creating the output grid, so `fused_slope`,
@@ -76,9 +94,10 @@ Arctangent to degrees, every finite non-negative FP32 input, against FP64:
 
 | ULP error | 0 | 1 | 2 | 3 | more |
 |---|---:|---:|---:|---:|---:|
-| Current | 1,924,917,040 | 222,540,689 | 25,919 | 0 | 0 |
-| Polynomial | 1,874,495,965 | 271,704,045 | 1,245,364 | 38,274 | 0 |
+| 0.3.4 | 1,924,917,040 | 222,540,689 | 25,919 | 0 | 0 |
+| Polynomial, first version | 1,874,495,965 | 271,704,045 | 1,245,364 | 38,274 | 0 |
+| Polynomial, fixed | 1,976,338,482 | 170,969,294 | 175,872 | 0 | 0 |
 
 The 47 tests selected with `-k slope`, including the 4 ULP limit on the whole
-chain, passed with the prototype in place of the package kernel. The package has a new
+chain, passed on Windows with the first version in place of the package kernel. The package has a new
 test on 200,000 random inputs of the arctangent.

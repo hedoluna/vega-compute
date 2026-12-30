@@ -122,7 +122,7 @@ def test_non_finite_samples_spread_like_numpy(position):
         assert max_ulp(slope.fused_slope(dem, 3.0), ref) <= 4
 
 
-def test_arctangent_within_three_ulp_of_double_precision():
+def test_arctangent_within_two_ulp_of_double_precision():
     """Random FP32 bit patterns cover every magnitude; the ends are explicit."""
     from numba import njit
 
@@ -132,6 +132,6 @@ def test_arctangent_within_three_ulp_of_double_precision():
     arctan = njit(error_model="numpy")(slope._arctan_degrees)
     got = np.array([arctan(value) for value in x], np.float32)
     exact = np.degrees(np.arctan(x.astype(np.float64))).astype(np.float32)
-    assert max_ulp(got, exact) <= 3
+    assert max_ulp(got, exact) <= 2
     assert got[-1] == 90
     assert np.isnan(arctan(np.float32(np.nan)))

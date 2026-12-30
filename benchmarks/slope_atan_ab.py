@@ -23,7 +23,6 @@ from vega_compute.monitor import power_status
 
 F = np.float32
 LOW, HIGH = F(0.41421356237), F(2.41421356237)
-QUARTER, HALF = F(np.pi / 4), F(np.pi / 2)
 C0, C1 = F(8.05374449538e-2), F(-1.38776856032e-1)
 C2, C3 = F(1.99777106478e-1), F(-3.33329491539e-1)
 DEGREES = F(180 / np.pi)
@@ -35,10 +34,10 @@ def arctan_degrees(x):
     high, mid = x > HIGH, x > LOW
     num = F(-1) if high else (x - F(1) if mid else x)
     den = x if high else (x + F(1) if mid else F(1))
-    base = HALF if high else (QUARTER if mid else F(0))
+    base = F(90) if high else (F(45) if mid else F(0))
     t = num / den
     z = t * t
-    return (base + ((((C0 * z + C1) * z + C2) * z + C3) * z * t + t)) * DEGREES
+    return base + ((((C0 * z + C1) * z + C2) * z + C3) * z * t + t) * DEGREES
 
 
 def variant(arctan):
