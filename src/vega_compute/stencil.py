@@ -86,7 +86,7 @@ def _choice(shape, offsets, weights, steps, threads):
     if entry["vulkan"]:
         from .stencil_gpu import warm
 
-        if entry["cold"] or warm(shape, offsets, weights):
+        if entry["cold"] or warm(shape, offsets, weights, steps):
             return "vulkan", entry["threads"], reason
         reason = "Confirmed only with a warm Vulkan workspace; CPU until primed"
     return "cpu", entry["threads"], reason
@@ -133,8 +133,8 @@ def stencil(
 
     Auto needs a compatible confirmed profile to use Vulkan. A thread
     override forces CPU. Explicit Vulkan never silently falls back.
-    ``out`` receives the result and is returned: the CPU kernel writes straight
-    into it, NumPy and Vulkan results are copied there.
+    ``out`` receives the result and is returned; only the NumPy backend needs
+    an extra copy to fill it.
     """
     validate_steps(steps)
     grid = _grid(grid)
@@ -146,7 +146,7 @@ def stencil(
             from .stencil_gpu import from_host
 
             try:
-                result = from_host(grid, offsets, weights, steps)
+                return from_host(grid, offsets, weights, steps, out)
             except (ImportError, RuntimeError, OSError, ValueError) as exc:
                 warnings.warn(
                     f"Vulkan unavailable; using CPU: {exc}",
@@ -154,8 +154,6 @@ def stencil(
                     stacklevel=2,
                 )
                 backend = "cpu"
-            else:
-                return _deliver(result, out)
         if backend == "cpu":
             return _run_stencil(
                 _stencil_kernel(), grid, threads, offsets, weights, steps=steps, out=out
@@ -172,7 +170,7 @@ def stencil(
         from .stencil_gpu import from_host
 
         offsets, weights = validate_offsets(offsets, weights)
-        return _deliver(from_host(grid, offsets, weights, steps), out)
+        return from_host(grid, offsets, weights, steps, out)
     raise ValueError("backend must be auto, numpy, cpu or vulkan")
 
 

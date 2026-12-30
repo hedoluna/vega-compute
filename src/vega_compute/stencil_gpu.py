@@ -1,7 +1,7 @@
 """GPU 2D stencil passes and the dependent-steps crossover against the CPU.
 
-A stencil pass reads the full previous output, so passes cannot be fused into
-one dispatch: the depth dimension is sequential dispatches. ``resident`` keeps
+Small filters advance four steps per dispatch (see ``stencil_tiles``); the
+remaining steps, and wider filters, take one dispatch each. ``resident`` keeps
 the ping-pong buffers on the GPU across all passes and reads once; ``roundtrip``
 uploads and reads back on every pass. ``upload_once`` starts from a host grid
 and reads only the final result. The crossover answers the same question
@@ -21,6 +21,7 @@ import numpy as np
 
 from .chain import validate_steps
 from .stencil import fused_stencil, numpy_stencil, validate_offsets
+from .stencil_tiles import MAX_RADIUS, build_shader, split_steps
 
 MAX_OFFSETS = 16
 WORKGROUP_SIDE = 16
@@ -65,32 +66,53 @@ def _params_bytes(
     data = bytearray(16 * (1 + MAX_OFFSETS))
     struct.pack_into("<IIII", data, 0, width, height, count, 0)
     # Clipping large offsets before addition avoids signed overflow in WGSL.
-    shifts = np.clip(offsets, (1 - height, 1 - width), (height - 1, width - 1))
+    # Small ones stay as given: on narrow grids, clipping would merge taps in the
+    # tiled shader, and merged taps were seen to round differently from the CPU.
+    reach = np.maximum((height - 1, width - 1), MAX_RADIUS)
+    shifts = np.clip(offsets, -reach, reach)
     for k, ((row, col), weight) in enumerate(zip(shifts, weights, strict=True), 1):
         struct.pack_into("<iif", data, 16 * k, row, col, weight)
     return bytes(data)
 
 
-@lru_cache(maxsize=1)
-def _pipeline(device):
+def _compile(device, code):
     return device.create_compute_pipeline(
         layout="auto",
         compute={
-            "module": device.create_shader_module(code=SHADER),
+            "module": device.create_shader_module(code=code),
             "entry_point": "main",
         },
     )
 
 
+@lru_cache(maxsize=1)
+def _pipeline(device):
+    return _compile(device, SHADER)
+
+
+@lru_cache(maxsize=4)
+def _tiled_pipeline(device, taps):
+    code, inner = build_shader(taps)
+    return _compile(device, code), inner
+
+
+def _taps(params):
+    """The clipped (row, column) offsets stored by ``_params_bytes``."""
+    count = struct.unpack_from("<I", params, 8)[0]
+    return tuple(struct.unpack_from("<ii", params, 16 * k) for k in range(1, count + 1))
+
+
 class _Workspace:
-    """Two device buffers; host input is never retained by the cache."""
+    """Two device buffers and two mapped ones; host input is never retained."""
 
     def __init__(self, device, shape, params):
         from wgpu import BufferUsage as U
 
         self.d = device
+        self.key = (shape, params)
         self.height, self.width = shape
-        size = self.height * self.width * 4
+        self.taps = _taps(params)
+        self.size = size = self.height * self.width * 4
         if max(shape) > device.limits[
             "max-compute-workgroups-per-dimension"
         ] * WORKGROUP_SIDE or size > min(
@@ -98,74 +120,123 @@ class _Workspace:
             device.limits["max-storage-buffer-binding-size"],
         ):
             raise ValueError("Grid exceeds Vulkan buffer or dispatch limits")
-        self.groups = (
-            (self.width + WORKGROUP_SIDE - 1) // WORKGROUP_SIDE,
-            (self.height + WORKGROUP_SIDE - 1) // WORKGROUP_SIDE,
-        )
-        self.pipe = _pipeline(device)
         self.buffers = [
             device.create_buffer(size=size, usage=U.STORAGE | U.COPY_DST | U.COPY_SRC)
             for _ in range(2)
         ]
+        self.upload = device.create_buffer(size=size, usage=U.MAP_WRITE | U.COPY_SRC)
+        self.download = device.create_buffer(size=size, usage=U.MAP_READ | U.COPY_DST)
         self.uniform = device.create_buffer_with_data(data=params, usage=U.UNIFORM)
-        a, b = self.buffers
-        self.bindings = (self._bind(a, b), self._bind(b, a))
+        self._single = (_pipeline(device), self._groups(WORKGROUP_SIDE))
+        self._tiled = None  # compiled by the first call with enough steps
+        self._bindings = {}
 
-    def _bind(self, src, dst):
-        return self.d.create_bind_group(
-            layout=self.pipe.get_bind_group_layout(0),
-            entries=[
-                {
-                    "binding": i,
-                    "resource": {"buffer": buf, "size": buf.size, "offset": 0},
-                }
-                for i, buf in enumerate((src, dst, self.uniform))
-            ],
-        )
+    def _groups(self, side):
+        return -(-self.width // side), -(-self.height // side)
 
-    def _run(self, steps: int, first_binding) -> np.ndarray:
-        enc = self.d.create_command_encoder()
-        cp = enc.begin_compute_pass()
-        cp.set_pipeline(self.pipe)
-        for i in range(steps):
-            cp.set_bind_group(0, self.bindings[i % 2] if i else first_binding)
-            cp.dispatch_workgroups(*self.groups)
+    def ready(self, steps: int) -> bool:
+        """Whether every pipeline these steps need is already compiled."""
+        return self._tiled is not None or split_steps(steps, self.taps)[0] == 0
+
+    def _stage(self, tiled):
+        if not tiled:
+            return self._single
+        if self._tiled is None:
+            pipe, inner = _tiled_pipeline(self.d, self.taps)
+            self._tiled = (pipe, self._groups(inner))
+        return self._tiled
+
+    def _bind(self, tiled, src, dst):
+        key = (tiled, id(src), id(dst))  # the workspace keeps its buffers alive
+        if key not in self._bindings:
+            self._bindings[key] = self.d.create_bind_group(
+                layout=self._stage(tiled)[0].get_bind_group_layout(0),
+                entries=[
+                    {
+                        "binding": i,
+                        "resource": {"buffer": buf, "size": buf.size, "offset": 0},
+                    }
+                    for i, buf in enumerate((src, dst, self.uniform))
+                ],
+            )
+        return self._bindings[key]
+
+    def _encode(self, encoder, steps, source):
+        """Record every pass and return the buffer that holds the result."""
+        tiled, single = split_steps(steps, self.taps)
+        cp = encoder.begin_compute_pass()
+        for i in range(tiled + single):
+            pipe, groups = self._stage(i < tiled)
+            target = self.buffers[(i + 1) % 2]
+            cp.set_pipeline(pipe)
+            cp.set_bind_group(0, self._bind(i < tiled, source, target))
+            cp.dispatch_workgroups(*groups)
+            source = target
         cp.end()
-        self.d.queue.submit([enc.finish()])
-        raw = self.d.queue.read_buffer(self.buffers[steps % 2])
-        return np.frombuffer(raw, dtype=np.float32).reshape(self.height, self.width)
+        return source
 
-    def upload_once(self, steps: int, grid: np.ndarray) -> np.ndarray:
+    def _run(self, steps, source, grid=None, out=None) -> np.ndarray:
+        """One submission: optional upload, every pass, download."""
+        from wgpu import MapMode
+
+        encoder = self.d.create_command_encoder()
+        if grid is not None:
+            self.upload.map_sync(MapMode.WRITE)
+            self.upload.write_mapped(grid)
+            self.upload.unmap()
+            encoder.copy_buffer_to_buffer(self.upload, 0, source, 0, self.size)
+        result = self._encode(encoder, steps, source)
+        encoder.copy_buffer_to_buffer(result, 0, self.download, 0, self.size)
+        self.d.queue.submit([encoder.finish()])
+        if out is None:
+            out = np.empty((self.height, self.width), np.float32)
+        self.download.map_sync(MapMode.READ)
+        mapped = np.frombuffer(self.download.read_mapped(copy=False), np.float32)
+        np.copyto(out, mapped.reshape(out.shape))
+        del mapped  # the view must not outlive the mapping
+        self.download.unmap()
+        return out
+
+    def upload_once(self, steps: int, grid: np.ndarray, out=None) -> np.ndarray:
         """One input upload and one final host read, with no intermediate copies."""
         validate_steps(steps)
         current = np.ascontiguousarray(grid, dtype=np.float32)
         if current.shape != (self.height, self.width):
             raise ValueError("Grid shape differs from the original input")
-        self.d.queue.write_buffer(self.buffers[0], 0, current)
-        return self._run(steps, self.bindings[0])
+        return self._run(steps, self.buffers[0], current, out)
 
 
 _workspace = lru_cache(maxsize=1)(_Workspace)
 _lock = Lock()
-_warm_key = None
+_warm: _Workspace | None = None  # used by the last call, if it succeeded
 
 
-def warm(shape, offsets, weights):
+def warm(shape, offsets, weights, steps):
     """Check the last successful workspace without initializing a device."""
     with _lock:
-        return _warm_key == (shape, _params_bytes(offsets, weights, shape[1], shape[0]))
+        return (
+            _warm is not None
+            and _warm.key
+            == (shape, _params_bytes(offsets, weights, shape[1], shape[0]))
+            and _warm.ready(steps)
+        )
 
 
-def from_host(grid, offsets, weights, steps):
+def from_host(grid, offsets, weights, steps, out=None):
     """Run validated inputs on the shared, serialized workspace."""
     from .gpu import device
 
-    global _warm_key
+    global _warm
     params = _params_bytes(offsets, weights, grid.shape[1], grid.shape[0])
     with _lock:
-        _warm_key = None
-        result = _workspace(device(), grid.shape, params).upload_once(steps, grid)
-        _warm_key = (grid.shape, params)
+        _warm = None
+        try:
+            workspace = _workspace(device(), grid.shape, params)
+            result = workspace.upload_once(steps, grid, out)
+        except BaseException:
+            _workspace.cache_clear()  # a buffer may still be mapped
+            raise
+        _warm = workspace
         return result
 
 
@@ -185,13 +256,12 @@ class StencilPass(_Workspace):
         offsets, weights = validate_offsets(offsets, weights)
         params = _params_bytes(offsets, weights, grid.shape[1], grid.shape[0])
         super().__init__(device, grid.shape, params)
-        seed = device.create_buffer_with_data(data=grid, usage=U.STORAGE)
-        self._resident_binding = self._bind(seed, self.buffers[1])
+        self.seed = device.create_buffer_with_data(data=grid, usage=U.STORAGE)
 
     def resident(self, steps: int) -> np.ndarray:
         """Start from the immutable device input; read back only the last pass."""
         validate_steps(steps)
-        return self._run(steps, self._resident_binding)
+        return self._run(steps, self.seed)
 
     def roundtrip(self, steps: int, grid: np.ndarray) -> np.ndarray:
         """One upload, dispatch and full read per pass."""
