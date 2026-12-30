@@ -68,6 +68,8 @@ dem = np.random.default_rng(42).random((512, 512), dtype=np.float32)
 slope = fused_slope(dem, 10.0)  # second argument: cell size
 ```
 
+Complete scripts are in [examples](https://github.com/hedoluna/vega-compute/tree/main/examples).
+
 ## When not to use it
 
 - **You already use a library that does the job.** For box filters, OpenCV was
