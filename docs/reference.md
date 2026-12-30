@@ -221,6 +221,22 @@ smooth = fused_stencil(grid, offsets, np.full(9, 1 / 9, dtype=np.float32))
 slope = fused_slope(smooth, 10.0)
 ```
 
+For repeated calls on grids of the same size, pass `out=` to `fused_slope`,
+`fused_stencil` or `stencil` (not in 0.3.4): the result is written there and the
+same array is returned, which avoids creating a grid each time.
+
+```python
+import numpy as np
+from vega_compute import fused_slope
+
+grids = np.random.default_rng(42).random((3, 512, 512), dtype=np.float32)
+out = np.empty((512, 512), dtype=np.float32)
+steepest = [float(fused_slope(grid, 10.0, out=out).max()) for grid in grids]
+```
+
+`out` must be a writable, contiguous FP32 array with the input's shape, sharing no
+memory with it; anything else raises `ValueError`. Each call overwrites it.
+
 Slope is a nonlinear stencil with one-sided boundary differences, not a
 weighted sum. It shares thread selection and restoration with the linear
 kernel. The 2D diagnostic measures a **3×3 box average**, not slope.

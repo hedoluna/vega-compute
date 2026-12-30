@@ -16,7 +16,7 @@ from importlib.util import find_spec
 import numpy as np
 
 from .chain import validate_steps
-from .slope import _run_stencil
+from .slope import _run_stencil, check_output
 
 
 def _grid(grid):
@@ -112,6 +112,13 @@ def explain(
     }
 
 
+def _deliver(result, out):
+    if out is None:
+        return result
+    np.copyto(out, result)
+    return out
+
+
 def stencil(
     grid,
     offsets,
@@ -120,22 +127,26 @@ def stencil(
     steps: int = 1,
     backend: str = "auto",
     threads: int | None = None,
+    out: np.ndarray | None = None,
 ) -> np.ndarray:
     """Apply a replicated-edge FP32 filter, returning the final host grid.
 
     Auto needs a compatible confirmed profile to use Vulkan. A thread
     override forces CPU. Explicit Vulkan never silently falls back.
+    ``out`` receives the result and is returned: the CPU kernel writes straight
+    into it, NumPy and Vulkan results are copied there.
     """
     validate_steps(steps)
+    grid = _grid(grid)
+    check_output(out, grid)
     if backend == "auto":
-        grid = _grid(grid)
         offsets, weights = validate_offsets(offsets, weights)
         backend, threads, _ = _choice(grid.shape, offsets, weights, steps, threads)
         if backend == "vulkan":
             from .stencil_gpu import from_host
 
             try:
-                return from_host(grid, offsets, weights, steps)
+                result = from_host(grid, offsets, weights, steps)
             except (ImportError, RuntimeError, OSError, ValueError) as exc:
                 warnings.warn(
                     f"Vulkan unavailable; using CPU: {exc}",
@@ -143,21 +154,25 @@ def stencil(
                     stacklevel=2,
                 )
                 backend = "cpu"
+            else:
+                return _deliver(result, out)
         if backend == "cpu":
             return _run_stencil(
-                _stencil_kernel(), grid, threads, offsets, weights, steps=steps
+                _stencil_kernel(), grid, threads, offsets, weights, steps=steps, out=out
             )
     if backend == "cpu":
-        return fused_stencil(grid, offsets, weights, steps=steps, threads=threads)
+        return fused_stencil(
+            grid, offsets, weights, steps=steps, threads=threads, out=out
+        )
     if threads is not None:
         raise ValueError("threads requires the compiled CPU backend")
     if backend == "numpy":
-        return numpy_stencil(grid, offsets, weights, steps=steps)
+        return _deliver(numpy_stencil(grid, offsets, weights, steps=steps), out)
     if backend == "vulkan":
         from .stencil_gpu import from_host
 
         offsets, weights = validate_offsets(offsets, weights)
-        return from_host(_grid(grid), offsets, weights, steps)
+        return _deliver(from_host(grid, offsets, weights, steps), out)
     raise ValueError("backend must be auto, numpy, cpu or vulkan")
 
 
@@ -168,8 +183,12 @@ def fused_stencil(
     *,
     steps: int = 1,
     threads=None,
+    out: np.ndarray | None = None,
 ) -> np.ndarray:
-    """Apply successive CPU passes with at most two output grids."""
+    """Apply successive CPU passes with at most two output grids.
+
+    ``out`` receives the result and is returned, as in ``fused_slope``.
+    """
     validate_steps(steps)
     offsets, weights = validate_offsets(offsets, weights)
     grid = _grid(grid)
@@ -177,7 +196,9 @@ def fused_stencil(
         from .profiles import cpu_threads
 
         threads = cpu_threads("stencil", grid.shape, steps, offsets, weights)
-    return _run_stencil(_stencil_kernel(), grid, threads, offsets, weights, steps=steps)
+    return _run_stencil(
+        _stencil_kernel(), grid, threads, offsets, weights, steps=steps, out=out
+    )
 
 
 @cache
