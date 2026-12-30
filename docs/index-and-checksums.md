@@ -50,10 +50,11 @@ edited. Each holds only a pointer: add no content and do not delete it.
 | Mapped copies for the GPU filter (prototype) | [2026-12-29-filters-mapped-copies.md](experiments/2026-12-29-filters-mapped-copies.md) |
 | Measuring on Linux from USB | [linux-measurement-kit.md](linux-measurement-kit.md) |
 | Slope kernel | [2026-12-29-slope-kernel-speedup.md](experiments/2026-12-29-slope-kernel-speedup.md) |
-| Tests, coverage, CI on lavapipe | [2026-12-29-test-coverage-ci-gpu.md](experiments/2026-12-29-test-coverage-ci-gpu.md) and [README](../README.md) |
+| Tests, coverage, CI on lavapipe | [2026-12-29-test-coverage-ci-gpu.md](experiments/2026-12-29-test-coverage-ci-gpu.md) and [reference](reference.md) |
 | OpenCL | [2026-12-28-opencl-vs-vulkan.md](experiments/2026-12-28-opencl-vs-vulkan.md) |
 | Each release | `releases/*-release-<version>.md` |
-| Usage | [README.md](../README.md) |
+| Getting started | [README.md](../README.md) |
+| Commands, diagnostics, limits, changes by version | [reference.md](reference.md) |
 | Working rules | [AGENTS.md](../AGENTS.md) |
 | Chronological history of the increments | [plan-and-increment-history.md](history/plan-and-increment-history.md) |
 
