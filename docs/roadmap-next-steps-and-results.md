@@ -10,8 +10,6 @@ in the linked records; do not copy them elsewhere. State as of 2026-12-31.
 Measure on Linux with Mesa RADV, once the owner has a USB drive (expected in the
 following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 
-Release what is on `main` after 0.3.4: [list](reference.md#changes-by-version).
-
 Measured on 2026-12-30, not in the package:
 
 | What | Before adopting it |
@@ -45,9 +43,9 @@ Measured on 2026-12-30, not in the package:
 | What | Record |
 |---|---|
 | Vectorizing the CPU stencil: taps over whole rows, borders apart, bit-identical | [filters](experiments/2026-12-29-filters-cpu-vs-igpu.md) |
-| `out=` on slope and filters, to reuse the output grid; in the package, not released | [arctangent and output grid](experiments/2026-12-30-slope-vectorized-arctangent.md) |
-| Four filter steps per dispatch in iGPU shared memory, with mapped copies; in the package, not released | [shared memory](experiments/2026-12-30-igpu-shared-memory-filters.md) |
-| Vectorized arctangent in slope, up to 2 ULP; in the package, not released | [arctangent](experiments/2026-12-30-slope-vectorized-arctangent.md) |
+| `out=` on slope and filters, to reuse the output grid; released in 0.3.5 | [arctangent and output grid](experiments/2026-12-30-slope-vectorized-arctangent.md) |
+| Four filter steps per dispatch in iGPU shared memory, with mapped copies; released in 0.3.5 | [shared memory](experiments/2026-12-30-igpu-shared-memory-filters.md) |
+| Vectorized arctangent in slope, up to 2 ULP; released in 0.3.5 | [arctangent](experiments/2026-12-30-slope-vectorized-arctangent.md) |
 | Slope: borders apart, rows as slices, FP32 divisor | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Alternating old and new kernel in one process (`benchmarks/slope_ab.py`) to get a stable ratio | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Running GPU tests in CI on lavapipe; running kernels' `py_func` for coverage | [coverage](experiments/2026-12-29-test-coverage-ci-gpu.md) |

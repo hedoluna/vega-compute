@@ -3,7 +3,7 @@
 [Previous slope work](2026-12-29-slope-kernel-speedup.md) · [Roadmap](../roadmap-next-steps-and-results.md)
 
 **Result: a polynomial arctangent replaces the scalar one, and calls accept an
-output grid to reuse. In the package, not released yet.** Complete `fused_slope`
+output grid to reuse. In the package since 0.3.5.** Complete `fused_slope`
 calls are 1.16 to 1.45 times faster (the kernel alone 1.5 to 3.7 times); reusing
 the output grid makes them 2.3 to 5.2 times faster again. Results can differ from
 0.3.4 in the last digits.

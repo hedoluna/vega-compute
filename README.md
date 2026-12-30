@@ -91,7 +91,7 @@ Windows). Your numbers will differ, which is why the tools exist.
 
 | Job | Outcome | Details |
 |---|---|---|
-| Repeated 2D filters | CPU faster up to 1024×1024. With 16 passes from 4096×4096 the iGPU is about twice as fast, with the code on `main`; in 0.3.4 the CPU still wins there | [record](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-30-igpu-shared-memory-filters.md) |
+| Repeated 2D filters | CPU faster up to 1024×1024. With 16 passes from 4096×4096 the iGPU is about twice as fast (since 0.3.5) | [record](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-30-igpu-shared-memory-filters.md) |
 | Element-wise chains on data in RAM | iGPU loses once transfers count | [reference](https://github.com/hedoluna/vega-compute/blob/main/docs/reference.md) |
 | FFT on the iGPU | At best on par with the CPU | [record](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-29-fft-igpu-vs-cpu.md) |
 | A 1.5B language model | Faster on the CPU than on the iGPU, on AC | [why](https://github.com/hedoluna/vega-compute/blob/main/docs/why-this-project-exists.md) |

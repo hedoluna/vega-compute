@@ -518,7 +518,7 @@ Hashes use LF.
 
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
-| [Session record](experiments/2026-12-30-igpu-shared-memory-filters.md) | `a9e8c56c4fd08d79a41aa373ecbd76d5fb7274ccf29235b0aeda1014d5bd5768` | 6,573 |
+| [Session record](experiments/2026-12-30-igpu-shared-memory-filters.md) | `6d73977820819bfc2b97f7a2a9b40e2c1624e07a8f4dfcaa1993ce8bb633f2bd` | 6,563 |
 | [Script](../benchmarks/stencil_shared.py) | `b9bc917851b25141df3702ef5844eae65670686e858e5627085c10f1b41ed420` | 8,653 |
 | [Raw samples, session a](../benchmarks/results/filters/stencil-shared-p14s-ac-2026-12-30-a.json) | `d1559319673950cedb92be2189f5eaebe356937b3aa6cde9343fa58334aaf061` | 28,286 |
 | [Raw samples, session b](../benchmarks/results/filters/stencil-shared-p14s-ac-2026-12-30-b.json) | `f45ac66b3baddeae240a5e630aa0188477e63b22177d040fba0f21b0a0b64f7d` | 16,743 |
@@ -532,7 +532,7 @@ Hashes use LF.
 
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
-| [Session record](experiments/2026-12-30-slope-vectorized-arctangent.md) | `5a95f27d42b0313d3790cebaed9d9943501f3356b0f61d539261ec1ca0a12974` | 5,327 |
+| [Session record](experiments/2026-12-30-slope-vectorized-arctangent.md) | `6e1bde99c4a34d1152eb6e379c90353727db512acb722a8a30c433377062f6ca` | 5,321 |
 | [Script](../benchmarks/slope_atan_ab.py) | `451545be90efe0a754250d017336130fac070c4aecb35b1d183b21bde13c2ac1` | 5,350 |
 | [Raw samples, session a](../benchmarks/results/slope/slope-atan-p14s-ac-2026-12-30-a.json) | `e5366b6c8ea6591c34c93dca309c532421b92689b771ea6da94d2dbaedbc8409` | 21,873 |
 | [Raw samples, session b](../benchmarks/results/slope/slope-atan-p14s-ac-2026-12-30-b.json) | `d9c14fa525834c26a35d7eac579b076e3828ee9b187e74f346caf6ad613164e8` | 21,713 |

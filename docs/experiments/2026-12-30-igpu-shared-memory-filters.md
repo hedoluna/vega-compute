@@ -3,7 +3,7 @@
 [Earlier filter trials](2026-12-29-filters-cpu-vs-igpu.md) · [Roadmap](../roadmap-next-steps-and-results.md)
 
 **Result: with many passes on large grids the iGPU beats the CPU, with
-bit-identical results. Now in the package, not released yet: see the last section.**
+bit-identical results. In the package since 0.3.5: see the last section.**
 
 ## Idea
 
