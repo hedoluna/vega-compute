@@ -47,6 +47,8 @@ edited. Each holds only a pointer: add no content and do not delete it.
 | Repeated filters, stencil kernel | [2026-12-29-filters-cpu-vs-igpu.md](experiments/2026-12-29-filters-cpu-vs-igpu.md) |
 | Several stencil taps per pass (prototype) | [2026-12-30-stencil-taps-per-pass.md](experiments/2026-12-30-stencil-taps-per-pass.md) |
 | CPU thread count for stencil and slope | [2026-12-30-cpu-thread-counts.md](experiments/2026-12-30-cpu-thread-counts.md) |
+| Several filter steps in iGPU shared memory (prototype) | [2026-12-30-igpu-shared-memory-filters.md](experiments/2026-12-30-igpu-shared-memory-filters.md) |
+| Slope with a vectorized arctangent, cost of the output grid | [2026-12-30-slope-vectorized-arctangent.md](experiments/2026-12-30-slope-vectorized-arctangent.md) |
 | Several passes per row band (prototype) | [2026-12-29-filters-temporal-blocking.md](experiments/2026-12-29-filters-temporal-blocking.md) |
 | FFT on the iGPU (prototype) | [2026-12-29-fft-igpu-vs-cpu.md](experiments/2026-12-29-fft-igpu-vs-cpu.md) |
 | Mapped copies for the GPU filter (prototype) | [2026-12-29-filters-mapped-copies.md](experiments/2026-12-29-filters-mapped-copies.md) |
@@ -508,3 +510,30 @@ Hashes use LF.
 | [A/B script](../benchmarks/threads_ab.py) | `0726a441d6b93fb0ab5c54c2a507fb46a2266bd17823083bb0812f216e5c8396` | 3,427 |
 | [Raw samples, session a](../benchmarks/results/threads/threads-ab-p14s-ac-2026-12-30-a.json) | `cd3458931f5bf2b930f04285474c386f2b87789809cd77cd77d008ca257fda6d` | 37,980 |
 | [Raw samples, session b](../benchmarks/results/threads/threads-ab-p14s-ac-2026-12-30-b.json) | `6db47a7981c817a5155fd799cbec7af110151eb6eb38b0f61a18d80b92fde12b` | 37,108 |
+
+## Shared-memory filter trial — 2026-12-30
+
+Hashes use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Session record](experiments/2026-12-30-igpu-shared-memory-filters.md) | `fa44d3c528c68932586166c6e73111cec45664d38d77d897db296341fbaa201a` | 2,885 |
+| [Script](../benchmarks/stencil_shared.py) | `f77004d375c92c2e08f45b1323b29d6c047bc54ca24a03cd5992c2818f3adb2f` | 8,549 |
+| [Raw samples, session a](../benchmarks/results/filters/stencil-shared-p14s-ac-2026-12-30-a.json) | `d1559319673950cedb92be2189f5eaebe356937b3aa6cde9343fa58334aaf061` | 28,286 |
+| [Raw samples, session b](../benchmarks/results/filters/stencil-shared-p14s-ac-2026-12-30-b.json) | `f45ac66b3baddeae240a5e630aa0188477e63b22177d040fba0f21b0a0b64f7d` | 16,743 |
+
+## Slope arctangent trial — 2026-12-30
+
+Hashes use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Session record](experiments/2026-12-30-slope-vectorized-arctangent.md) | `593433a7f14794b75607b47652a1d708db9f20524eb14314038f87685a80cdbe` | 4,308 |
+| [Script](../benchmarks/slope_atan_ab.py) | `d1d51deccccd52b0956daca9198bbb7c9cf66baa9344c75d5d783b899fa0b63c` | 5,396 |
+| [Raw samples, session a](../benchmarks/results/slope/slope-atan-p14s-ac-2026-12-30-a.json) | `e5366b6c8ea6591c34c93dca309c532421b92689b771ea6da94d2dbaedbc8409` | 21,873 |
+| [Raw samples, session b](../benchmarks/results/slope/slope-atan-p14s-ac-2026-12-30-b.json) | `d9c14fa525834c26a35d7eac579b076e3828ee9b187e74f346caf6ad613164e8` | 21,713 |
+| [Allocation script](../benchmarks/output_allocation.py) | `d97a37d0b4aa78e762d1196d303941e1727a7fbcab51bcf3ef33f43d43b5a70c` | 2,632 |
+| [Allocation samples, session a](../benchmarks/results/slope/output-allocation-p14s-ac-2026-12-30-a.json) | `4aa8ef9d45d2319193228c1dbb1ebbcc0b6ad5283159981bfb06e820f2531233` | 55,325 |
+| [Allocation samples, session b](../benchmarks/results/slope/output-allocation-p14s-ac-2026-12-30-b.json) | `df501deb35bb9312d30942711a74a9c4f76b5011116d3a07d06d73ae1eaecf7e` | 54,979 |
+| [Complete calls, session a](../benchmarks/results/slope/slope-integrated-p14s-ac-2026-12-30-a.json) | `853f69d66e3ae50d5012a630050a0ad9ca5d9820496afca41bc7f177b0ea46ae` | 7,581 |
+| [Complete calls, session b](../benchmarks/results/slope/slope-integrated-p14s-ac-2026-12-30-b.json) | `df0ab7d68cea75f3b2918554f7c8ea37a79c8d67203007007e34d42ac1e61cff` | 7,586 |

@@ -10,6 +10,13 @@ in the linked records; do not copy them elsewhere. State as of 2026-12-30.
 Measure on Linux with Mesa RADV, once the owner has a USB drive (expected in the
 following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 
+Measured on 2026-12-30, not in the package:
+
+| What | Before adopting it |
+|---|---|
+| [Several filter steps in iGPU shared memory](experiments/2026-12-30-igpu-shared-memory-filters.md) | Integrate with mapped copies; repeat with other filters |
+| Compiled block bootstrap with the caller's NumPy random generator: identical results in a prototype, 12x on 10,000 paths of 126 steps (not kept in the repository) | Decide whether it belongs here |
+
 ## Open, not investigated or not done
 
 | Item | Where it comes from |
@@ -18,7 +25,7 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 | `gpu_resident`, without upload, was sometimes slower than `gpu_upload_once` | [filters](experiments/2026-12-29-filters-cpu-vs-igpu.md) |
 | Some CPU LLM runs in the first AC round were far slower; cause unknown | [why](why-this-project-exists.md) |
 | `llama-bench` and `llama-server` disagreed on battery; not explained | session of 2026-12-29 |
-| Slope reaches 1.2-1.5x, a reciprocal prototype 1.8-1.9x; cause not verified | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
+| Slope reaches 1.2-1.5x, a reciprocal prototype 1.8-1.9x; the arctangent dominates the kernel, reciprocals alone gave at most 1.07x; the old figure stays unexplained | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Larger models, other quantizations, CPU/GPU layer split | [why](why-this-project-exists.md) |
 | A shared-memory kernel for prompt reading | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 | Linux drivers, RADV on Windows | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
@@ -27,7 +34,7 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 | Band filtering with smaller bands or column tiles at 8192² | [band trial](experiments/2026-12-29-filters-temporal-blocking.md) |
 | Mapped staging buffers in the package GPU paths: gain on large filter grids, SAXPY and matmul not measured, not integrated | [mapped copies](experiments/2026-12-29-filters-mapped-copies.md) |
 | AMD Vega ISA read only in part (Zen 2 guide: microarchitecture chapter read); Radeon GPU Analyzer not tried, `gfx90c` support unchecked | session of 2026-12-30 |
-| From those manuals, not tried: vectorized arctan and reciprocals in slope (results change), row widths and column tiles, several stencil steps in iGPU shared memory | session of 2026-12-30 |
+| From those manuals, not tried: row widths and column tiles | session of 2026-12-30 |
 | Results from other machines: form published, none received; no script to validate submissions | [form](../.github/ISSUE_TEMPLATE/measurements.yml) |
 | Announcing the project (a draft exists, not posted); a CHANGELOG | session of 2026-12-30 |
 
@@ -36,6 +43,8 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 | What | Record |
 |---|---|
 | Vectorizing the CPU stencil: taps over whole rows, borders apart, bit-identical | [filters](experiments/2026-12-29-filters-cpu-vs-igpu.md) |
+| `out=` on slope and filters, to reuse the output grid; in the package, not released | [arctangent and output grid](experiments/2026-12-30-slope-vectorized-arctangent.md) |
+| Vectorized arctangent in slope, up to 3 ULP; in the package, not released | [arctangent](experiments/2026-12-30-slope-vectorized-arctangent.md) |
 | Same idea for slope, keeping FP32 | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Alternating old and new kernel in one process (`benchmarks/slope_ab.py`) to get a stable ratio | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Running GPU tests in CI on lavapipe; running kernels' `py_func` for coverage | [coverage](experiments/2026-12-29-test-coverage-ci-gpu.md) |
