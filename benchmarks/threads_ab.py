@@ -16,7 +16,7 @@ from statistics import median
 from time import perf_counter_ns, sleep
 
 import numpy as np
-from numba import threading_layer
+from numba.np.ufunc.parallel import threading_layer
 
 from vega_compute.monitor import power_status
 from vega_compute.slope import fused_slope

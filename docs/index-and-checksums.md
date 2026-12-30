@@ -505,6 +505,6 @@ Hashes use LF.
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
 | [Session record](experiments/2026-12-30-cpu-thread-counts.md) | `ff83ef3dfb493e4907c56cee5ec4fc2e6eaaa9fbdc79858cb4d68d8e96e87cdb` | 1,954 |
-| [A/B script](../benchmarks/threads_ab.py) | `96c3f92e064242818f6afdce8ce615d2bb21966d67cd820dc5b5bfb740b96213` | 3,409 |
+| [A/B script](../benchmarks/threads_ab.py) | `0726a441d6b93fb0ab5c54c2a507fb46a2266bd17823083bb0812f216e5c8396` | 3,427 |
 | [Raw samples, session a](../benchmarks/results/threads/threads-ab-p14s-ac-2026-12-30-a.json) | `cd3458931f5bf2b930f04285474c386f2b87789809cd77cd77d008ca257fda6d` | 37,980 |
 | [Raw samples, session b](../benchmarks/results/threads/threads-ab-p14s-ac-2026-12-30-b.json) | `6db47a7981c817a5155fd799cbec7af110151eb6eb38b0f61a18d80b92fde12b` | 37,108 |
