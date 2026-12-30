@@ -1,6 +1,6 @@
-"""Prototype: several filter steps per dispatch in GPU workgroup memory.
+"""Prototype of the tiled passes now in ``vega_compute.stencil_tiles``.
 
-Not part of the package. ``python benchmarks/stencil_shared.py check`` compares
+Runs on the package code that preceded them. ``python benchmarks/stencil_shared.py check`` compares
 results bit by bit with the CPU kernel. ``... out.json [reverse]`` times complete
 calls (host grid in, host grid out), alternating the cases; about a minute.
 
@@ -16,14 +16,16 @@ import time
 from pathlib import Path
 
 import numpy as np
+from stencil_gpu_ab import previous_stencil_gpu
 from stencil_mapped import OFFSETS, WEIGHTS, Mapped, opencv
 from wgpu import BufferUsage as U
 
 from vega_compute.gpu import adapter, device
 from vega_compute.monitor import power_status
 from vega_compute.stencil import fused_stencil
-from vega_compute.stencil_gpu import _params_bytes, _Workspace
 
+_params_bytes = previous_stencil_gpu()._params_bytes
+_Workspace = previous_stencil_gpu()._Workspace
 SIDE = 16  # threads per workgroup side
 
 

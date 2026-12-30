@@ -1,6 +1,6 @@
 """Prototype: the package's GPU filter with persistent mapped staging buffers.
 
-Not part of the package. ``python benchmarks/stencil_mapped.py out.json``
+Runs on the package code that preceded them. ``python benchmarks/stencil_mapped.py out.json``
 compares it with the current GPU path, the CPU kernel and OpenCV, alternating
 the cases. The shader is the package one; only the copies differ.
 """
@@ -14,12 +14,14 @@ from pathlib import Path
 import cv2
 import numpy as np
 import wgpu
+from stencil_gpu_ab import previous_stencil_gpu
 from wgpu import BufferUsage as U
 
 from vega_compute.gpu import device
 from vega_compute.stencil import fused_stencil
-from vega_compute.stencil_gpu import _params_bytes, _Workspace
 
+_params_bytes = previous_stencil_gpu()._params_bytes
+_Workspace = previous_stencil_gpu()._Workspace
 OFFSETS = np.array([(r, c) for r in (-1, 0, 1) for c in (-1, 0, 1)], np.int64)
 WEIGHTS = np.full(9, 1 / 9, np.float32)
 
