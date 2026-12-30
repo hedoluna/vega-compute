@@ -70,6 +70,12 @@ slope = fused_slope(dem, 10.0)  # second argument: cell size
 
 Complete scripts are in [examples](https://github.com/hedoluna/vega-compute/tree/main/examples).
 
+## Share your results
+
+Everything here was measured on one laptop. If you run it on yours,
+[send the results](https://github.com/hedoluna/vega-compute/issues/new?template=measurements.yml):
+the form explains which file to attach and what it contains.
+
 ## When not to use it
 
 - **You already use a library that does the job.** For box filters, OpenCV was

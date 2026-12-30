@@ -1,0 +1,47 @@
+name: Results from your machine
+description: Share the timings of your CPU and GPU, so the findings do not rest on one laptop.
+title: "[results] "
+labels: ["measurements"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Plug in the power supply, close other heavy programs, then run:
+
+        ```sh
+        python -m pip install --upgrade "vega-compute[jit,vulkan,compare]"
+        python -m vega_compute report --quick --share --output vega-report
+        ```
+
+        Attach **only** `vega-report/share.json`. The other files in that folder
+        are not filtered.
+
+        Issues and attachments are **public**. `share.json` leaves out names and
+        paths, but your hardware, software versions and timings can still
+        identify a machine. Open it and read it first.
+  - type: upload
+    id: share
+    attributes:
+      label: share.json
+    validations:
+      required: true
+      accept: ".json"
+  - type: input
+    id: machine
+    attributes:
+      label: Machine model (optional)
+      placeholder: for example a laptop or mainboard model
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything unusual? (optional)
+      placeholder: Power plan, other programs running, errors you saw
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Before you send
+      options:
+        - label: I read share.json and agree that it is public.
+          required: true
+        - label: The maintainer may copy its contents into this repository under the MIT license.
+          required: true
