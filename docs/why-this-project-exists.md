@@ -108,8 +108,9 @@ faster on the CPU.
 For writing, I found no sign of it: the iGPU reads memory no faster than the CPU.
 Reading a prompt did not need a new driver, only a better shader. On 2026-12-31 a
 small patch to llama.cpp took the iGPU from 208 to 286 tokens per second on this
-model, against 197 for the CPU in the same session. It is a trial on one machine and
-is not part of llama.cpp. See the
+model, against 197 for the CPU in the same session. A second patch, measured in a later
+session, reached 352. These are trials on one machine. The first patch was
+[proposed to llama.cpp](https://github.com/ggml-org/llama.cpp/pull/36461) on 2027-01-01. See the
 [trials and their numbers](experiments/2026-12-29-llm-igpu-driver-shader-trials.md).
 
 ### What is still missing

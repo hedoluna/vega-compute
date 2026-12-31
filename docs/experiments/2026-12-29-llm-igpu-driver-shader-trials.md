@@ -7,7 +7,8 @@ trials asked where the time goes, and two more measured the ceilings. The bar, s
 if there is at least 20% to gain over the CPU.
 
 **Answer: no driver work. A small change to a llama.cpp shader makes the iGPU read
-prompts 27% to 37% faster (section 6), well past the bar; writing stays on the CPU.
+prompts 27% to 37% faster (section 6), and a second one brings it to 1.71 times the
+original (section 7), well past the bar; writing stays on the CPU.
 Corrected on 2026-12-31: the first version stopped the shader work on a peak that
 was half of the real one (section 3).** All runs on AC power, one machine
 (Ryzen 7 PRO 4750U, DDR4-3200 dual channel, 51.2 GB/s theoretical).
@@ -152,8 +153,41 @@ repetitions with the range in brackets, tokens per second:
   it live crashed `llama-bench`.
 - The change applies to FP16 sums without cooperative matrices. Tried on one GPU and
   one driver only; other GPUs could gain nothing or lose.
-- The same shader was unchanged on llama.cpp's `master` on 2026-12-31. The patch has
-  not been proposed there. llama.cpp is under the MIT licence.
+- Repeated the same day on llama.cpp's `master` (08bf0f4): 232 to 295 (`Q4_0`) and 206
+  to 283 (`Q4_K_M`), identical perplexity, and 5926 of its matrix tests passed.
+- Proposed on 2027-01-01 as [#36461](https://github.com/ggml-org/llama.cpp/pull/36461),
+  with this [version of the patch](../../benchmarks/results/llm-igpu/llama-mul-mm-packed-sums-pr36461.patch).
+  llama.cpp is under the MIT licence.
+
+## 7. A larger tile
+
+[Patch, on top of the previous one](../../benchmarks/results/llm-igpu/llama-large-tile-gcn-windows-08bf0f4.patch) ·
+[raw samples](../../benchmarks/results/llm-igpu/llama-prompt-large-tile-p14s-ac-2026-12-31.json).
+
+llama.cpp computes the result in tiles. On this GPU family it used 128x128 tiles only
+with the Linux driver, and 64x64 on Windows. The second patch turns the larger tile on
+for AMD's Windows driver and computes the fixed part of the shared-memory addresses
+once, before the loop.
+
+Same model and 512 tokens, llama.cpp 08bf0f4, alternating order, medians of 10
+repetitions with the range in brackets, tokens per second:
+
+| Format | Original | First patch | Both patches | Both / original |
+|---|---:|---:|---:|---:|
+| `Q4_0` | 228.7 (224.9-229.6) | 292.5 (290.0-293.7) | 391.9 (384.9-396.6) | 1.71 |
+| `Q4_K_M` | 205.6 (204.3-206.5) | 280.8 (276.9-282.4) | 352.3 (348.0-354.5) | 1.71 |
+
+- At ten prompt lengths from 17 to 512 tokens the larger tile was faster than the
+  medium one or within 2% of it (3 repetitions each, one session).
+- Without the first patch the larger tile gave only 244 and 234 tokens per second
+  (3 repetitions). Why was not checked.
+- In llama.cpp's own speed test the larger tile was slower for `f32` and `bf16`
+  weights, so the patch leaves them out.
+- The same 5926 tests passed, perplexity was identical, and writing speed did not change.
+- One machine only. Larger tiles and an unrolled loop were tried and dropped: slower
+  in several cases.
+- Not proposed to llama.cpp yet: it accepts one open proposal at a time from new
+  contributors.
 
 ## What the model itself does
 

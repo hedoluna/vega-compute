@@ -23,7 +23,7 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 | Whether waiting CPU threads affect the choices of `tune-profile` | [waiting threads](experiments/2026-12-31-waiting-cpu-threads-slow-the-igpu.md) |
 | Tiled iGPU filter with radius above 2, and timings with other filters | [shared memory](experiments/2026-12-30-igpu-shared-memory-filters.md) |
 | Larger models, other quantizations, CPU/GPU layer split | [why](why-this-project-exists.md) |
-| The llama.cpp patch on other GPUs and drivers; a shared-memory kernel for prompt reading | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
+| The llama.cpp patches on other GPUs and drivers; the outcome of [#36461](https://github.com/ggml-org/llama.cpp/pull/36461), then the larger tile | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 | Linux drivers, RADV on Windows | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 | AMD release notes could not be loaded, so the driver branch rests on a third-party listing | [why](why-this-project-exists.md) |
 | Mapped staging buffers in the other GPU paths (SAXPY, matmul): not measured; filters use them | [mapped copies](experiments/2026-12-29-filters-mapped-copies.md) |
@@ -47,7 +47,7 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 | Slope: borders apart, rows as slices, FP32 divisor | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Alternating old and new kernel in one process (`benchmarks/slope_ab.py`) to get a stable ratio | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Running GPU tests in CI on lavapipe; running kernels' `py_func` for coverage | [coverage](experiments/2026-12-29-test-coverage-ci-gpu.md) |
-| Whole partial sums in llama.cpp's matrix shader: prompt reading 1.27x (`Q4_0`) and 1.37x (`Q4_K_M`); a patch, not in the package | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
+| Whole partial sums in llama.cpp's matrix shader: prompt reading 1.27x (`Q4_0`) and 1.37x (`Q4_K_M`); 1.71x for both with a larger tile; patches, not in the package | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 | `fma` in FP16 shaders: 4-bit matrix product from 781 to 1,034 GFLOPS; a trial shader, not in the package | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 | Splitting each row among threads in the matrix-vector shader | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 

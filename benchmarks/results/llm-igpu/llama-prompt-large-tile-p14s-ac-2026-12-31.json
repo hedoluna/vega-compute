@@ -1,0 +1,133 @@
+{
+ "prompt_tokens": 512,
+ "results": [
+  {
+   "model": "q15-q40.gguf",
+   "tokens_per_second": {
+    "original": [
+     226.404,
+     229.635,
+     227.593,
+     224.909,
+     228.087,
+     228.682,
+     229.585,
+     228.697,
+     229.36,
+     229.253
+    ],
+    "shader": [
+     292.671,
+     289.955,
+     293.739,
+     293.278,
+     293.604,
+     292.271,
+     290.881,
+     292.697,
+     291.354,
+     291.194
+    ],
+    "shader_tile": [
+     384.885,
+     388.14,
+     385.869,
+     390.606,
+     391.997,
+     392.966,
+     396.572,
+     394.025,
+     391.715,
+     396.373
+    ]
+   },
+   "builds": {
+    "original": {
+     "build_number": 0,
+     "backends": "Vulkan",
+     "gpu_info": "AMD Radeon PRO Graphics",
+     "n_threads": 8,
+     "n_ubatch": 512
+    },
+    "shader": {
+     "build_number": 0,
+     "backends": "Vulkan",
+     "gpu_info": "AMD Radeon PRO Graphics",
+     "n_threads": 8,
+     "n_ubatch": 512
+    },
+    "shader_tile": {
+     "build_number": 0,
+     "backends": "Vulkan",
+     "gpu_info": "AMD Radeon PRO Graphics",
+     "n_threads": 8,
+     "n_ubatch": 512
+    }
+   }
+  },
+  {
+   "model": "q15.gguf",
+   "tokens_per_second": {
+    "original": [
+     205.449,
+     204.33,
+     205.729,
+     206.143,
+     204.355,
+     206.35,
+     204.584,
+     205.134,
+     206.339,
+     206.516
+    ],
+    "shader": [
+     281.726,
+     279.224,
+     281.528,
+     279.352,
+     282.362,
+     280.896,
+     276.904,
+     280.753,
+     282.227,
+     280.359
+    ],
+    "shader_tile": [
+     348.863,
+     352.07,
+     353.544,
+     352.507,
+     352.792,
+     352.484,
+     347.952,
+     354.452,
+     352.132,
+     348.012
+    ]
+   },
+   "builds": {
+    "original": {
+     "build_number": 0,
+     "backends": "Vulkan",
+     "gpu_info": "AMD Radeon PRO Graphics",
+     "n_threads": 8,
+     "n_ubatch": 512
+    },
+    "shader": {
+     "build_number": 0,
+     "backends": "Vulkan",
+     "gpu_info": "AMD Radeon PRO Graphics",
+     "n_threads": 8,
+     "n_ubatch": 512
+    },
+    "shader_tile": {
+     "build_number": 0,
+     "backends": "Vulkan",
+     "gpu_info": "AMD Radeon PRO Graphics",
+     "n_threads": 8,
+     "n_ubatch": 512
+    }
+   }
+  }
+ ]
+}

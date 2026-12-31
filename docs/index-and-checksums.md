@@ -378,7 +378,7 @@ Hashes use LF.
 
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
-| [Session record](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) | `2971d871999a102c0beb86e77e2b9da9960f2772110cd5bff2bfdbc49f9217d5` | 8,564 |
+| [Session record](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) | `281037f370f63b6145ca596065d37d44b480e6e1035871ca2f9387fdf4fef282` | 10,494 |
 | [Unpacking script](../benchmarks/igpu_unpack.py) | `82482c308a9f02bd4b19e15ebf6c31426c3f0e62774757f3a39eba9de79e59c5` | 7,788 |
 | [Unpacking samples](../benchmarks/results/llm-igpu/igpu-unpack-p14s-ac-2026-12-29.json) | `1bb28ab907dd1a86fd99660ddcbc4fa1b4f927bf0cabdce3e0b73c3c584e6be8` | 5,537 |
 | [Unpacking samples, both forms](../benchmarks/results/llm-igpu/igpu-unpack-p14s-ac-2026-12-31.json) | `d0d03b4e6e13652cfedacc8e5a6b7e5cc8309f8166a69b6eb82697aa9c832363` | 16,040 |
@@ -392,6 +392,9 @@ Hashes use LF.
 | [Matmul samples, both forms](../benchmarks/results/llm-igpu/igpu-matmul-p14s-ac-2026-12-31.json) | `5885255e3ff0e8fe9977b4c891698c369834da350feb78c415496bc993701c39` | 11,938 |
 | [llama.cpp timings](../benchmarks/results/llm-igpu/llama-vulkan-ops-p14s-ac-2026-12-29.txt) | `e0121d1ab12980ac3ecbd668656d7de19fd90efd7f1eacf673a2749b83be024d` | 7,296 |
 | [llama.cpp patch](../benchmarks/results/llm-igpu/llama-mul-mm-whole-sums-b13793.patch) | `dd3e9ff917a2414798f720beaeaaf2399146442aabb9eb61b1b1cdb0609b5ff5` | 2,198 |
+| [llama.cpp patch, as proposed](../benchmarks/results/llm-igpu/llama-mul-mm-packed-sums-pr36461.patch) | `6e04d2adaec76228e29ff8b8527aa49ec99d3c91f92afd4edd4240b7d24bf3ea` | 2,154 |
+| [llama.cpp larger tile patch](../benchmarks/results/llm-igpu/llama-large-tile-gcn-windows-08bf0f4.patch) | `3dfaddd357a78b07baf23cdda27c56ce351a9cda312aa807410b5f503e798ae9` | 2,267 |
+| [Larger tile samples](../benchmarks/results/llm-igpu/llama-prompt-large-tile-p14s-ac-2026-12-31.json) | `7935ec64ebc0a4a275c30555ebca8f4da524f126713cd76d80b89810d087705e` | 2,168 |
 | [Prompt comparison script](../benchmarks/llama_prompt_ab.py) | `08083557e78d9994b89c4c47f82e2133a325f999d8c16043b6d19193239e3ad0` | 2,765 |
 | [Prompt comparison samples](../benchmarks/results/llm-igpu/llama-prompt-patched-p14s-ac-2026-12-31.json) | `4ff8254febc21e26020d3adec4fd508ad2e8c59e53d84ab9abed5eac241555a1` | 2,512 |
 

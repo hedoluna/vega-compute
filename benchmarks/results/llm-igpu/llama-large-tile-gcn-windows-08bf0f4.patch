@@ -1,0 +1,42 @@
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -2314,6 +2314,10 @@
+ 
+ static bool ggml_vk_amd_large_tile_supported(const vk_device& device, ggml_type type = GGML_TYPE_COUNT, bool is_int = false) {
+     if (device->architecture == AMD_GCN) {
++        if (device->driver_id == vk::DriverId::eAmdProprietary) {
++            // the large tile is slower with f32 accumulators
++            return device->fp16 && !is_int && type != GGML_TYPE_F32 && type != GGML_TYPE_BF16;
++        }
+         if (device->driver_id != vk::DriverId::eMesaRadv) {
+             return false;
+         }
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mm.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mm.comp
+@@ -418,6 +418,8 @@
+     }
+ #endif
+ 
++    const uint a_base = (warp_r * WM + tiwr * TM) * SHMEM_STRIDE;
++    const uint b_base = (warp_c * WN + tiwc * TN) * SHMEM_STRIDE;
+     for (uint block = start_k; block < end_k; block += BK) {
+         [[unroll]] for (uint l = 0; l < BM; l += loadstride_a) {
+             load_a_to_shmem(pos_a, loadr_a, loadc_a + l, ir * BM + loadc_a + l, block, end_k);
+@@ -469,7 +471,7 @@
+                     cache_a[wsir * TM + j].xy = buf_a[(warp_r * WM + wsir * WSUBM + tiwr * TM + j) * SHMEM_STRIDE + 2 * i    ];
+                     cache_a[wsir * TM + j].zw = buf_a[(warp_r * WM + wsir * WSUBM + tiwr * TM + j) * SHMEM_STRIDE + 2 * i + 1];
+                 #else
+-                    cache_a[wsir * TM + j] = buf_a[(warp_r * WM + wsir * WSUBM + tiwr * TM + j) * SHMEM_STRIDE + i];
++                    cache_a[wsir * TM + j] = buf_a[a_base + i + (wsir * WSUBM + j) * SHMEM_STRIDE];
+                 #endif
+                 }
+             }
+@@ -480,7 +482,7 @@
+                     cache_b.xy = buf_b[(warp_c * WN + wsic * WSUBN + tiwc * TN + cc) * SHMEM_STRIDE + 2 * i    ];
+                     cache_b.zw = buf_b[(warp_c * WN + wsic * WSUBN + tiwc * TN + cc) * SHMEM_STRIDE + 2 * i + 1];
+                 #else
+-                    cache_b = buf_b[(warp_c * WN + wsic * WSUBN + tiwc * TN + cc) * SHMEM_STRIDE + i];
++                    cache_b = buf_b[b_base + i + (wsic * WSUBN + cc) * SHMEM_STRIDE];
+                 #endif
+ 
+                     [[unroll]] for (uint wsir = 0; wsir < WMITER; wsir++) {
