@@ -135,27 +135,32 @@ to it.
 | threads-ac-p14s-b.json | `9c090000d8591df73bc623ac6ea76a66560ac213619f28563af49a39ff903989` | 27,763 | AC power | reversed calibration with sensors |
 | threads-tune-ac-p14s-a.json | `5570b488ee9c4fd0e18bae4af6228446a56008198236ae99057b03da2d1c747b` | 25,580 | AC power | Optuna search seed 42 with sensors |
 | threads-tune-ac-p14s-b.json | `431912bd92f7cd22681285aada9e5d20af42bdf19b5369122801ea0310b9a6a6` | 25,570 | AC power | Optuna search seed 7 with sensors |
-| threads-app-p14s-a.json | `ccee7af2f06a681277aada18b60feded5145424b77f6ff3810d54e7f80e5309c` | 41,515 | AC power | validation on the external application's `calculate_slope`, ascending order |
-| threads-app-p14s-b.json | `f3d496a2958d595fb0a0cb8a88d1cb602a41943832d17092b394d72f00e34b5c` | 41,480 | AC power | real-data validation, descending order |
+| threads-app-p14s-a.json | `9765f2fa08b61acdbfb9a2cce6dfd5d17fbe796b941001cb5ed45175698e9d7e` | 39,832 | AC power | validation on the external application's `calculate_slope`, ascending order |
+| threads-app-p14s-b.json | `06afda99b85dd5d28cccbb4c7ea6b739c54aa31a5f5ba80485d2dbf31af59bc7` | 39,797 | AC power | real-data validation, descending order |
 
 ## Raw samples of the eighth increment (benchmarks/)
 
 | File | SHA256 | Bytes | Phase | Content |
 |---|---|---:|---|---|
-| threads-real-dem-p14s-a.json | `38ee2ead2d6b2490df8d6a272b3066a99d87241e656725abefcf2b435bc9b385` | 155,151 | AC power, LHM | real windows, passive OpenMP wait, ascending order |
-| threads-real-dem-p14s-b.json | `865735ce386497791c565fe287546749bba97fe22917edf046cd338bd08f733a` | 155,135 | AC power, LHM | real windows, passive wait, descending order |
-| threads-app-p14s-passive.json | `220343e55d4d2b6642860b72a57699ab44bc43a3924bf9efb0ec477eb7a882cf` | 33,213 | AC power | isolation: synthetic squares under passive wait, sensors absent |
-| threads-real-dem-default-p14s-a.json | `e95a9f8f5b255899b079bc1310f57336c97e1758f1ac1af0103b800b1f9ace7e` | 153,175 | AC power | real windows, libgomp default, ascending order, sensors absent |
-| threads-real-dem-default-p14s-b.json | `6d5cf2653d9e0e0cfc091b69f87915594712e1221fe180130c330f4a442a0fd7` | 153,259 | AC power | real windows, libgomp default, descending order, sensors absent |
+| threads-real-dem-p14s-a.json | `44a7ffdc67ccf26d1ac599c4750090c31ff6f8e63025709f98efdf900105b407` | 148,246 | AC power, LHM | real windows, passive OpenMP wait, ascending order |
+| threads-real-dem-p14s-b.json | `3380cdcd15514d82f58502ed96de4b412cd71a04aa6050d781f04a50969f83cd` | 148,230 | AC power, LHM | real windows, passive wait, descending order |
+| threads-app-p14s-passive.json | `6c4682035bd1828f2b12f90c7546c50235eabce38abda8c3251604069c05667f` | 31,850 | AC power | isolation: synthetic squares under passive wait, sensors absent |
+| threads-real-dem-default-p14s-a.json | `3ccb0fcd421f6afa40d2f0291fa98586db5cd785b12a9a0012a86d35c1f445e7` | 146,340 | AC power | real windows, libgomp default, ascending order, sensors absent |
+| threads-real-dem-default-p14s-b.json | `a784935d769d252420a456f79b28c4eeb6e4f75749844233a27ffd153c4a0cf6` | 146,424 | AC power | real windows, libgomp default, descending order, sensors absent |
 
 ## Extracted real data (benchmarks/data/)
 
 | File | SHA256 | Bytes | Content |
 |---|---|---:|---|
-| analyze_river_real.npz | `7c60157cbbc3a45b1ab7cced7c3f9a81894276ebc74d1f7a5915b6033d3ed110` | 35,318,870 | 11 real `clip_dem_to_bounds` clips + projected grid 2102×1501, EPSG:32632, 26.72 m cell, float32; public test DEM, no private data |
-| analyze_river_real.json | `c43428ced886ea798d96485adbb1b5e4e9c62b9262923dab47721631ae4d83fe` | 4,223 | LF hash; a local path was removed on 2026-12-31; metadata: bounds, shapes, cells, CRS, elevation ranges, source and extract SHA256, external application commit |
+| analyze_river_real.npz | `fdce9c830b85169bd0637790c2925039aec81837b40c785faf1cf120eecd02e0` | 35,318,704 | 11 real `clip_dem_to_bounds` clips + projected grid 2102×1501, 26.72 m cell, float32; public test DEM, no private data |
+| analyze_river_real.json | `5408a8e2e62e22421a7dd48471981a3c87e2252bef48cb39b7bc27331be6bf23` | 2,828 | LF hash; metadata: shapes, cells, elevation ranges, source and extract SHA256, external application commit |
 
-Regenerable with `py -3.12 benchmarks/extract_real_dem.py` (the geospatial
+On 2026-12-31 the grids got neutral labels (`area_01` to `area_11`) here and in the
+`threads-app` and `threads-real-dem` samples; grids and timings are unchanged. The
+samples still give the hash of the archive they were measured with, `7c60157c…`;
+the snapshot in `docs/checksums/` also predates this.
+
+Regenerable with `py -3.12 benchmarks/extract_real_dem.py --dem FILE --rivers NAME` (the geospatial
 stack of the global Python 3.12); the npz hash depends on the GDAL version
 doing the resampling: if it changes, the threads-ar sessions are no longer
 comparable.
@@ -178,8 +183,8 @@ comparable.
 | benchmarks/lhm_live.ps1 | `0f5600840ce0ec49d52d5cb76d2869d60172abc9a2bebded5ca8cf74972e95c4` | 1,790 | elevated CPU-only sensor helper |
 | benchmarks/validate_slope.py | `58643523f6e5b5b60f99bca7923e82d054a9dc8407283a90c00b01015498c249` | 8,352 | validation on a real application (`--app-root`) |
 | pyproject.toml | `43386ebadcc4386977c763b57aa0414934e8daf350fa9d5d42b2c428ffcde9b0` | 523 | added `tune` extra |
-| benchmarks/extract_real_dem.py | `39354f01f1757cd871048c42d441eb23cc5c1a8f26ad112c6cab1c120ffb6c64` | 5,848 | extraction of the real clips via the production path (dynamic imports, `--app-root`, `py -3.12`) |
-| benchmarks/validate_analyze_river.py | `50eee869db2e0edfed57c687e6511cf39af60d70e0bddd75c4e21b19d138b6ed` | 10,274 | thread sweep on the real windows, `--omp-wait passive|default`, `--app-root` |
+| benchmarks/extract_real_dem.py | `ba4ed723f59f6e55976989125244d32c66b34f6f0b018cee6b09c828bedfc369` | 5,762 | extraction of the real clips via the production path (dynamic imports, `--app-root`, `py -3.12`) |
+| benchmarks/validate_analyze_river.py | `d0184f67ec7151908d944ca691ff3ba84e0339ac96ff16d1d2ef3069dd5795e7` | 10,255 | thread sweep on the real windows, `--omp-wait passive|default`, `--app-root` |
 
 ## Raw samples of the tenth increment (benchmarks/)
 

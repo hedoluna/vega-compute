@@ -19,7 +19,7 @@ an explicit option.
   `benchmarks/extract_real_dem.py` calls the external application's
   production `clip_dem_to_bounds` for all 27 configured targets (rivers +
   open areas) and adds the full projected grid. 11 clips intersect the test
-  DEM coverage (`piemonte_dem_test.tif`, EPSG:4326, 1800×1800, 1″ ≈ 26.72 m
+  DEM coverage (EPSG:4326, 1800×1800, 1″ ≈ 26.72 m
   after projection, uniform cell); extracted into
   `benchmarks/data/analyze_river_real.npz` (35.3 MB) with metadata and SHA256
   in `analyze_river_real.json`.

@@ -1,5 +1,5 @@
 {
-  "gold_digger": "b9f49a0",
+  "external_app_commit": "b9f49a0",
   "data_sha256": "7c60157cbbc3a45b1ab7cced7c3f9a81894276ebc74d1f7a5915b6033d3ed110",
   "order": "ascending",
   "threads": [
@@ -50,7 +50,7 @@
         }
       },
       "windows": {
-        "river_po_torino": {
+        "area_01": {
           "shape": [
             855,
             1486
@@ -122,7 +122,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_dora_baltea": {
+        "area_02": {
           "shape": [
             859,
             1185
@@ -194,7 +194,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_elvo": {
+        "area_03": {
           "shape": [
             502,
             243
@@ -266,7 +266,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_cervo": {
+        "area_04": {
           "shape": [
             581,
             253
@@ -338,7 +338,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_dora_riparia": {
+        "area_05": {
           "shape": [
             1098,
             608
@@ -410,7 +410,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_stura_lanzo": {
+        "area_06": {
           "shape": [
             1467,
             624
@@ -482,7 +482,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_sesia": {
+        "area_07": {
           "shape": [
             871,
             11
@@ -554,7 +554,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_orco": {
+        "area_08": {
           "shape": [
             1060,
             1212
@@ -626,7 +626,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_sangone": {
+        "area_09": {
           "shape": [
             327,
             154
@@ -698,7 +698,7 @@
             "max_abs_error": 7.62939453125e-06
           }
         },
-        "area_traversella_skarn": {
+        "area_10": {
           "shape": [
             142,
             326
@@ -770,7 +770,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "area_torino_dora": {
+        "area_11": {
           "shape": [
             340,
             419
@@ -952,7 +952,7 @@
         }
       },
       "windows": {
-        "river_po_torino": {
+        "area_01": {
           "shape": [
             855,
             1486
@@ -1024,7 +1024,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_dora_baltea": {
+        "area_02": {
           "shape": [
             859,
             1185
@@ -1096,7 +1096,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_elvo": {
+        "area_03": {
           "shape": [
             502,
             243
@@ -1168,7 +1168,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_cervo": {
+        "area_04": {
           "shape": [
             581,
             253
@@ -1240,7 +1240,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_dora_riparia": {
+        "area_05": {
           "shape": [
             1098,
             608
@@ -1312,7 +1312,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_stura_lanzo": {
+        "area_06": {
           "shape": [
             1467,
             624
@@ -1384,7 +1384,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_sesia": {
+        "area_07": {
           "shape": [
             871,
             11
@@ -1456,7 +1456,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_orco": {
+        "area_08": {
           "shape": [
             1060,
             1212
@@ -1528,7 +1528,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_sangone": {
+        "area_09": {
           "shape": [
             327,
             154
@@ -1600,7 +1600,7 @@
             "max_abs_error": 7.62939453125e-06
           }
         },
-        "area_traversella_skarn": {
+        "area_10": {
           "shape": [
             142,
             326
@@ -1672,7 +1672,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "area_torino_dora": {
+        "area_11": {
           "shape": [
             340,
             419
@@ -1854,7 +1854,7 @@
         }
       },
       "windows": {
-        "river_po_torino": {
+        "area_01": {
           "shape": [
             855,
             1486
@@ -1926,7 +1926,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_dora_baltea": {
+        "area_02": {
           "shape": [
             859,
             1185
@@ -1998,7 +1998,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_elvo": {
+        "area_03": {
           "shape": [
             502,
             243
@@ -2070,7 +2070,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_cervo": {
+        "area_04": {
           "shape": [
             581,
             253
@@ -2142,7 +2142,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_dora_riparia": {
+        "area_05": {
           "shape": [
             1098,
             608
@@ -2214,7 +2214,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_stura_lanzo": {
+        "area_06": {
           "shape": [
             1467,
             624
@@ -2286,7 +2286,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_sesia": {
+        "area_07": {
           "shape": [
             871,
             11
@@ -2358,7 +2358,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_orco": {
+        "area_08": {
           "shape": [
             1060,
             1212
@@ -2430,7 +2430,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_sangone": {
+        "area_09": {
           "shape": [
             327,
             154
@@ -2502,7 +2502,7 @@
             "max_abs_error": 7.62939453125e-06
           }
         },
-        "area_traversella_skarn": {
+        "area_10": {
           "shape": [
             142,
             326
@@ -2574,7 +2574,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "area_torino_dora": {
+        "area_11": {
           "shape": [
             340,
             419
@@ -2756,7 +2756,7 @@
         }
       },
       "windows": {
-        "river_po_torino": {
+        "area_01": {
           "shape": [
             855,
             1486
@@ -2828,7 +2828,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_dora_baltea": {
+        "area_02": {
           "shape": [
             859,
             1185
@@ -2900,7 +2900,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_elvo": {
+        "area_03": {
           "shape": [
             502,
             243
@@ -2972,7 +2972,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_cervo": {
+        "area_04": {
           "shape": [
             581,
             253
@@ -3044,7 +3044,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_dora_riparia": {
+        "area_05": {
           "shape": [
             1098,
             608
@@ -3116,7 +3116,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_stura_lanzo": {
+        "area_06": {
           "shape": [
             1467,
             624
@@ -3188,7 +3188,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_sesia": {
+        "area_07": {
           "shape": [
             871,
             11
@@ -3260,7 +3260,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_orco": {
+        "area_08": {
           "shape": [
             1060,
             1212
@@ -3332,7 +3332,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_sangone": {
+        "area_09": {
           "shape": [
             327,
             154
@@ -3404,7 +3404,7 @@
             "max_abs_error": 7.62939453125e-06
           }
         },
-        "area_traversella_skarn": {
+        "area_10": {
           "shape": [
             142,
             326
@@ -3476,7 +3476,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "area_torino_dora": {
+        "area_11": {
           "shape": [
             340,
             419
@@ -3658,7 +3658,7 @@
         }
       },
       "windows": {
-        "river_po_torino": {
+        "area_01": {
           "shape": [
             855,
             1486
@@ -3730,7 +3730,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_dora_baltea": {
+        "area_02": {
           "shape": [
             859,
             1185
@@ -3802,7 +3802,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_elvo": {
+        "area_03": {
           "shape": [
             502,
             243
@@ -3874,7 +3874,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_cervo": {
+        "area_04": {
           "shape": [
             581,
             253
@@ -3946,7 +3946,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_dora_riparia": {
+        "area_05": {
           "shape": [
             1098,
             608
@@ -4018,7 +4018,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_stura_lanzo": {
+        "area_06": {
           "shape": [
             1467,
             624
@@ -4090,7 +4090,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_sesia": {
+        "area_07": {
           "shape": [
             871,
             11
@@ -4162,7 +4162,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_orco": {
+        "area_08": {
           "shape": [
             1060,
             1212
@@ -4234,7 +4234,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_sangone": {
+        "area_09": {
           "shape": [
             327,
             154
@@ -4306,7 +4306,7 @@
             "max_abs_error": 7.62939453125e-06
           }
         },
-        "area_traversella_skarn": {
+        "area_10": {
           "shape": [
             142,
             326
@@ -4378,7 +4378,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "area_torino_dora": {
+        "area_11": {
           "shape": [
             340,
             419
@@ -4560,7 +4560,7 @@
         }
       },
       "windows": {
-        "river_po_torino": {
+        "area_01": {
           "shape": [
             855,
             1486
@@ -4632,7 +4632,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_dora_baltea": {
+        "area_02": {
           "shape": [
             859,
             1185
@@ -4704,7 +4704,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_elvo": {
+        "area_03": {
           "shape": [
             502,
             243
@@ -4776,7 +4776,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_cervo": {
+        "area_04": {
           "shape": [
             581,
             253
@@ -4848,7 +4848,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_dora_riparia": {
+        "area_05": {
           "shape": [
             1098,
             608
@@ -4920,7 +4920,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_stura_lanzo": {
+        "area_06": {
           "shape": [
             1467,
             624
@@ -4992,7 +4992,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_sesia": {
+        "area_07": {
           "shape": [
             871,
             11
@@ -5064,7 +5064,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_orco": {
+        "area_08": {
           "shape": [
             1060,
             1212
@@ -5136,7 +5136,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_sangone": {
+        "area_09": {
           "shape": [
             327,
             154
@@ -5208,7 +5208,7 @@
             "max_abs_error": 7.62939453125e-06
           }
         },
-        "area_traversella_skarn": {
+        "area_10": {
           "shape": [
             142,
             326
@@ -5280,7 +5280,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "area_torino_dora": {
+        "area_11": {
           "shape": [
             340,
             419
@@ -5462,7 +5462,7 @@
         }
       },
       "windows": {
-        "river_po_torino": {
+        "area_01": {
           "shape": [
             855,
             1486
@@ -5534,7 +5534,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_dora_baltea": {
+        "area_02": {
           "shape": [
             859,
             1185
@@ -5606,7 +5606,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_elvo": {
+        "area_03": {
           "shape": [
             502,
             243
@@ -5678,7 +5678,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_cervo": {
+        "area_04": {
           "shape": [
             581,
             253
@@ -5750,7 +5750,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_dora_riparia": {
+        "area_05": {
           "shape": [
             1098,
             608
@@ -5822,7 +5822,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_stura_lanzo": {
+        "area_06": {
           "shape": [
             1467,
             624
@@ -5894,7 +5894,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_sesia": {
+        "area_07": {
           "shape": [
             871,
             11
@@ -5966,7 +5966,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_orco": {
+        "area_08": {
           "shape": [
             1060,
             1212
@@ -6038,7 +6038,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "river_sangone": {
+        "area_09": {
           "shape": [
             327,
             154
@@ -6110,7 +6110,7 @@
             "max_abs_error": 7.62939453125e-06
           }
         },
-        "area_traversella_skarn": {
+        "area_10": {
           "shape": [
             142,
             326
@@ -6182,7 +6182,7 @@
             "max_abs_error": 1.52587890625e-05
           }
         },
-        "area_torino_dora": {
+        "area_11": {
           "shape": [
             340,
             419

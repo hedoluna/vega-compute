@@ -324,7 +324,7 @@ Narrative session log (requests, decisions, successes, and failures) and SHA256 
 
 ### Extracting the Real Windows
 
-`benchmarks/extract_real_dem.py` calls the external application's production path `clip_dem_to_bounds` (commit b9f49a0, unchanged) for the 27 configured targets and adds the full projected grid: 11 clips intersect the coverage of `piemonte_dem_test.tif` (EPSG:4326, 1800×1800, 1″), extracted from the EPSG:32632 projected cache with a uniform 26.72 m cell into [analyze_river_real.npz](../../benchmarks/data/analyze_river_real.npz) (35.3 MB) with metadata and SHA256 in [analyze_river_real.json](../../benchmarks/data/analyze_river_real.json). The geospatial stack is the one of the global Python 3.12 (rasterio 1.4.4, the external application's pins); the measurement venv stays without geospatial dependencies and the extractor's imports are dynamic. First extraction discarded: with `use_cache=False` `_ensure_projected_dem` does not project and the "projected grid" was the source in degrees (0.000277° cell); the `cell_size` field of the metadata exposed the error. The external application stays unchanged.
+`benchmarks/extract_real_dem.py` calls the external application's production path `clip_dem_to_bounds` (commit b9f49a0, unchanged) for the 27 configured targets and adds the full projected grid: 11 clips intersect the coverage of the test DEM (EPSG:4326, 1800×1800, 1″), extracted from the metric projected cache with a uniform 26.72 m cell into [analyze_river_real.npz](../../benchmarks/data/analyze_river_real.npz) (35.3 MB) with metadata and SHA256 in [analyze_river_real.json](../../benchmarks/data/analyze_river_real.json). The geospatial stack is the one of the global Python 3.12 (rasterio 1.4.4, the external application's pins); the measurement venv stays without geospatial dependencies and the extractor's imports are dynamic. First extraction discarded: with `use_cache=False` `_ensure_projected_dem` does not project and the "projected grid" was the source in degrees (0.000277° cell); the `cell_size` field of the metadata exposed the error. The external application stays unchanged.
 
 ### Sweep on Real Windows, Passive OpenMP Wait
 
@@ -334,15 +334,15 @@ Medians in ms of the full JIT application call, session A (the medians of B are 
 
 | Window (elements) | Serial | t6 | t8 | t12 | t16 | Best A/B |
 |---|---|---|---|---|---|---|
-|river_orco (1.28M)|16.4|3.8|3.8|3.3|**3.1** (5.3×)|16 / 16|
-|river_po_torino (1.27M)|15.5|3.6|3.5|3.3|**2.8** (5.5×)|16 / 16|
-|river_dora_baltea (1.02M)|12.9|3.2|3.0|2.8|**2.6** (5.0×)|16 / 16|
-|river_stura_lanzo (0.92M)|12.1|3.3|2.8|3.0|**2.4** (5.0×)|16 / 16|
-|river_dora_riparia (0.67M)|8.3|2.6|2.5|2.2|**1.8** (4.6×)|16 / 16|
-|area_torino_dora (0.14M)|1.5|0.9|0.9|0.8|**0.7** (2.1×)|16 / 12|
+|area_08 (1.28M)|16.4|3.8|3.8|3.3|**3.1** (5.3×)|16 / 16|
+|area_01 (1.27M)|15.5|3.6|3.5|3.3|**2.8** (5.5×)|16 / 16|
+|area_02 (1.02M)|12.9|3.2|3.0|2.8|**2.6** (5.0×)|16 / 16|
+|area_06 (0.92M)|12.1|3.3|2.8|3.0|**2.4** (5.0×)|16 / 16|
+|area_05 (0.67M)|8.3|2.6|2.5|2.2|**1.8** (4.6×)|16 / 16|
+|area_11 (0.14M)|1.5|0.9|0.9|0.8|**0.7** (2.1×)|16 / 12|
 |projected_full (3.16M)|38.4|7.2|7.8|6.9|**6.2** (6.2×)|16 / 16|
 
-Below ~0.15M elements the choice matters little: the differences between 4 and 16 threads are ≤ 0.1 ms (sesia 0.01M: 4/6; sangone and traversella 0.05M: 4–8; elvo and cervo 0.12–0.15M: 16 in both). Maximum JIT absolute error 1.5e-05 degrees (FP32), NumPy zero. The per-child NumPy baseline stays 37.1–38.4 ms on `projected_full` (spread < 4%): the artifact of the seventh increment (13.8 → 22.4 ms in the many-thread children) is gone with the passive wait.
+Below ~0.15M elements the choice matters little: the differences between 4 and 16 threads are ≤ 0.1 ms (area_07 0.01M: 4/6; area_09 and area_10 0.05M: 4–8; area_03 and area_04 0.12–0.15M: 16 in both). Maximum JIT absolute error 1.5e-05 degrees (FP32), NumPy zero. The per-child NumPy baseline stays 37.1–38.4 ms on `projected_full` (spread < 4%): the artifact of the seventh increment (13.8 → 22.4 ms in the many-thread children) is gone with the passive wait.
 
 ### Isolation: Protocol, Not Shape
 
@@ -361,9 +361,9 @@ Production uses the libgomp default (spin-then-sleep), not either of the two ext
 
 | Window | t12 A / B | t16 A / B | Best A/B |
 |---|---|---|---|
-|river_po_torino|3.85 / 3.75|**2.91 / 3.09**|16 / 16|
-|river_dora_baltea|3.22 / 3.33|**2.86 / 2.90**|16 / 16|
-|river_orco|3.57 / 3.56|**3.13** / 3.75|16 / 12|
+|area_01|3.85 / 3.75|**2.91 / 3.09**|16 / 16|
+|area_02|3.22 / 3.33|**2.86 / 2.90**|16 / 16|
+|area_08|3.57 / 3.56|**3.13** / 3.75|16 / 12|
 |projected_full|8.08 / 8.50|**7.04 / 7.57**|16 / 16|
 
 ### Declared Conditions
@@ -372,7 +372,7 @@ AC power connected throughout (`ac_line` true), battery 90% → 100% charging. A
 
 ### Decision
 
-The integration candidate moves to **16 threads** for the slope chain inside `analyze_river` (windows ≥ ~0.6M elements; 12 threads stays within 5–10%, orco in session B within 5%). The "12 threads up to 4.19M" candidate of the seventh increment is superseded: a protocol artifact on square synthetic shapes. The 1D 6-thread policy is not covered by this evidence: if a definitive policy is needed there too, repeat the 1D sweep under passive wait and default. Next step: integration in a single caller with an explicit option and a disable switch, as per the work cycle.
+The integration candidate moves to **16 threads** for the slope chain inside `analyze_river` (windows ≥ ~0.6M elements; 12 threads stays within 5–10%, area_08 in session B within 5%). The "12 threads up to 4.19M" candidate of the seventh increment is superseded: a protocol artifact on square synthetic shapes. The 1D 6-thread policy is not covered by this evidence: if a definitive policy is needed there too, repeat the 1D sweep under passive wait and default. Next step: integration in a single caller with an explicit option and a disable switch, as per the work cycle.
 
 Narrative session log (requests, decisions, successes, and failures) and SHA256 catalog of the data: [docs/history/2026-12-27-increment-08-real-dem-openmp-wait.md](2026-12-27-increment-08-real-dem-openmp-wait.md) and [docs/index-and-checksums.md](../index-and-checksums.md).
 
@@ -388,7 +388,7 @@ The caller is `generate_probability_map` in the external application's analysis 
 
 ### End-to-End Verification on a Real Window
 
-Reversible installation into the external application's runtime on Windows (`pip install --user -e "<repository>[jit]"`, numpy already satisfied). With the real river_orco window (1212×1060) inside `generate_probability_map` (use_cache=False to avoid reusing the precomputed features): the probability map changes by at most 1.6e-07 between the two paths, no fallback warning with the flag active. Measured one-off per-process cost: Numba import + layer startup ≈1.2 s at the first call; warm call 2.9 ms against ≈16 ms of the NumPy chain on the same window (in line with the medians of the eighth increment). The flag stays opt-in with the default off precisely for this reason: in a single CLI run the startup cost exceeds the saving on the (single) slope call; the gain materializes in processes that already pay for Numba or that invoke the slope multiple times. The external application's WSL venv is untouched: there the flag stays inert (NumPy fallback) until the library is installed there too.
+Reversible installation into the external application's runtime on Windows (`pip install --user -e "<repository>[jit]"`, numpy already satisfied). With the real area_08 window (1212×1060) inside `generate_probability_map` (use_cache=False to avoid reusing the precomputed features): the probability map changes by at most 1.6e-07 between the two paths, no fallback warning with the flag active. Measured one-off per-process cost: Numba import + layer startup ≈1.2 s at the first call; warm call 2.9 ms against ≈16 ms of the NumPy chain on the same window (in line with the medians of the eighth increment). The flag stays opt-in with the default off precisely for this reason: in a single CLI run the startup cost exceeds the saving on the (single) slope call; the gain materializes in processes that already pay for Numba or that invoke the slope multiple times. The external application's WSL venv is untouched: there the flag stays inert (NumPy fallback) until the library is installed there too.
 
 ### Declared Conditions
 

@@ -1,8 +1,8 @@
 """Confirmation of the thread policy on the real DEM windows of ``analyze_river``.
 
 The windows are the clips produced by the real production path
-``clip_dem_to_bounds`` of the external application (projected EPSG:32632
-cache, cell ~26.72 m) on ``piemonte_dem_test.tif``, extracted once by
+``clip_dem_to_bounds`` of the external application (metric
+projected cache, cell ~26.72 m) on a test DEM, extracted once by
 ``benchmarks/extract_real_dem.py`` into
 ``benchmarks/data/analyze_river_real.npz``.
 The fused kernel and the verbatim extraction of ``calculate_slope`` are

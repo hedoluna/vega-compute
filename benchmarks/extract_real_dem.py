@@ -45,10 +45,10 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def collect_targets(regions, rivers):
+def collect_targets(regions, rivers, mapping):
     """Bounds of rivers and free areas of the default region."""
     out = {}
-    for key, value in rivers.PIEMONTE_RIVERS.items():
+    for key, value in getattr(rivers, mapping).items():
         out[f"river_{key}"] = tuple(value["bounds"])
     for key, value in regions.get_free_areas().items():
         out[f"area_{key}"] = tuple(value["bounds"])
@@ -64,6 +64,8 @@ def main(argv=None):
         "--meta", type=Path, default=HERE / "data" / "analyze_river_real.json"
     )
     parser.add_argument("--app-root", type=Path)
+    parser.add_argument("--dem", required=True, help="file name in the data folder")
+    parser.add_argument("--rivers", required=True, help="mapping in rivers_config")
     args = parser.parse_args(argv)
     app_root = args.app_root if args.app_root is not None else EXTERNAL_APP
     if str(app_root) in ("", "."):
@@ -71,7 +73,7 @@ def main(argv=None):
             "the path to the external application source must be provided "
             "via --app-root or the VEGA_EXTERNAL_APP environment variable"
         )
-    dem = app_root / "data" / "piemonte_dem_test.tif"
+    dem = app_root / "data" / args.dem
 
     sys.path.insert(0, str(app_root))
     ingestion = importlib.import_module("src.ingestion")
@@ -80,32 +82,29 @@ def main(argv=None):
     rasterio = importlib.import_module("rasterio")
 
     windows = {}
-    for key, bounds in collect_targets(regions, rivers).items():
-        data, transform, meta = ingestion.clip_dem_to_bounds(
-            dem, bounds, use_cache=True
-        )
+    for key, bounds in collect_targets(regions, rivers, args.rivers).items():
+        data, transform, _ = ingestion.clip_dem_to_bounds(dem, bounds, use_cache=True)
         if data is None:
             print(f"{key}: outside coverage, skipped")
             continue
         array = np.ascontiguousarray(data, dtype=np.float32)
-        windows[key] = {
+        # Published data carry neutral labels only.
+        label = f"area_{len(windows) + 1:02d}"
+        windows[label] = {
             "array": array,
-            "bounds": list(bounds),
             "cell_size": float(abs(transform.a)),
-            "crs": meta["crs"].to_string() if meta.get("crs") is not None else None,
         }
-        print(f"{key}: {array.shape[1]}x{array.shape[0]} cell {abs(transform.a):.2f} m")
+        print(
+            f"{key} as {label}: {array.shape[1]}x{array.shape[0]} cell {abs(transform.a):.2f} m"
+        )
 
     projected_path = ingestion._ensure_projected_dem(dem, use_cache=True)
     with rasterio.open(projected_path) as source:
         grid = np.ascontiguousarray(source.read(1), dtype=np.float32)
-        grid_crs = source.crs.to_string()
         grid_cell = float(abs(source.transform.a))
     windows["projected_full"] = {
         "array": grid,
-        "bounds": None,
         "cell_size": grid_cell,
-        "crs": grid_crs,
     }
     print(f"projected_full: {grid.shape[1]}x{grid.shape[0]} cell {grid_cell:.2f} m")
 
@@ -131,13 +130,10 @@ def main(argv=None):
         "external_app_commit": head or "unknown",
         "dem_sha256": sha256(dem),
         "output_sha256": sha256(args.output),
-        "metric_crs": str(ingestion.CRS_METRIC),
         "windows": {
             key: {
-                "bounds": window["bounds"],
                 "shape": list(window["array"].shape),
                 "cell_size": window["cell_size"],
-                "crs": window["crs"],
                 "dtype": str(window["array"].dtype),
                 "elevation_range": [
                     float(window["array"].min()),
