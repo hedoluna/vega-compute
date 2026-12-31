@@ -302,6 +302,26 @@ sets OpenCV's process-wide thread count and restores it; use an isolated
 process. The `compare` extra uses headless OpenCV; avoid installing multiple
 OpenCV distributions in one environment.
 
+## Block bootstrap
+
+Resamples a time series in blocks, to keep neighbouring values together. Needs
+`jit`; not in 0.3.5.
+
+```python
+import numpy as np
+from vega_compute import bootstrap_indices
+
+rng = np.random.default_rng(0)
+series = rng.normal(size=2520)
+index = bootstrap_indices(len(series), 126, 10_000, mean_block=20, rng=rng)
+paths = series[index]  # 10,000 resampled paths of 126 values
+```
+
+Block lengths are geometric (stationary bootstrap, Politis and Romano, 1994) and
+wrap around the end. The indices are those of the plain NumPy loop with the same
+generator, [about 40 times faster](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-31-cpu-and-igpu-together.md). Python's global lock is released: run
+other work meanwhile, or several calls in threads, each with its own generator.
+
 ## Criteria and Limits
 
 - `backend="cpu"` uses NumPy. `backend="vulkan"` requires two contiguous FP32 square matrices in C order, with a side that is a multiple of 128 between 128 and 4096. The `tile` parameter accepts 4 or 8. Explicit errors in forced mode.
@@ -538,6 +558,10 @@ project test environment. Mutation survivors need review; equivalent mutants
 and intentionally unsupported cases are not automatically test defects.
 
 ## Changes by version
+
+### After 0.3.5 (on `main`, not released)
+
+- `bootstrap_indices`: compiled block bootstrap, same draws as the NumPy loop.
 
 ### 0.3.5: faster slope, reusable output, tiled GPU filters
 

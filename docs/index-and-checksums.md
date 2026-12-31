@@ -50,6 +50,7 @@ edited. Each holds only a pointer: add no content and do not delete it.
 | CPU thread count for stencil and slope | [2026-12-30-cpu-thread-counts.md](experiments/2026-12-30-cpu-thread-counts.md) |
 | GPU filters: four steps per dispatch in shared memory | [2026-12-30-igpu-shared-memory-filters.md](experiments/2026-12-30-igpu-shared-memory-filters.md) |
 | Waiting CPU threads slow the iGPU | [2026-12-31-waiting-cpu-threads-slow-the-igpu.md](experiments/2026-12-31-waiting-cpu-threads-slow-the-igpu.md) |
+| CPU and iGPU at the same time; block bootstrap | [2026-12-31-cpu-and-igpu-together.md](experiments/2026-12-31-cpu-and-igpu-together.md) |
 | Slope with a vectorized arctangent, cost of the output grid | [2026-12-30-slope-vectorized-arctangent.md](experiments/2026-12-30-slope-vectorized-arctangent.md) |
 | Several passes per row band (prototype) | [2026-12-29-filters-temporal-blocking.md](experiments/2026-12-29-filters-temporal-blocking.md) |
 | FFT on the iGPU (prototype) | [2026-12-29-fft-igpu-vs-cpu.md](experiments/2026-12-29-fft-igpu-vs-cpu.md) |
@@ -564,3 +565,16 @@ Hashes use LF.
 | [Script](../benchmarks/wait_policy.py) | `ead6d4eaabe141d256995bea4c7e9fd07f73a59af5cd55bb8ec5489314872b9d` | 3,844 |
 | [Raw samples, session a](../benchmarks/results/filters/wait-policy-p14s-ac-2026-12-31-a.json) | `e384551b21ba29b57a2da7677169b8a9a3a09b2c6d8cf3b7d843a8cce1741ee2` | 106,875 |
 | [Raw samples, session b](../benchmarks/results/filters/wait-policy-p14s-ac-2026-12-31-b.json) | `f1d7161f347b576ad74779d499ed148cc2792ecec24afa57198bb5a2a3e39668` | 107,824 |
+
+## CPU and iGPU together, block bootstrap — 2026-12-31
+
+Hashes use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Session record](experiments/2026-12-31-cpu-and-igpu-together.md) | `f4227e0dddc2bbe661c3726b51642c3bb94d25f94150612ab419684214083c0e` | 2,662 |
+| [Script, together](../benchmarks/cpu_gpu_together.py) | `04fc29941f1d7949938bbcff5ec93a933e2a686f27ce6873229f86b2de942e7e` | 5,379 |
+| [Raw samples, session a](../benchmarks/results/together/cpu-gpu-together-p14s-ac-2026-12-31-a.json) | `382064fdc45696c6d8fb95823e9a3e5f146dbee9f946960bdeae5347c689e7a9` | 1,860 |
+| [Raw samples, session b](../benchmarks/results/together/cpu-gpu-together-p14s-ac-2026-12-31-b.json) | `82538adf80658e205f40883959da4cfdc463e06b9cccee3055a62479d0e2c263` | 1,857 |
+| [Script, bootstrap](../benchmarks/bootstrap_ab.py) | `088f8ecbdeb9acc21969c9a5d421f8570ac06e2d2dbac202eeadf5d701685d9f` | 2,622 |
+| [Raw samples, bootstrap](../benchmarks/results/bootstrap/bootstrap-p14s-ac-2026-12-31.json) | `15717105dd91300bf9be13089b0991580a926baba310db440a10a5d1e5e4e0ca` | 1,386 |

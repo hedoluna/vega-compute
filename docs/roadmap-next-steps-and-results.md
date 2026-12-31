@@ -10,12 +10,6 @@ in the linked records; do not copy them elsewhere. State as of 2026-12-31.
 Measure on Linux with Mesa RADV, once the owner has a USB drive (expected in the
 following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 
-Measured on 2026-12-30, not in the package:
-
-| What | Before adopting it |
-|---|---|
-| Compiled block bootstrap with the caller's NumPy random generator: identical results in a prototype, 12x on 10,000 paths of 126 steps (not kept in the repository) | Decide whether it belongs here |
-
 ## Open, not investigated or not done
 
 | Item | Where it comes from |
@@ -43,6 +37,8 @@ Measured on 2026-12-30, not in the package:
 
 | What | Record |
 |---|---|
+| Compiled block bootstrap with the caller's NumPy generator; in the package, not released | [together](experiments/2026-12-31-cpu-and-igpu-together.md) |
+| Different jobs at the same time: Vulkan filters and a single-thread CPU job | [together](experiments/2026-12-31-cpu-and-igpu-together.md) |
 | Vectorizing the CPU stencil: taps over whole rows, borders apart, bit-identical | [filters](experiments/2026-12-29-filters-cpu-vs-igpu.md) |
 | `out=` on slope and filters, to reuse the output grid; released in 0.3.5 | [arctangent and output grid](experiments/2026-12-30-slope-vectorized-arctangent.md) |
 | Four filter steps per dispatch in iGPU shared memory, with mapped copies; released in 0.3.5 | [shared memory](experiments/2026-12-30-igpu-shared-memory-filters.md) |
@@ -65,6 +61,7 @@ Measured on 2026-12-30, not in the package:
 | Shared-memory FFT with mapped copies | Beats radix-4; at best ties SciPy | [FFT trial](experiments/2026-12-29-fft-igpu-vs-cpu.md) |
 | Several stencil taps per pass on the CPU | At most 1.14x with 16 threads; up to 1.44x only with 25 taps, large grids and 1 thread | [taps trial](experiments/2026-12-30-stencil-taps-per-pass.md) |
 | A different default than 16 CPU threads for stencil and slope | No count 20% faster across the board; 8 threads slower for slope at sides 4096 and 8192 | [thread counts](experiments/2026-12-30-cpu-thread-counts.md) |
+| Splitting one filter between CPU and iGPU | Upper limit 1.06x, often slower | [together](experiments/2026-12-31-cpu-and-igpu-together.md) |
 | Integrating OpenCL | Not justified | [OpenCL](experiments/2026-12-28-opencl-vs-vulkan.md) |
 | Concluding from a battery run that the GPU beat the CPU on an LLM | Wrong: on AC power the CPU was faster | [why](why-this-project-exists.md) |
 
