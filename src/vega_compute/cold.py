@@ -88,12 +88,14 @@ def _worker(backend, sides, steps, reps, threads, launched):
         "max_abs_error": max_error,
     }
     if backend == "cpu":
+        from . import stencil_rows
         from .stencil import _stencil_kernel
 
-        stats = _stencil_kernel().stats
+        # One pass and several passes use different kernels.
+        used = _stencil_kernel().stats, stencil_rows.kernel.stats
         row["cache"] = {
-            "hits": sum(stats.cache_hits.values()),
-            "misses": sum(stats.cache_misses.values()),
+            "hits": sum(sum(s.cache_hits.values()) for s in used),
+            "misses": sum(sum(s.cache_misses.values()) for s in used),
         }
     return row
 
@@ -139,9 +141,12 @@ def _trial(sides, steps, reps, threads, backends):
                     "NUMBA_DEBUG_CACHE": "0",
                     "NUMBA_NUM_THREADS": str(threads),
                 }
-                for hits, mode in enumerate(("cpu_empty", "cpu_populated")):
+                for mode, used, unused in (
+                    ("cpu_empty", "misses", "hits"),
+                    ("cpu_populated", "hits", "misses"),
+                ):
                     row = _fresh(backend, sides, steps, reps, threads, env)
-                    if row["cache"] != {"hits": hits, "misses": 1 - hits}:
+                    if not row["cache"][used] or row["cache"][unused]:
                         raise RuntimeError(f"Unexpected Numba cache behavior: {mode}")
                     results[mode] = row
     for name, row in results.items():

@@ -26,13 +26,14 @@ def test_repeated_shift_preserves_source(steps, backend):
     np.testing.assert_array_equal(grid, saved)
 
 
-def test_cpu_reuses_two_outputs_and_restores_mask(monkeypatch):
+@pytest.mark.parametrize(("steps", "grids"), [(7, 1), (40, 2)])
+def test_cpu_uses_at_most_two_grids_and_restores_mask(monkeypatch, steps, grids):
     import numba as nb
 
     grid = np.arange(12, dtype=np.float32).reshape(3, 4)
     original = grid.copy()
     previous = nb.get_num_threads()
-    expected = reference(grid, 7)
+    expected = reference(grid, steps)
     # Warm the JIT before counting just the application's full-size allocations.
     fused_stencil(grid, OFFSETS, WEIGHTS, threads=1)
     allocate = np.empty_like
@@ -46,10 +47,10 @@ def test_cpu_reuses_two_outputs_and_restores_mask(monkeypatch):
 
     with monkeypatch.context() as patch:
         patch.setattr(np, "empty_like", record)
-        result = fused_stencil(grid, OFFSETS, WEIGHTS, steps=7, threads=1)
+        result = fused_stencil(grid, OFFSETS, WEIGHTS, steps=steps, threads=1)
     np.testing.assert_array_equal(result, expected)
     np.testing.assert_array_equal(grid, original)
-    assert len(allocated) == 2
+    assert len(allocated) == grids
     assert nb.get_num_threads() == previous
 
 

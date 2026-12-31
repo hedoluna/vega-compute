@@ -11,14 +11,11 @@ import numpy as np
 
 from .analysis import protocol_id
 from .monitor import power_status
+from .policy import settings_file
 
 
 def path():
-    return Path(
-        os.environ.get(
-            "VEGA_COMPUTE_PROFILES", Path.home() / ".vega_compute" / "confirmed.json"
-        )
-    )
+    return settings_file("VEGA_COMPUTE_PROFILES", "confirmed.json")
 
 
 def power():
@@ -31,7 +28,7 @@ def spec(operation, shape, steps, offsets=None, weights=None):
         "shape": list(shape),
         "steps": steps,
         "dtype": "float32",
-        "protocol": "fp32-host-v1",
+        "protocol": "fp32-host-v2",
     }
     if operation == "stencil":
         assert offsets is not None and weights is not None
@@ -123,8 +120,11 @@ def lookup(operation, shape, steps, offsets=None, weights=None):
     """Do not import GPU packages for unmatched or CPU-only entries."""
     from .threads import thread_limit
 
+    target = path()
+    if not os.path.exists(target):
+        return None, "No confirmed profile"
     try:
-        entries = _entries(path())
+        entries = _entries(target)
     except FileNotFoundError:
         return None, "No confirmed profile"
     except (OSError, ValueError):

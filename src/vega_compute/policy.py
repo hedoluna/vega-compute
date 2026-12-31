@@ -10,25 +10,40 @@ policy.json`` (or ``$HOME/.vega_compute/policy.json``), overridable with the
 
 import json
 import os
+from functools import lru_cache
 from pathlib import Path
 
 DEFAULTS = {"stencil_2d": 16, "chain_1d": 6}
 ENVIRONMENT_VARIABLE = "VEGA_COMPUTE_POLICY"
 
 
+def settings_file(variable: str, name: str) -> Path:
+    """File named by an environment variable, or ``name`` in the user's folder.
+
+    Every automatic call asks for it, so the path object is built only once.
+    """
+    env = os.environ
+    return _settings_file(
+        env.get(variable), name, env.get("USERPROFILE"), env.get("HOME")
+    )
+
+
+@lru_cache(maxsize=8)
+def _settings_file(custom, name, *home) -> Path:
+    # ``home`` only tells the cache when Path.home() may have changed.
+    return Path(custom) if custom else Path.home() / ".vega_compute" / name
+
+
 def path() -> Path:
     """Location of the policy file: the environment variable wins."""
-    custom = os.environ.get(ENVIRONMENT_VARIABLE)
-    if custom:
-        return Path(custom)
-    return Path.home() / ".vega_compute" / "policy.json"
+    return settings_file(ENVIRONMENT_VARIABLE, "policy.json")
 
 
 def load(path_override: Path | str | None = None) -> dict[str, int]:
     """Merged policies: defaults first, calibrated values on top."""
     policies = dict(DEFAULTS)
     target = Path(path_override) if path_override else path()
-    if not target.is_file():
+    if not os.path.isfile(target):
         return policies
     try:
         document = json.loads(target.read_text(encoding="utf8"))

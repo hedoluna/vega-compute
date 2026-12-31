@@ -12,8 +12,6 @@ import numpy as np
 
 DEFAULT_THREADS = 16
 
-_kernel = None
-
 
 def thread_limit() -> int:
     from numba.core import config
@@ -61,38 +59,9 @@ def _arctan_degrees(x):
 
 
 def _slope_kernel():
-    global _kernel
-    if _kernel is None:
-        from numba import njit, prange
+    from .slope_rows import kernel
 
-        arctan_degrees = njit(inline="always", error_model="numpy")(_arctan_degrees)
-
-        # NumPy division semantics: no ZeroDivisionError test per element.
-        @njit(parallel=True, fastmath=False, cache=True, error_model="numpy")
-        def kernel(dem, out, h):
-            n0, n1 = dem.shape
-            twice = h + h  # stays FP32, unlike 2 * h
-            for i in prange(n0):
-                above = max(np.int64(i) - 1, 0)
-                below = min(np.int64(i) + 1, n0 - 1)
-                dy = twice if below - above == 2 else h
-                up, down, row = dem[above], dem[below], dem[i]
-                for j, a, b in ((0, 0, 1), (n1 - 1, n1 - 2, n1 - 1)):
-                    gy = (down[j] - up[j]) / dy
-                    gx = (row[b] - row[a]) / h
-                    out[i, j] = arctan_degrees(np.sqrt(gx * gx + gy * gy))
-                # Interior columns on slices: no per-element border tests.
-                target = out[i, 1 : n1 - 1]
-                upper, lower = up[1 : n1 - 1], down[1 : n1 - 1]
-                left, right = row[: n1 - 2], row[2:]
-                for j in range(target.shape[0]):
-                    gy = (lower[j] - upper[j]) / dy
-                    gx = (right[j] - left[j]) / twice
-                    target[j] = arctan_degrees(np.sqrt(gx * gx + gy * gy))
-            return out
-
-        _kernel = kernel
-    return _kernel
+    return kernel
 
 
 def check_output(out, grid):
@@ -113,27 +82,34 @@ def check_output(out, grid):
         raise ValueError("out must not share memory with the input")
 
 
-def _run_stencil(kernel, grid, threads, *args, steps=1, out=None):
-    """Keep the caller's input read-only and set the pool once per chain."""
+def _run_passes(passes, grid, threads, out=None):
+    """Run ``pass(source, target)`` calls in turn; the last one fills ``out``.
+
+    The caller's input stays read-only and the pool is set once per chain.
+    """
     import numba as nb
 
     count = resolve_threads(threads)
     check_output(out, grid)
     if out is None:
         out = np.empty_like(grid)
-    scratch = np.empty_like(grid) if steps > 1 else out
-    if steps % 2 == 0:  # the last pass must write to ``out``
-        out, scratch = scratch, out
+    scratch = np.empty_like(grid) if len(passes) > 1 else out
+    source, target = grid, out if len(passes) % 2 else scratch
     original = nb.get_num_threads()
     nb.set_num_threads(count)
     try:
-        kernel(grid, out, *args)
-        for _ in range(1, steps):
-            kernel(out, scratch, *args)
-            out, scratch = scratch, out
+        for run in passes:
+            run(source, target)
+            source, target = target, scratch if target is out else out
         return out
     finally:
         nb.set_num_threads(original)
+
+
+def _run_stencil(kernel, grid, threads, *args, steps=1, out=None):
+    """The same kernel ``steps`` times, extra arguments after the two grids."""
+    passes = [lambda source, target: kernel(source, target, *args)] * steps
+    return _run_passes(passes, grid, threads, out)
 
 
 def fused_slope(dem, cell_size, *, threads=None, out=None):
@@ -149,6 +125,7 @@ def fused_slope(dem, cell_size, *, threads=None, out=None):
         from .profiles import cpu_threads
 
         threads = cpu_threads("slope", grid.shape, 1)
-    return _run_stencil(
-        _slope_kernel(), grid, threads, grid.dtype.type(cell_size), out=out
-    )
+    from .direct_store import worthwhile
+
+    size, direct = grid.dtype.type(cell_size), worthwhile(grid.nbytes)
+    return _run_stencil(_slope_kernel(), grid, threads, size, direct, out=out)

@@ -10,13 +10,13 @@ differences, not replicated samples.
 """
 
 import warnings
-from functools import cache
+from functools import cache, partial
 from importlib.util import find_spec
 
 import numpy as np
 
 from .chain import validate_steps
-from .slope import _run_stencil, check_output
+from .slope import _run_passes, check_output, resolve_threads
 
 
 def _grid(grid):
@@ -72,7 +72,6 @@ def numpy_stencil(
 
 def _choice(shape, offsets, weights, steps, threads):
     from .profiles import lookup
-    from .slope import resolve_threads
 
     if find_spec("numba") is None:
         if threads is not None:
@@ -155,9 +154,7 @@ def stencil(
                 )
                 backend = "cpu"
         if backend == "cpu":
-            return _run_stencil(
-                _stencil_kernel(), grid, threads, offsets, weights, steps=steps, out=out
-            )
+            return _run_cpu(grid, offsets, weights, steps, threads, out)
     if backend == "cpu":
         return fused_stencil(
             grid, offsets, weights, steps=steps, threads=threads, out=out
@@ -194,9 +191,30 @@ def fused_stencil(
         from .profiles import cpu_threads
 
         threads = cpu_threads("stencil", grid.shape, steps, offsets, weights)
-    return _run_stencil(
-        _stencil_kernel(), grid, threads, offsets, weights, steps=steps, out=out
-    )
+    return _run_cpu(grid, offsets, weights, steps, threads, out)
+
+
+def _run_cpu(grid, offsets, weights, steps, threads, out):
+    """Tiles in cache, or the plain kernel where they cannot help."""
+    from . import stencil_rows
+
+    radius = int(np.abs(offsets).max())
+    if not stencil_rows.useful(radius, steps, grid.nbytes):
+        passes = [partial(_stencil_kernel(), offsets=offsets, weights=weights)] * steps
+        return _run_passes(passes, grid, threads, out)
+    count = resolve_threads(threads)
+    passes = [
+        partial(
+            stencil_rows.sweep,
+            offsets=offsets,
+            weights=weights,
+            radius=radius,
+            depth=depth,
+            threads=count,
+        )
+        for depth in stencil_rows.depths(steps, radius)
+    ]
+    return _run_passes(passes, grid, count, out)
 
 
 @cache

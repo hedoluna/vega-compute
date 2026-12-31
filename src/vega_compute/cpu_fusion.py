@@ -16,22 +16,13 @@ def _kernel(steps: int, parallel: bool, persistent: bool):
             "Install vega-compute[jit] for the compiled CPU comparison"
         ) from exc
 
-    # Include the iteration strategy in the on-disk cache key.
-    outer = prange if parallel else range
+    from .chain_rows import build
 
-    @njit(parallel=parallel, fastmath=False, cache=persistent)
-    def fused(x, y):
-        out = np.empty_like(x)
-        factor = np.float32(1.25)
-        for i in outer(x.size):
-            value = x[i]
-            offset = y[i]
-            for _ in range(steps):
-                value = factor * value + offset
-            out[i] = value
-        return out
-
-    return fused
+    return build(
+        njit(parallel=parallel, fastmath=False, cache=persistent),
+        steps,
+        prange if parallel else range,
+    )
 
 
 def run(
@@ -54,7 +45,9 @@ def run(
         )
     ):
         raise ValueError("FP32 contiguous vectors of equal length are required")
-    return _kernel(steps, parallel, persistent)(x, y)
+    from .direct_store import worthwhile
+
+    return _kernel(steps, parallel, persistent)(x, y, worthwhile(x.nbytes))
 
 
 def cache_counts(steps: int, *, parallel: bool):
