@@ -470,6 +470,15 @@ use LF.
 |---|---|---:|
 | [Release record](releases/2026-12-31-release-0.3.5.md) | `351956387812ece92e793d4981afb8603c05dd8c82371000a1148607f3df093c` | 2,065 |
 
+## Release 0.3.6 — 2026-12-31
+
+Files are on [PyPI](https://pypi.org/project/vega-compute/0.3.6/#files). Hashes
+use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Release record](releases/2026-12-31-release-0.3.6.md) | `782607759d025ad7c2d38099a9082df00be5df67f271d7c22447487579fc226b` | 2,193 |
+
 ## Base-install smoke check
 
 The CI base-install matrix installs without extras, verifies they remain lazily
