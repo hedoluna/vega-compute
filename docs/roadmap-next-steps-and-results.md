@@ -26,10 +26,9 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 | A shared-memory kernel for prompt reading | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 | Linux drivers, RADV on Windows | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 | AMD release notes could not be loaded, so the driver branch rests on a third-party listing | [why](why-this-project-exists.md) |
-| Band filtering with smaller bands or column tiles at 8192² | [band trial](experiments/2026-12-29-filters-temporal-blocking.md) |
 | Mapped staging buffers in the other GPU paths (SAXPY, matmul): not measured; filters use them | [mapped copies](experiments/2026-12-29-filters-mapped-copies.md) |
 | AMD Vega ISA read only in part (Zen 2 guide: microarchitecture chapter read); Radeon GPU Analyzer not tried, `gfx90c` support unchecked | session of 2026-12-30 |
-| From those manuals, not tried: row widths and column tiles | session of 2026-12-30 |
+| Tile size and direct-write limit on Linux and other processors | [tiles](experiments/2026-12-31-cpu-tiles-and-direct-writes.md) |
 | Results from other machines: form published, none received; no script to validate submissions | [form](../.github/ISSUE_TEMPLATE/measurements.yml) |
 | Announcing the project (a draft exists, not posted); a CHANGELOG | session of 2026-12-30 |
 
@@ -37,6 +36,7 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 
 | What | Record |
 |---|---|
+| Repeated CPU filters in cache-sized tiles, direct writes for large outputs, cheaper small calls; in the package, not released | [tiles](experiments/2026-12-31-cpu-tiles-and-direct-writes.md) |
 | Compiled block bootstrap with the caller's NumPy generator; in the package, not released | [together](experiments/2026-12-31-cpu-and-igpu-together.md) |
 | Different jobs at the same time: Vulkan filters and a single-thread CPU job | [together](experiments/2026-12-31-cpu-and-igpu-together.md) |
 | Vectorizing the CPU stencil: taps over whole rows, borders apart, bit-identical | [filters](experiments/2026-12-29-filters-cpu-vs-igpu.md) |
@@ -56,7 +56,7 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 | iGPU for LLM generation | CPU faster on AC | [why](why-this-project-exists.md) |
 | Chunked, vectorizable SAXPY chain (prototype, not kept) | 0.9-1.1x against the current kernel at 2^20 and 2^23 elements, 1, 6 and 16 steps | this table only |
 | `vega_compute.compare` before and after, to size the slope gain | Ratios from 1.02 to 2.13; discarded | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
-| Several filter passes per row band, as a general speed-up | Faster only in some 16-pass cases; slower at 8192² | [band trial](experiments/2026-12-29-filters-temporal-blocking.md) |
+| Several filter passes per row band, as a general speed-up | Faster only in some 16-pass cases; slower at 8192². Cache-sized tiles later worked: [tiles](experiments/2026-12-31-cpu-tiles-and-direct-writes.md) | [band trial](experiments/2026-12-29-filters-temporal-blocking.md) |
 | Radix-4 FFT shader on the iGPU | Single transforms far slower than the CPU; batches at best on par | [FFT trial](experiments/2026-12-29-fft-igpu-vs-cpu.md) |
 | Shared-memory FFT with mapped copies | Beats radix-4; at best ties SciPy | [FFT trial](experiments/2026-12-29-fft-igpu-vs-cpu.md) |
 | Several stencil taps per pass on the CPU | At most 1.14x with 16 threads; up to 1.44x only with 25 taps, large grids and 1 thread | [taps trial](experiments/2026-12-30-stencil-taps-per-pass.md) |

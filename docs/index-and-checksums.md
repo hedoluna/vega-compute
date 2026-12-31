@@ -51,6 +51,7 @@ edited. Each holds only a pointer: add no content and do not delete it.
 | GPU filters: four steps per dispatch in shared memory | [2026-12-30-igpu-shared-memory-filters.md](experiments/2026-12-30-igpu-shared-memory-filters.md) |
 | Waiting CPU threads slow the iGPU | [2026-12-31-waiting-cpu-threads-slow-the-igpu.md](experiments/2026-12-31-waiting-cpu-threads-slow-the-igpu.md) |
 | CPU and iGPU at the same time; block bootstrap | [2026-12-31-cpu-and-igpu-together.md](experiments/2026-12-31-cpu-and-igpu-together.md) |
+| CPU filters in cache tiles, direct writes | [2026-12-31-cpu-tiles-and-direct-writes.md](experiments/2026-12-31-cpu-tiles-and-direct-writes.md) |
 | Slope with a vectorized arctangent, cost of the output grid | [2026-12-30-slope-vectorized-arctangent.md](experiments/2026-12-30-slope-vectorized-arctangent.md) |
 | Several passes per row band (prototype) | [2026-12-29-filters-temporal-blocking.md](experiments/2026-12-29-filters-temporal-blocking.md) |
 | FFT on the iGPU (prototype) | [2026-12-29-fft-igpu-vs-cpu.md](experiments/2026-12-29-fft-igpu-vs-cpu.md) |
@@ -578,3 +579,17 @@ Hashes use LF.
 | [Raw samples, session b](../benchmarks/results/together/cpu-gpu-together-p14s-ac-2026-12-31-b.json) | `82538adf80658e205f40883959da4cfdc463e06b9cccee3055a62479d0e2c263` | 1,857 |
 | [Script, bootstrap](../benchmarks/bootstrap_ab.py) | `088f8ecbdeb9acc21969c9a5d421f8570ac06e2d2dbac202eeadf5d701685d9f` | 2,622 |
 | [Raw samples, bootstrap](../benchmarks/results/bootstrap/bootstrap-p14s-ac-2026-12-31.json) | `15717105dd91300bf9be13089b0991580a926baba310db440a10a5d1e5e4e0ca` | 1,386 |
+
+## CPU tiles and direct writes — 2026-12-31
+
+Hashes use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Session record](experiments/2026-12-31-cpu-tiles-and-direct-writes.md) | `aed1888554dfa60a75f9270d4ca6ec868246db9ee73d76868fc0ab367930e510` | 4,740 |
+| [Script, before and after](../benchmarks/cpu_memory_ab.py) | `10dd2e4ecb71eb696fe7574e979b177304274f78a00cc454d997316c02181246` | 4,622 |
+| [Raw samples, session a](../benchmarks/results/filters/cpu-memory-ab-p14s-ac-2026-12-31-a.json) | `66d96a650ae28b493dc38d0fd19ebfafdfd494bbe2b17f2333b261d74e04d49e` | 98,912 |
+| [Raw samples, session b](../benchmarks/results/filters/cpu-memory-ab-p14s-ac-2026-12-31-b.json) | `393e99a1cd56478da9a7422ba533d5ddb65947e7c154f1cc9215413792e7e181` | 98,029 |
+| [Script, against the iGPU](../benchmarks/tiles_vs_igpu.py) | `8393c4fcc36e6afe465def1f65d8950ad311b0f50439f0758281e6d834d13cb1` | 1,707 |
+| [Raw samples, iGPU a](../benchmarks/results/filters/cpu-tiles-vs-igpu-p14s-ac-2026-12-31-a.json) | `52d293b7e21de5e588d8d0fbdfda2ef50dc5985b1797188f564ae2af945a0f31` | 1,708 |
+| [Raw samples, iGPU b](../benchmarks/results/filters/cpu-tiles-vs-igpu-p14s-ac-2026-12-31-b.json) | `55cc1cb4146af8ebe0a9e4c3f4c2722eff3c68cedd76306cbce303e2cb1821a2` | 1,700 |

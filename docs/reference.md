@@ -171,7 +171,7 @@ On the reference machine (Lenovo ThinkPad P14s Gen 1, Ryzen 7 PRO 4750U 8C/16T, 
 
 - **For RAM-resident element-wise chains, the iGPU loses.** A numba-parallel fused CPU kernel beats the Vulkan/wgpu path once transfer cost is separated from kernel cost — the GPU "advantage" seen in naive benchmarks disappears when inputs and outputs live in host memory.
 - **Thread counts depend on the workload.** The 1D streaming chain favored 6 threads at ~8M elements; below 1,048,576 elements it defaults to serial JIT. For slope and filters no count beat 16 threads by 20% [across the board](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-30-cpu-thread-counts.md).
-- **Repeated filters: it depends on size and passes.** Up to 1024×1024 the CPU is faster. With 16 passes of a 3×3 box on 4096×4096 and 8192×8192 grids the iGPU is [about twice as fast](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-30-igpu-shared-memory-filters.md). This needs 0.3.5; before it the CPU won [every case compared](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-29-filters-cpu-vs-igpu.md).
+- **Repeated filters: keeping the work in cache decides.** On `main` the CPU runs several passes per cache-sized tile and is [faster than the iGPU in every case compared](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-31-cpu-tiles-and-direct-writes.md). In 0.3.5, with 16 passes of a 3×3 box on 4096×4096 and 8192×8192 grids, the iGPU is [about twice as fast](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-30-igpu-shared-memory-filters.md); before 0.3.5 the CPU won [every case compared](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-29-filters-cpu-vs-igpu.md).
 - **Creating the output grid can cost more than the computation.** Reusing it with `out=` made single slope and filter calls [about 2 to 5 times faster](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-30-slope-vectorized-arctangent.md) (since 0.3.5).
 - **One-time JIT startup is a real cost:** about 1.2 s per process for the Numba runtime.
 
@@ -266,8 +266,8 @@ np.testing.assert_allclose(gpu, cpu, rtol=1e-5, atol=1e-6)
 NumPy. It picks Vulkan only for a workload you confirmed with `tune-profile`,
 and never guesses a GPU threshold. `numpy` forces the reference;
 `cpu` requires `jit` and supports `threads=`. `fused_stencil(..., steps=8)`
-uses the same CPU implementation, sets the thread mask once and alternates
-two grids without modifying the input. For one pass it needs just one.
+uses the same CPU implementation, sets the thread mask once and never modifies
+the input. Up to 16 passes of a 3×3 filter need one output grid, more need two.
 `vulkan` requires the Vulkan extra and supports up to 16 taps. It uploads
 the input grid once, dispatches all passes in sequence and reads back once.
 Since 0.3.5, filters with offsets up to 2 cells advance four steps per dispatch,
@@ -562,6 +562,13 @@ and intentionally unsupported cases are not automatically test defects.
 ### After 0.3.5 (on `main`, not released)
 
 - `bootstrap_indices`: compiled block bootstrap, same draws as the NumPy loop.
+- Repeated CPU filters run in cache-sized tiles, with identical results:
+  [2.6 to 4.3 times faster](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-31-cpu-tiles-and-direct-writes.md) for 3×3 filters from 2048×2048.
+  The first call after installing compiles for about 5 s.
+- Slope, chain and filters write outputs of 8 MiB or more directly to memory.
+- Fixed: `fused_slope` was compiled again in every new Python process.
+- Profiles saved by `tune-profile` no longer apply, because the CPU side has
+  changed: run it again to confirm a Vulkan choice.
 
 ### 0.3.5: faster slope, reusable output, tiled GPU filters
 
