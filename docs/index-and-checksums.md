@@ -496,6 +496,15 @@ Hashes use LF.
 | [Raw samples, Linux in WSL2](../benchmarks/results/filters/recycled-memory-p14s-wsl2-ac-2026-12-31.json) | `41b0c43801235bfd4a7a3876b6cc595b9de0d24ff9670ec977bb0aba0430f95a` | 107,769 |
 | [Raw samples, Linux in WSL2, small grids](../benchmarks/results/filters/recycled-memory-small-p14s-wsl2-ac-2026-12-31.json) | `3681690f5cad35b41f96d246470a8958e9c6136d04aa3ddb5fa7f9b2c96bf5a3` | 368,192 |
 
+## Release 0.3.7 — 2026-12-31
+
+Files are on [PyPI](https://pypi.org/project/vega-compute/0.3.7/#files). Hashes
+use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Release record](releases/2026-12-31-release-0.3.7.md) | `903d0717a7b44a1de39d2fdee8ca1fb68665285acaf4788d7064eefaf4325a69` | 1,935 |
+
 ## Base-install smoke check
 
 The CI base-install matrix installs without extras, verifies they remain lazily
