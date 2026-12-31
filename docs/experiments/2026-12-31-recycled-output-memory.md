@@ -7,7 +7,7 @@ catch up?
 **Creating the output grid was the difference. Keeping freed blocks for the next
 result makes one-pass filters and slope 1.7 to 5 times faster on Windows from
 512² to 4096², and chains from 2^20 elements 1.2 to 1.7 times, with identical
-results.** Not released.
+results.** In the package since 0.3.7.
 
 ## Cause
 
@@ -57,6 +57,10 @@ on AC; the last column is the range of the four ratios.
 - On Linux the gain is steady at 4096² and from 2^23 elements, 32 MiB and more.
   Below, the C library already uses freed memory again; the ratios scatter
   around 1 there, some below, and one session cannot tell noise from a loss.
+- A second Linux session repeated twelve cases of 1 to 16 MiB in ten alternating
+  pairs of processes. A loss was defined beforehand as a median more than 5%
+  slower and slower in at least 8 pairs: none was found. The closest, one filter
+  pass at 512², went from 0.101 to 0.112 ms and was slower in 7 pairs.
 - A result kept by the caller gives nothing back: the next call creates a new
   grid, as before.
 

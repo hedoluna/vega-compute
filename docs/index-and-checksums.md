@@ -490,10 +490,11 @@ Hashes use LF.
 
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
-| [Session record](experiments/2026-12-31-recycled-output-memory.md) | `3f865d71f556dd9abb707c4094bbc398517176a6a05c3500701291dc6c6abb2a` | 3,270 |
+| [Session record](experiments/2026-12-31-recycled-output-memory.md) | `249dffebd62d0d88dff4f66e29627a0c8682022e3bdf8b1997d43f11c80caa5a` | 3,595 |
 | [Raw samples, Windows, session a](../benchmarks/results/filters/recycled-memory-p14s-ac-2026-12-31-a.json) | `f7a85406218416a69acecd543c2d0a65f73bc2de88f94d934056a843a744b304` | 107,494 |
 | [Raw samples, Windows, session b](../benchmarks/results/filters/recycled-memory-p14s-ac-2026-12-31-b.json) | `954bce0a2ffeec60db67e53f0e0ebba7ca7a557ad7ae0ebbb550a70a1c831864` | 108,555 |
 | [Raw samples, Linux in WSL2](../benchmarks/results/filters/recycled-memory-p14s-wsl2-ac-2026-12-31.json) | `41b0c43801235bfd4a7a3876b6cc595b9de0d24ff9670ec977bb0aba0430f95a` | 107,769 |
+| [Raw samples, Linux in WSL2, small grids](../benchmarks/results/filters/recycled-memory-small-p14s-wsl2-ac-2026-12-31.json) | `3681690f5cad35b41f96d246470a8958e9c6136d04aa3ddb5fa7f9b2c96bf5a3` | 368,192 |
 
 ## Base-install smoke check
 
