@@ -1,0 +1,60 @@
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mm.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mm.comp
+@@ -51,6 +51,18 @@
+ layout (constant_id = 11) const uint ALIGNED = 0;
+ const uint ALIGNED_K_TAIL = 2;
+ 
++#if defined(ACC_F16) && !defined(COOPMAT)
++// Carry each f16 pair across the loop as one 32-bit value: AMD's Windows compiler
++// otherwise splits and repacks every accumulator on each iteration.
++#define SUM_TYPE uint
++#define SUM_PACK(v) packFloat2x16(v)
++#define SUM_UNPACK(v) unpackFloat2x16(v)
++#else
++#define SUM_TYPE ACC_TYPEV2
++#define SUM_PACK(v) (v)
++#define SUM_UNPACK(v) (v)
++#endif
++
+ #ifdef MULMAT_QUANT
+ 
+ #define mm_load_vec_a() (                                                                   \
+@@ -393,6 +405,7 @@
+     }
+ #else
+     ACC_TYPEV2 sums[WMITER * TM * WNITER * TN/2];
++    SUM_TYPE loop_sums[WMITER * TM * WNITER * TN/2];
+ #if defined(DATA_A_F32) || defined(DATA_A_F16)
+     FLOAT_TYPEV4 cache_a[WMITER * TM];
+     FLOAT_TYPEV4 cache_b;
+@@ -402,7 +415,7 @@
+ #endif
+ 
+     [[unroll]] for (uint i = 0; i < WMITER*TM*WNITER*TN/2; i++) {
+-        sums[i] = ACC_TYPEV2(0.0f, 0.0f);
++        loop_sums[i] = SUM_PACK(ACC_TYPEV2(0.0f, 0.0f));
+     }
+ #endif
+ 
+@@ -475,7 +488,7 @@
+                         [[unroll]] for (uint cr = 0; cr < TM / 2; cr++) {
+                             // [WNITER][TN][WMITER][TM / 2] -> [wsic][cc][wsir][cr]
+                             const uint sums_idx = (wsic * TN + cc) * WMITER * (TM / 2) + wsir * (TM / 2) + cr;
+-                            sums[sums_idx] = dot_product_v2(cache_a[wsir * TM + 2 * cr], cache_a[wsir * TM + 2 * cr + 1], cache_b, sums[sums_idx]);
++                            loop_sums[sums_idx] = SUM_PACK(dot_product_v2(cache_a[wsir * TM + 2 * cr], cache_a[wsir * TM + 2 * cr + 1], cache_b, SUM_UNPACK(loop_sums[sums_idx])));
+                         }
+                     }
+                 }
+@@ -487,6 +500,12 @@
+         barrier();
+     }
+ 
++#ifndef COOPMAT
++    [[unroll]] for (uint i = 0; i < WMITER*TM*WNITER*TN/2; i++) {
++        sums[i] = SUM_UNPACK(loop_sums[i]);
++    }
++#endif
++
+ #if defined(ACC_TYPE_MAX)
+ #ifdef COOPMAT
+     [[unroll]] for (uint j = 0; j < cms_per_row * cms_per_col; j++) {
