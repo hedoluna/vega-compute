@@ -49,6 +49,7 @@ edited. Each holds only a pointer: add no content and do not delete it.
 | Several stencil taps per pass (prototype) | [2026-12-30-stencil-taps-per-pass.md](experiments/2026-12-30-stencil-taps-per-pass.md) |
 | CPU thread count for stencil and slope | [2026-12-30-cpu-thread-counts.md](experiments/2026-12-30-cpu-thread-counts.md) |
 | GPU filters: four steps per dispatch in shared memory | [2026-12-30-igpu-shared-memory-filters.md](experiments/2026-12-30-igpu-shared-memory-filters.md) |
+| Waiting CPU threads slow the iGPU | [2026-12-31-waiting-cpu-threads-slow-the-igpu.md](experiments/2026-12-31-waiting-cpu-threads-slow-the-igpu.md) |
 | Slope with a vectorized arctangent, cost of the output grid | [2026-12-30-slope-vectorized-arctangent.md](experiments/2026-12-30-slope-vectorized-arctangent.md) |
 | Several passes per row band (prototype) | [2026-12-29-filters-temporal-blocking.md](experiments/2026-12-29-filters-temporal-blocking.md) |
 | FFT on the iGPU (prototype) | [2026-12-29-fft-igpu-vs-cpu.md](experiments/2026-12-29-fft-igpu-vs-cpu.md) |
@@ -552,3 +553,14 @@ Hashes use LF.
 | [Complete calls, session b](../benchmarks/results/slope/slope-integrated-p14s-ac-2026-12-30-b.json) | `df0ab7d68cea75f3b2918554f7c8ea37a79c8d67203007007e34d42ac1e61cff` | 7,586 |
 | [Fixed version against 0.3.4](../benchmarks/results/slope/slope-degrees-vs-0.3.4-p14s-ac-2026-12-30.json) | `27eab8aa933dba0801d9d3bda27662630915a4194eda90f474342363b199f0a9` | 7,580 |
 | [Fixed version against the first](../benchmarks/results/slope/slope-degrees-vs-first-p14s-ac-2026-12-30.json) | `cdda5bead50d0df350eb346a107b90f0bf7ca9063a0eb0515493ac33af90927f` | 7,575 |
+
+## Waiting CPU threads trial — 2026-12-31
+
+Hashes use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Session record](experiments/2026-12-31-waiting-cpu-threads-slow-the-igpu.md) | `ba13a29d5efc941d35a3067454020090559c5f614025416776136ba672c4d541` | 3,885 |
+| [Script](../benchmarks/wait_policy.py) | `ead6d4eaabe141d256995bea4c7e9fd07f73a59af5cd55bb8ec5489314872b9d` | 3,844 |
+| [Raw samples, session a](../benchmarks/results/filters/wait-policy-p14s-ac-2026-12-31-a.json) | `e384551b21ba29b57a2da7677169b8a9a3a09b2c6d8cf3b7d843a8cce1741ee2` | 106,875 |
+| [Raw samples, session b](../benchmarks/results/filters/wait-policy-p14s-ac-2026-12-31-b.json) | `f1d7161f347b576ad74779d499ed148cc2792ecec24afa57198bb5a2a3e39668` | 107,824 |

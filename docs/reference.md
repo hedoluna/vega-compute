@@ -272,6 +272,8 @@ two grids without modifying the input. For one pass it needs just one.
 the input grid once, dispatches all passes in sequence and reads back once.
 Since 0.3.5, filters with offsets up to 2 cells advance four steps per dispatch,
 and the cached workspace holds four grids of device memory instead of two.
+A Vulkan call right after CPU kernels can be several times slower, because idle
+CPU threads keep running for a moment: [measurements and options](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-31-waiting-cpu-threads-slow-the-igpu.md).
 The last device workspace is cached by shape and filter with serialized access.
 Explicit backends do not silently fall back. Import the callable with
 `from vega_compute import stencil`; import helper functions directly from

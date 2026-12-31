@@ -26,6 +26,7 @@ Measured on 2026-12-30, not in the package:
 | `llama-bench` and `llama-server` disagreed on battery; not explained | session of 2026-12-29 |
 | An early slope prototype with reciprocals measured 1.8-1.9x; reciprocals alone later gave at most 1.07x, so that figure stays unexplained | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Tiled iGPU filter at 2048², 16 passes: two sessions differ by up to 2x; GPU clocks not recorded | [shared memory](experiments/2026-12-30-igpu-shared-memory-filters.md) |
+| Whether waiting CPU threads affect the choices of `tune-profile` | [waiting threads](experiments/2026-12-31-waiting-cpu-threads-slow-the-igpu.md) |
 | Tiled iGPU filter with radius above 2, and timings with other filters | [shared memory](experiments/2026-12-30-igpu-shared-memory-filters.md) |
 | Larger models, other quantizations, CPU/GPU layer split | [why](why-this-project-exists.md) |
 | A shared-memory kernel for prompt reading | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
@@ -69,6 +70,9 @@ Measured on 2026-12-30, not in the package:
 
 ## Traps that cost time
 
+- Alternating CPU and Vulkan in one process can slow Vulkan: idle OpenMP threads
+  keep running after each CPU call
+  ([waiting threads](experiments/2026-12-31-waiting-cpu-threads-slow-the-igpu.md)).
 - Time the public call, not only the kernel: a slope kernel 1.5-3.7x faster was
   1.16-1.45x faster as a complete call.
 - A numerical limit that barely holds on Windows can fail on Linux: slope against
