@@ -3,12 +3,15 @@
 Times ``W @ x`` (writing a token) and ``W @ X`` with 512 columns (reading a
 prompt) on the GPU, where ``W`` holds 4-bit weights in blocks of 32 with one
 scale each, close to llama.cpp's Q4_0. Every result is checked against NumPy.
+The matrix product is timed as ``t += w * x`` and with ``fma``, which AMD's
+compiler needs to emit one FP16 instruction instead of two.
 Needs the ``vulkan`` extra, ``shader-f16`` and timestamp queries.
 """
 
 import argparse
 import json
 import statistics as st
+from itertools import product
 from pathlib import Path
 from typing import cast
 
@@ -62,7 +65,13 @@ if (lane == 0u) {{
     )
 
 
-def matrix_shader(rows, cols, kind):
+def accumulate(kind, total, factor, value, fused):
+    if fused:
+        return f"{total} = fma(vec4<{kind}>({factor}), {value}, {total});\n"
+    return f"{total} += {factor} * {value};\n"
+
+
+def matrix_shader(rows, cols, kind, fused):
     """``rows`` x ``4 * cols`` output tile per invocation."""
     stride = N // 4
     tiles = [(r, c) for r in range(rows) for c in range(cols)]
@@ -78,9 +87,14 @@ def matrix_shader(rows, cols, kind):
         steps += "".join(
             f"let x{c} = X[k*{stride}u + col + {c}u];\n" for c in range(cols)
         )
-        steps += "".join(f"t{r}_{c} += w{r}.{component} * x{c};\n" for r, c in tiles)
+        steps += "".join(
+            accumulate(kind, f"t{r}_{c}", f"w{r}.{component}", f"x{c}", fused)
+            for r, c in tiles
+        )
         steps += "}\n"
-    add = "".join(f"a{r}_{c} += k{r} * t{r}_{c};\n" for r, c in tiles)
+    add = "".join(
+        accumulate(kind, f"a{r}_{c}", f"k{r}", f"t{r}_{c}", fused) for r, c in tiles
+    )
     store = "".join(
         f"Y[(row+{r}u)*{stride}u + col + {c}u] = vec4<f32>(a{r}_{c});\n"
         for r, c in tiles
@@ -210,20 +224,24 @@ def main():
                 f"{trial.weight_bytes / median:5.1f} GB/s err {error:.1e}",
                 flush=True,
             )
-        for tile in ((1, 1), (4, 1), (4, 4), (4, 8), (8, 4)):
-            times, error = trial.run(matrix_shader(*tile, kind), kind, False, 10)
+        tiles = (1, 1), (4, 1), (4, 2), (8, 2), (4, 4), (4, 8), (8, 4)
+        for tile, fused in product(tiles, (False, True)):
+            shader = matrix_shader(*tile, kind, fused)
+            times, error = trial.run(shader, kind, False, 10)
             gflops = 2 * M * N * K / st.median(times)
             rows.append(
                 {
                     "operation": "matrix",
                     "kind": kind,
                     "tile": tile,
+                    "form": "fused" if fused else "plain",
                     "times_ns": times,
                     "relative_error": error,
                 }
             )
             print(
-                f"matrix tile={tile} {kind}: {gflops:5.0f} GFLOPS err {error:.1e}",
+                f"matrix tile={tile} {kind} {'fused' if fused else 'plain'}: "
+                f"{gflops:5.0f} GFLOPS err {error:.1e}",
                 flush=True,
             )
     report = {"device": trial.name, "shape": [M, K, N], "results": rows}

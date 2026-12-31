@@ -2,13 +2,15 @@
 
 Runs the instruction mix of the tiled product in ``igpu_matmul.py`` (``rows`` x
 ``4 * cols`` outputs per invocation) with every operand held in registers. The
-``plain`` variant replaces unpacking by one FP16 addition, as a control.
+``plain`` variant replaces unpacking by one FP16 addition, as a control. Both run
+with separate multiplications and additions and with ``fma``.
 Needs the ``vulkan`` extra, ``shader-f16`` and timestamp queries.
 """
 
 import argparse
 import json
 import statistics as st
+from itertools import product
 from pathlib import Path
 from typing import cast
 
@@ -23,7 +25,13 @@ SCALE = 0.01
 USAGE = wgpu.BufferUsage
 
 
-def shader(rows, cols, unpack):
+def accumulate(total, factor, value, fused):
+    if fused:
+        return f"{total} = fma(vec4<f16>({factor}), {value}, {total});\n"
+    return f"{total} += {factor} * {value};\n"
+
+
+def shader(rows, cols, unpack, fused):
     tiles = [(r, c) for r in range(rows) for c in range(cols)]
     inputs = [(e, c) for e in range(4) for c in range(cols)]
     declare = "".join(f"var a{r}_{c} = vec4<f16>(0.0h);\n" for r, c in tiles)
@@ -53,8 +61,13 @@ def shader(rows, cols, unpack):
             for r in range(rows)
         )
     for e, component in enumerate("xyzw"):
-        step += "".join(f"t{r}_{c} += w{r}.{component} * x{e}_{c};\n" for r, c in tiles)
-    add = "".join(f"a{r}_{c} += scale * t{r}_{c};\n" for r, c in tiles)
+        step += "".join(
+            accumulate(f"t{r}_{c}", f"w{r}.{component}", f"x{e}_{c}", fused)
+            for r, c in tiles
+        )
+    add = "".join(
+        accumulate(f"a{r}_{c}", "scale", f"t{r}_{c}", fused) for r, c in tiles
+    )
     total = " + ".join(f"a{r}_{c}" for r, c in tiles)
     return f"""enable f16;
 @group(0) @binding(0) var<storage, read> k: array<f32>;
@@ -89,7 +102,7 @@ def expected(rows, cols, x, seed, flip):
     return total
 
 
-def measure(device, rows, cols, unpack, repetitions):
+def measure(device, rows, cols, unpack, fused, repetitions):
     rng = np.random.default_rng(1)
     x = rng.uniform(-0.1, 0.1, 64).astype(np.float32)
     seed, flip = rng.integers(0, 2**32, (2, 4), dtype=np.uint32)
@@ -110,7 +123,7 @@ def measure(device, rows, cols, unpack, repetitions):
     )
     queries = device.create_query_set(type="timestamp", count=2)
     resolved = device.create_buffer(size=16, usage=USAGE.QUERY_RESOLVE | USAGE.COPY_SRC)
-    module = device.create_shader_module(code=shader(rows, cols, unpack))
+    module = device.create_shader_module(code=shader(rows, cols, unpack, fused))
     pipeline = device.create_compute_pipeline(
         layout="auto", compute={"module": module, "entry_point": "main"}
     )
@@ -161,14 +174,23 @@ def main():
     )
     rows_ = []
     for unpack in (False, True):
-        for rows, cols in ((4, 1), (4, 4), (8, 4), (4, 8), (2, 8)):
-            values = measure(device, rows, cols, unpack, args.repetitions)
+        tiles = (4, 1), (4, 2), (8, 2), (4, 4), (8, 4), (4, 8), (2, 8)
+        for (rows, cols), fused in product(tiles, (False, True)):
+            values = measure(device, rows, cols, unpack, fused, args.repetitions)
+            form = "fused" if fused else "separate"
             name = "unpack" if unpack else "plain"
             rows_.append(
-                {"variant": name, "rows": rows, "cols": cols, "gflops": values}
+                {
+                    "variant": name,
+                    "form": form,
+                    "rows": rows,
+                    "cols": cols,
+                    "gflops": values,
+                }
             )
             print(
-                f"{name:6} tile=({rows}, {cols}): {st.median(values):6.0f} GFLOPS",
+                f"{name:6} {form:8} tile=({rows}, {cols}): "
+                f"{st.median(values):6.0f} GFLOPS",
                 flush=True,
             )
     report = {"device": adapter.info["device"], "results": rows_}

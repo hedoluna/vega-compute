@@ -1,13 +1,17 @@
 """Achievable FP32 and FP16 multiply-add rate of the GPU, without memory traffic.
 
 Every invocation runs independent ``a = a * m + c`` chains in registers and
-stores one sum at the end. Needs the ``vulkan`` extra, ``shader-f16`` and
-timestamp queries.
+stores one sum at the end. The ``fused`` form writes ``fma``, unrolls the loop and
+keeps ``m`` and ``c`` in per-invocation registers: AMD's compiler does not fuse
+FP16 ``a * m + c``, and one instruction reads at most one shared register, so the
+``plain`` form measures extra instructions, not the hardware. Needs the
+``vulkan`` extra, ``shader-f16`` and timestamp queries.
 """
 
 import argparse
 import json
 import statistics as st
+from itertools import product
 from pathlib import Path
 from typing import cast
 
@@ -18,28 +22,34 @@ from wgpu.backends.wgpu_native.extras import set_instance_extras
 GROUPS = 1024
 SIZE = 64  # invocations per workgroup
 ITERATIONS = 2048
+UNROLL = 32  # steps per loop turn in the fused form
 USAGE = wgpu.BufferUsage
 
 
-def shader(kind, width, chains):
+def shader(kind, width, chains, fused):
     vector = f"vec{width}<{kind}>"
     start = "".join(
         f"var a{n} = {vector}({kind}(f32(g.x % 7u + {n}u) * 0.125));\n"
         for n in range(chains)
     )
-    step = "".join(f"a{n} = a{n} * m + c;\n" for n in range(chains))
+    # Always 0, but the compiler cannot know: keeps the constants per invocation.
+    zero = "g.x >> 24u" if fused else "0u"
+    term = "fma(a{0}, m, c)" if fused else "a{0} * m + c"
+    unroll = UNROLL if fused else 1
+    step = "".join(f"a{n} = {term.format(n)};\n" for n in range(chains)) * unroll
     # Every lane gets its own addend: with equal lanes the compiler computes one
     # and the reported rate is several times too high.
-    addends = ", ".join(f"{kind}(k[{n + 1}])" for n in range(width))
+    addends = ", ".join(f"{kind}(k[z + {n + 1}u])" for n in range(width))
     total = " + ".join(f"a{n}" for n in range(chains))
     enable = "enable f16;" if kind == "f16" else ""
     return f"""{enable}
 @group(0) @binding(0) var<storage, read> k: array<f32>;
 @group(0) @binding(1) var<storage, read_write> out: array<f32>;
 @compute @workgroup_size({SIZE}) fn main(@builtin(global_invocation_id) g: vec3<u32>) {{
-let m = {vector}({kind}(k[0]));
+let z = {zero};
+let m = {vector}({kind}(k[z]));
 let c = {vector}({addends});
-{start}for (var i = 0u; i < {ITERATIONS}u; i++) {{
+{start}for (var i = 0u; i < {ITERATIONS // unroll}u; i++) {{
 {step}}}
 out[g.x] = f32(dot({total}, {vector}({kind}(1.0))));
 }}"""
@@ -54,7 +64,7 @@ def open_device():
     return adapter, device
 
 
-def measure(device, kind, width, chains, repetitions):
+def measure(device, kind, width, chains, fused, repetitions):
     constants = device.create_buffer(size=20, usage=USAGE.STORAGE | USAGE.COPY_DST)
     # a * 0.5 + c converges to 2c; the compiler cannot know any of these numbers.
     values = np.array([0.5, 1.0, 2.0, 3.0, 4.0], np.float32)
@@ -63,7 +73,7 @@ def measure(device, kind, width, chains, repetitions):
     output = device.create_buffer(size=count * 4, usage=USAGE.STORAGE | USAGE.COPY_SRC)
     queries = device.create_query_set(type="timestamp", count=2)
     resolved = device.create_buffer(size=16, usage=USAGE.QUERY_RESOLVE | USAGE.COPY_SRC)
-    module = device.create_shader_module(code=shader(kind, width, chains))
+    module = device.create_shader_module(code=shader(kind, width, chains, fused))
     pipeline = device.create_compute_pipeline(
         layout="auto", compute={"module": module, "entry_point": "main"}
     )
@@ -112,14 +122,14 @@ def main():
     adapter, device = open_device()
     rows = []
     for kind, width in (("f32", 4), ("f16", 4), ("f16", 2)):
-        for chains in (1, 2, 4, 8, 16, 32, 48, 64):
-            values = measure(device, kind, width, chains, args.repetitions)
-            rows.append(
-                {"kind": kind, "width": width, "chains": chains, "gflops": values}
-            )
+        for chains, fused in product((1, 2, 4, 8, 16, 32), (False, True)):
+            values = measure(device, kind, width, chains, fused, args.repetitions)
+            form = "fused" if fused else "plain"
+            row = {"kind": kind, "width": width, "chains": chains, "form": form}
+            rows.append({**row, "gflops": values})
             print(
-                f"{kind} vec{width} chains={chains:2}: median {st.median(values):6.0f}"
-                f"  max {max(values):6.0f} GFLOPS",
+                f"{kind} vec{width} chains={chains:2} {form}: median "
+                f"{st.median(values):6.0f}  max {max(values):6.0f} GFLOPS",
                 flush=True,
             )
     report = {"device": adapter.info["device"], "results": rows}
