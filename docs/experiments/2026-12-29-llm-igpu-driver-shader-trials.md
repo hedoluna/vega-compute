@@ -6,7 +6,8 @@ Before considering a custom Windows driver for the Radeon Vega iGPU, two safe
 trials asked where the time goes, and two more measured the ceilings. The bar, set before measuring: keep going only
 if there is at least 20% to gain over the CPU.
 
-**Answer: no driver work, but a faster shader is possible for reading the prompt.
+**Answer: no driver work. A small change to a llama.cpp shader makes the iGPU read
+prompts 27% to 37% faster (section 6), well past the bar; writing stays on the CPU.
 Corrected on 2026-12-31: the first version stopped the shader work on a peak that
 was half of the real one (section 3).** All runs on AC power, one machine
 (Ryzen 7 PRO 4750U, DDR4-3200 dual channel, 51.2 GB/s theoretical).
@@ -116,10 +117,43 @@ to 1.5e-3.
   statements rested on the wrong peak. The best product is now at 1,034, 58% of
   the corrected ceiling.
 - llama.cpp ran at 688-748 GFLOPS on 2026-12-29 with a similar format. That is
-  not a side-by-side comparison, and whether its shaders fuse the operation was
-  not checked.
+  not a side-by-side comparison. Its shaders already fuse the operation; section 6
+  covers what slowed them down.
 - Only reading the prompt can gain. Writing a token is bound by memory.
 - A kernel that caches activations in shared memory was not tried.
+
+## 6. A change to llama.cpp's own shader
+
+[Patch](../../benchmarks/results/llm-igpu/llama-mul-mm-whole-sums-b13793.patch) ·
+[script](../../benchmarks/llama_prompt_ab.py) ·
+[raw samples](../../benchmarks/results/llm-igpu/llama-prompt-patched-p14s-ac-2026-12-31.json).
+
+llama.cpp already writes `fma` and gets `v_pk_fma_f16`. The waste is elsewhere. For
+`Q4_0` the inner loop has 122 instructions and 32 of them compute: on every turn
+AMD's compiler splits each FP16 pair of partial sums into two registers and packs it
+again. The patch carries each pair across the loop as one 32-bit integer. The loop
+drops to 74 instructions with the same 32 multiply-adds.
+
+Reading 512 tokens with Qwen2.5 1.5B, builds in alternating order, medians of 15
+repetitions with the range in brackets, tokens per second:
+
+| Format | CPU, 8 threads | iGPU, original | iGPU, patched | Patched / original |
+|---|---:|---:|---:|---:|
+| `Q4_0` | 150.3 (146.4-154.7) | 233.7 (233.1-234.1) | 296.0 (293.3-297.1) | 1.27 |
+| `Q4_K_M` | 196.8 (188.1-205.1) | 208.2 (207.8-208.6) | 285.8 (285.1-286.5) | 1.37 |
+
+- An earlier session the same day, without the CPU, gave the same two ratios.
+- Both iGPU builds come from the b13793 sources with the same tools; only
+  `ggml-vulkan.dll` differs. The CPU column is the official b13793 build.
+- llama.cpp's own `test-backend-ops`, which compares the GPU with the CPU, passed on
+  the patched build for `MUL_MAT` and `MUL_MAT_ID` with no failures. One 80-token
+  answer at temperature 0 was identical in both builds.
+- The shader variant was worked out from the source and the startup line. Capturing
+  it live crashed `llama-bench`.
+- The change applies to FP16 sums without cooperative matrices. Tried on one GPU and
+  one driver only; other GPUs could gain nothing or lose.
+- The same shader was unchanged on llama.cpp's `master` on 2026-12-31. The patch has
+  not been proposed there. llama.cpp is under the MIT licence.
 
 ## What the model itself does
 

@@ -100,14 +100,16 @@ write:
 | Vulkan | 210.5 ± 0.3 | 24.3 ± 0.1 |
 | CPU, second run | 217.3 ± 0.7 | 36.9 ± 0.6 |
 
-Both methods agree: reading is close, writing is clearly faster on the CPU.
+Both methods agree: with the official build, reading is close and writing is clearly
+faster on the CPU.
 
 ### Could a better driver help?
 
 For writing, I found no sign of it: the iGPU reads memory no faster than the CPU.
-Reading a prompt may still have room. On 2026-12-31 one change to my trial shader
-took its 4-bit matrix product from 781 to 1,034 GFLOPS; I have not yet tried it
-inside llama.cpp. See the
+Reading a prompt did not need a new driver, only a better shader. On 2026-12-31 a
+small patch to llama.cpp took the iGPU from 208 to 286 tokens per second on this
+model, against 197 for the CPU in the same session. It is a trial on one machine and
+is not part of llama.cpp. See the
 [trials and their numbers](experiments/2026-12-29-llm-igpu-driver-shader-trials.md).
 
 ### What is still missing
