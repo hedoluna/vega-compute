@@ -15,8 +15,7 @@ def build(compiler, steps, outer):
 
     # Include the iteration strategy in the on-disk cache key.
     @compiler
-    def fused(x, y, direct=False):
-        out = np.empty_like(x)
+    def fused(x, y, out, direct=False):
         factor = np.float32(1.25)
         for block in outer((x.size + BLOCK - 1) // BLOCK):
             start = np.int64(block) * BLOCK

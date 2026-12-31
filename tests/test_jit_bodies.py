@@ -39,7 +39,8 @@ def test_chain_source_matches_numpy(parallel):
     rng = np.random.default_rng(5)
     x, y = (rng.standard_normal(33, dtype=np.float32) for _ in range(2))
     kernel = cpu_fusion._kernel(3, parallel, False)
-    np.testing.assert_allclose(kernel.py_func(x, y), chain.cpu(x, y, 3), rtol=1e-6)
+    result = kernel.py_func(x, y, np.empty_like(x))
+    np.testing.assert_allclose(result, chain.cpu(x, y, 3), rtol=1e-6)
 
 
 def test_missing_numba_names_the_extra(monkeypatch):

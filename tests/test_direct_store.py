@@ -36,8 +36,9 @@ def test_chain_is_the_same_with_direct_writes(size, parallel):
     rng = np.random.default_rng(1)
     x, y = rng.random(size, np.float32), rng.random(size, np.float32)
     kernel = cpu_fusion._kernel(6, parallel, False)
-    np.testing.assert_array_equal(kernel(x, y, True), kernel(x, y, False))
-    np.testing.assert_array_equal(kernel(x, y, True), chain.cpu(x, y, 6))
+    direct, usual = kernel(x, y, np.empty_like(x), True), kernel(x, y, np.empty_like(x))
+    np.testing.assert_array_equal(direct, usual)
+    np.testing.assert_array_equal(direct, chain.cpu(x, y, 6))
 
 
 def test_only_outputs_larger_than_the_cache_are_written_directly():

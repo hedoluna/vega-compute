@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from vega_compute import fused_stencil, stencil
+from vega_compute import fused_stencil, recycled, stencil
 from vega_compute.stencil import numpy_stencil
 
 OFFSETS = np.array([[-1, 0], [1, -2], [0, 0]])
@@ -36,21 +36,19 @@ def test_cpu_uses_at_most_two_grids_and_restores_mask(monkeypatch, steps, grids)
     expected = reference(grid, steps)
     # Warm the JIT before counting just the application's full-size allocations.
     fused_stencil(grid, OFFSETS, WEIGHTS, threads=1)
-    allocate = np.empty_like
+    allocate = recycled.empty
     allocated = []
 
-    def record(array, *args, **kwargs):
-        out = allocate(array, *args, **kwargs)
-        if out.shape == grid.shape:
-            allocated.append(out)
-        return out
+    def record(shape):
+        allocated.append(shape)
+        return allocate(shape)
 
     with monkeypatch.context() as patch:
-        patch.setattr(np, "empty_like", record)
+        patch.setattr(recycled, "empty", record)
         result = fused_stencil(grid, OFFSETS, WEIGHTS, steps=steps, threads=1)
     np.testing.assert_array_equal(result, expected)
     np.testing.assert_array_equal(grid, original)
-    assert len(allocated) == grids
+    assert allocated == [grid.shape] * grids
     assert nb.get_num_threads() == previous
 
 

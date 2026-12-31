@@ -4,6 +4,7 @@ from functools import lru_cache
 
 import numpy as np
 
+from . import recycled
 from .chain import validate_steps
 
 
@@ -47,7 +48,8 @@ def run(
         raise ValueError("FP32 contiguous vectors of equal length are required")
     from .direct_store import worthwhile
 
-    return _kernel(steps, parallel, persistent)(x, y, worthwhile(x.nbytes))
+    out = recycled.empty(x.shape)
+    return _kernel(steps, parallel, persistent)(x, y, out, worthwhile(x.nbytes))
 
 
 def cache_counts(steps: int, *, parallel: bool):

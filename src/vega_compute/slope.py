@@ -10,6 +10,8 @@ mask even on error. Numba imports stay in the paths that use the module.
 
 import numpy as np
 
+from . import recycled
+
 DEFAULT_THREADS = 16
 
 
@@ -92,8 +94,8 @@ def _run_passes(passes, grid, threads, out=None):
     count = resolve_threads(threads)
     check_output(out, grid)
     if out is None:
-        out = np.empty_like(grid)
-    scratch = np.empty_like(grid) if len(passes) > 1 else out
+        out = recycled.empty(grid.shape)
+    scratch = recycled.empty(grid.shape) if len(passes) > 1 else out
     source, target = grid, out if len(passes) % 2 else scratch
     original = nb.get_num_threads()
     nb.set_num_threads(count)

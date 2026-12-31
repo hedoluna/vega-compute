@@ -19,6 +19,7 @@ from threading import Lock
 
 import numpy as np
 
+from . import recycled
 from .chain import validate_steps
 from .stencil import fused_stencil, numpy_stencil, validate_offsets
 from .stencil_tiles import MAX_RADIUS, build_shader, split_steps
@@ -189,7 +190,7 @@ class _Workspace:
         encoder.copy_buffer_to_buffer(result, 0, self.download, 0, self.size)
         self.d.queue.submit([encoder.finish()])
         if out is None:
-            out = np.empty((self.height, self.width), np.float32)
+            out = recycled.empty((self.height, self.width))
         self.download.map_sync(MapMode.READ)
         mapped = np.frombuffer(self.download.read_mapped(copy=False), np.float32)
         np.copyto(out, mapped.reshape(out.shape))
