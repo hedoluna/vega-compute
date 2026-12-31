@@ -307,7 +307,7 @@ The release files are distributed on [PyPI](https://pypi.org/project/vega-comput
 
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
-| [Vulkan crossover](../benchmarks/results/filters/crossover-2d-gpu-p14s.json) | `4f80f1c3b389f5e8eb72abaeb401c4f06b5731f8e65a86ea54a0549e13d5e0a2` | 28,856 |
+| [Vulkan crossover](../benchmarks/results/filters/crossover-2d-gpu-p14s.json) | `d7915ff1b920f72173a649537444a27f40259d4ce9856cb8865551ade081ea9c` | 27,553 |
 | [Session record](history/2026-12-28-increment-14-weighted-stencils-posix-monitor.md) | `8b0ab4cc8f1d7722cdc1d5f0f413e01a408daf90b0a4e93efdb34c02cee13a8f` | 2,076 |
 
 ## 0.3.0 source — experimental machine report and comparison
@@ -357,7 +357,7 @@ their checksums. Hashes use LF.
 
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
-| [Release record](releases/2026-12-29-release-0.3.1.md) | `e171d311d16f2bbd5cd062ffc8aa9411771b9928ae29af782154ea1c5eedcca0` | 1,961 |
+| [Release record](releases/2026-12-29-release-0.3.1.md) | `cee90534c82918245cae0ae4774c68121bfe81df0ae000b3244c74775a5cdbcc` | 2,317 |
 
 ## Local LLM timings — 2026-12-29
 
@@ -586,7 +586,7 @@ Hashes use LF.
 
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
-| [Session record](experiments/2026-12-31-cpu-tiles-and-direct-writes.md) | `aed1888554dfa60a75f9270d4ca6ec868246db9ee73d76868fc0ab367930e510` | 4,740 |
+| [Session record](experiments/2026-12-31-cpu-tiles-and-direct-writes.md) | `5f3fa8a22230205dbc1388134f330fa2dba8d56bdc820cd61473254195a57332` | 4,738 |
 | [Script, before and after](../benchmarks/cpu_memory_ab.py) | `10dd2e4ecb71eb696fe7574e979b177304274f78a00cc454d997316c02181246` | 4,622 |
 | [Raw samples, session a](../benchmarks/results/filters/cpu-memory-ab-p14s-ac-2026-12-31-a.json) | `66d96a650ae28b493dc38d0fd19ebfafdfd494bbe2b17f2333b261d74e04d49e` | 98,912 |
 | [Raw samples, session b](../benchmarks/results/filters/cpu-memory-ab-p14s-ac-2026-12-31-b.json) | `393e99a1cd56478da9a7422ba533d5ddb65947e7c154f1cc9215413792e7e181` | 98,029 |

@@ -6,7 +6,7 @@ and 2.14), what still slows the CPU kernels?
 **Mostly memory. Repeated 3×3 filters on grids from 2048² up are now 2.6 to 4.3
 times faster, with results identical bit for bit, and the CPU beats the iGPU in
 every case compared, including those the iGPU used to win.** Slope from 2048² up
-gains 1.1-1.7x. In the package, not released.
+gains 1.1-1.7x. In the package since 0.3.6.
 
 ## What changed
 

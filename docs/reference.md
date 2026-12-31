@@ -171,7 +171,7 @@ On the reference machine (Lenovo ThinkPad P14s Gen 1, Ryzen 7 PRO 4750U 8C/16T, 
 
 - **For RAM-resident element-wise chains, the iGPU loses.** A numba-parallel fused CPU kernel beats the Vulkan/wgpu path once transfer cost is separated from kernel cost — the GPU "advantage" seen in naive benchmarks disappears when inputs and outputs live in host memory.
 - **Thread counts depend on the workload.** The 1D streaming chain favored 6 threads at ~8M elements; below 1,048,576 elements it defaults to serial JIT. For slope and filters no count beat 16 threads by 20% [across the board](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-30-cpu-thread-counts.md).
-- **Repeated filters: keeping the work in cache decides.** On `main` the CPU runs several passes per cache-sized tile and is [faster than the iGPU in every case compared](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-31-cpu-tiles-and-direct-writes.md). In 0.3.5, with 16 passes of a 3×3 box on 4096×4096 and 8192×8192 grids, the iGPU is [about twice as fast](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-30-igpu-shared-memory-filters.md); before 0.3.5 the CPU won [every case compared](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-29-filters-cpu-vs-igpu.md).
+- **Repeated filters: keeping the work in cache decides.** Since 0.3.6 the CPU runs several passes per cache-sized tile and is [faster than the iGPU in every case compared](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-31-cpu-tiles-and-direct-writes.md). In 0.3.5, with 16 passes of a 3×3 box on 4096×4096 and 8192×8192 grids, the iGPU was [about twice as fast](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-30-igpu-shared-memory-filters.md); before 0.3.5 the CPU won [every case compared](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-29-filters-cpu-vs-igpu.md).
 - **Creating the output grid can cost more than the computation.** Reusing it with `out=` made single slope and filter calls [about 2 to 5 times faster](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-30-slope-vectorized-arctangent.md) (since 0.3.5).
 - **One-time JIT startup is a real cost:** about 1.2 s per process for the Numba runtime.
 
@@ -305,7 +305,7 @@ OpenCV distributions in one environment.
 ## Block bootstrap
 
 Resamples a time series in blocks, to keep neighbouring values together. Needs
-`jit`; not in 0.3.5.
+`jit`; since 0.3.6.
 
 ```python
 import numpy as np
@@ -559,7 +559,7 @@ and intentionally unsupported cases are not automatically test defects.
 
 ## Changes by version
 
-### After 0.3.5 (on `main`, not released)
+### 0.3.6: CPU filters in cache tiles, direct writes, block bootstrap
 
 - `bootstrap_indices`: compiled block bootstrap, same draws as the NumPy loop.
 - Repeated CPU filters run in cache-sized tiles, with identical results:

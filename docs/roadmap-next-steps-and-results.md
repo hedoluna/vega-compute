@@ -36,8 +36,8 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 
 | What | Record |
 |---|---|
-| Repeated CPU filters in cache-sized tiles, direct writes for large outputs, cheaper small calls; in the package, not released | [tiles](experiments/2026-12-31-cpu-tiles-and-direct-writes.md) |
-| Compiled block bootstrap with the caller's NumPy generator; in the package, not released | [together](experiments/2026-12-31-cpu-and-igpu-together.md) |
+| Repeated CPU filters in cache-sized tiles, direct writes for large outputs, cheaper small calls; released in 0.3.6 | [tiles](experiments/2026-12-31-cpu-tiles-and-direct-writes.md) |
+| Compiled block bootstrap with the caller's NumPy generator; released in 0.3.6 | [together](experiments/2026-12-31-cpu-and-igpu-together.md) |
 | Different jobs at the same time: Vulkan filters and a single-thread CPU job | [together](experiments/2026-12-31-cpu-and-igpu-together.md) |
 | Vectorizing the CPU stencil: taps over whole rows, borders apart, bit-identical | [filters](experiments/2026-12-29-filters-cpu-vs-igpu.md) |
 | `out=` on slope and filters, to reuse the output grid; released in 0.3.5 | [arctangent and output grid](experiments/2026-12-30-slope-vectorized-arctangent.md) |
