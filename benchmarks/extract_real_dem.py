@@ -129,7 +129,6 @@ def main(argv=None):
     meta = {
         "created": datetime.now(UTC).isoformat(timespec="seconds"),
         "external_app_commit": head or "unknown",
-        "dem_path": str(dem),
         "dem_sha256": sha256(dem),
         "output_sha256": sha256(args.output),
         "metric_crs": str(ingestion.CRS_METRIC),

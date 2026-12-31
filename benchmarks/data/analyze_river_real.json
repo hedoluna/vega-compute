@@ -1,7 +1,6 @@
 {
   "created": "2026-12-27T22:05:22+00:00",
-  "gold_digger_commit": "b9f49a0",
-  "dem_path": "C:\\dev\\gold-digger\\data\\piemonte_dem_test.tif",
+  "external_app_commit": "b9f49a0",
   "dem_sha256": "37f9b9339ba20d5101e558baf6ebf461b3b442bf1a30853c698962f2ccd5157a",
   "output_sha256": "7c60157cbbc3a45b1ab7cced7c3f9a81894276ebc74d1f7a5915b6033d3ed110",
   "metric_crs": "EPSG:32632",
