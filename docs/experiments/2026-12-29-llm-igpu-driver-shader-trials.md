@@ -6,7 +6,9 @@ Before considering a custom Windows driver for the Radeon Vega iGPU, two safe
 trials asked where the time goes, and two more measured the ceilings. The bar, set before measuring: keep going only
 if there is at least 20% to gain over the CPU.
 
-**Answer: not found, so no driver work.** All runs on AC power, one machine
+**Answer: no driver work, but a faster shader is possible for reading the prompt.
+Corrected on 2026-12-31: the first version stopped the shader work on a peak that
+was half of the real one (section 3).** All runs on AC power, one machine
 (Ryzen 7 PRO 4750U, DDR4-3200 dual channel, 51.2 GB/s theoretical).
 
 ## 1. Memory bandwidth and latency
@@ -41,60 +43,83 @@ Qwen2.5 1.5B:
 | Product | Our best shader | llama.cpp, `Q4_0` |
 |---|---:|---:|
 | × 1 vector (writing a token) | 366 µs | 263 µs median (246-379) |
-| × 512 columns (reading a prompt) | 687 GFLOPS | 688-748 GFLOPS |
+| × 512 columns (reading a prompt) | 687 GFLOPS (1,034 with `fma`, section 5) | 688-748 GFLOPS |
 
 - Our format is close to `Q4_0` but not identical: the scales are FP32 in a
   separate buffer. Errors against NumPy were about 3e-7 with FP32 activations
   and up to 1.5e-3 with FP16.
 - Splitting each row among threads made the vector product about three times
   faster than the first, one-thread-per-row attempt.
-- An earlier version of this record said the matrix product reached about half of
-  the theoretical peak. That compared FP16 work with the FP32 figure. The next
-  section measures the peaks instead.
 
 ## 3. Achievable peak without memory traffic
 
 [Script](../../benchmarks/igpu_peak.py) ·
-[raw samples](../../benchmarks/results/llm-igpu/igpu-peak-p14s-ac-2026-12-29.json). Chains of
-`a = a * m + c` in registers, best of 1 to 64 chains, median of 30 runs.
+[raw samples](../../benchmarks/results/llm-igpu/igpu-peak-p14s-ac-2026-12-31.json),
+[first session](../../benchmarks/results/llm-igpu/igpu-peak-p14s-ac-2026-12-29.json).
+Multiply-add chains in registers, best of 1 to 32 chains, median of 30 runs.
 
-| Precision | Measured | On paper (7 CUs at 1.6 GHz) |
-|---|---:|---:|
-| FP32, `vec4` | 690 GFLOPS | about 1,430 GFLOPS |
-| FP16, `vec4` | 1,376 GFLOPS | about 2,870 GFLOPS |
-| FP16, `vec2` | 508 GFLOPS | about 2,870 GFLOPS |
+| Precision | `a * m + c`, as first measured | Fused form | On paper (7 CUs at 1.6 GHz) |
+|---|---:|---:|---:|
+| FP32, `vec4` | 689 GFLOPS | 1,411 GFLOPS | about 1,430 GFLOPS |
+| FP16, `vec4` | 1,375 GFLOPS | 2,821 GFLOPS | about 2,870 GFLOPS |
+| FP16, `vec2` | 507 GFLOPS | 2,569 GFLOPS | about 2,870 GFLOPS |
 
-- Both `vec4` peaks are about half of the paper figure. The GPU clock under load
-  was not recorded, so the reason is not known.
-- The matrix product, at about 690-750 GFLOPS, is roughly half of the FP16 peak
-  measured here. A real kernel also has to load activations and unpack 4-bit
-  weights, so it cannot reach that peak.
-- The bar set before this measurement was: above 1.4 TFLOPS, try to write a
-  better kernel; below 1, stop; in between, the margin is modest. The result is
-  in between, just under the upper line.
-- A first version of the script reported 4.4 TFLOPS in FP32. The lanes of each
-  vector held equal values and the compiler computed only one of them.
+**The hardware reaches about 98% of the paper figure. The first version of this
+section reported half of it as the achievable peak: that was the test shader.**
+The machine code, read through the driver's public `VK_AMD_shader_info`
+extension, shows why:
+
+- FP16: `a * m + c` becomes two instructions, `v_pk_mul_f16` and `v_pk_add_f16`.
+  Written as `fma(a, m, c)` it becomes one, `v_pk_fma_f16`.
+- FP32: the operation was already fused, but one instruction reads at most one
+  shared (scalar) register and both constants lived there. The compiler copied
+  one before almost every operation. The fused form keeps them in per-invocation
+  registers and unrolls the loop 32 times.
+- The clock was not read directly. With 64 lanes in each of 7 CUs, 1,411 GFLOPS
+  needs at least 1.57 GHz.
+- An even earlier version of the script reported 4.4 TFLOPS in FP32. The lanes of
+  each vector held equal values and the compiler computed only one of them.
 
 ## 4. The ceiling once weights are unpacked
 
 [Script](../../benchmarks/igpu_unpack.py) ·
-[raw samples](../../benchmarks/results/llm-igpu/igpu-unpack-p14s-ac-2026-12-29.json). The
-instruction mix of the tiled product with every operand in registers, best tile,
-median of 20 runs.
+[raw samples](../../benchmarks/results/llm-igpu/igpu-unpack-p14s-ac-2026-12-31.json),
+[first session](../../benchmarks/results/llm-igpu/igpu-unpack-p14s-ac-2026-12-29.json).
+The instruction mix of the tiled product with every operand in registers, best
+tile, median of 20 runs.
 
-| Test | GFLOPS |
-|---|---:|
-| Pure FP16 peak (section 3) | 1,376 |
-| Kernel pattern, unpacking replaced by one addition | 1,187 |
-| Kernel pattern with 4-bit unpacking | 1,050 |
-| Real matrix product today (ours and llama.cpp) | about 690-750 |
+| Test, FP16 | Separate operations | With `fma` |
+|---|---:|---:|
+| Pure peak (section 3) | 1,375 | 2,821 |
+| Kernel pattern, unpacking replaced by one addition | 1,187 | 2,196 |
+| Kernel pattern with 4-bit unpacking | 1,050 | 1,779 |
 
-- A real kernel also has to load weights and activations, so it would end up
-  below 1,050. The room left is at most about 40%, on reading the prompt only.
-- Clearing the 20% bar would take about 900 GFLOPS, 86% of this ceiling. Today's
-  kernels are near 70%. That looks unlikely, so the LLM work stops here.
-- A kernel that caches activations in shared memory was not tried. It remains a
-  possible exercise, not a priority.
+## 5. The product with `fma`
+
+[Script](../../benchmarks/igpu_matmul.py) ·
+[raw samples](../../benchmarks/results/llm-igpu/igpu-matmul-p14s-ac-2026-12-31.json).
+The 8960×1536 product of section 2 × 512 columns, FP16 activations, medians of
+10 runs. Only the accumulation changed; the error against NumPy stayed at 1.4e-3
+to 1.5e-3.
+
+| Tile, rows × columns | `t += w * x` | `fma` |
+|---|---:|---:|
+| 4 × 4 | 638 GFLOPS | 740 GFLOPS |
+| 4 × 8 | 781 GFLOPS | 1,034 GFLOPS |
+| 8 × 8 | 759 GFLOPS | 972 GFLOPS |
+| 4 × 16 | 665 GFLOPS | 812 GFLOPS |
+| 8 × 16 | 682 GFLOPS | 897 GFLOPS |
+
+- With FP32 activations `fma` changed nothing beyond noise.
+- The first version of this record estimated that at most 1,050 GFLOPS were
+  possible, called 900 unlikely and stopped the shader work there. Both
+  statements rested on the wrong peak. The best product is now at 1,034, 58% of
+  the corrected ceiling.
+- llama.cpp ran at 688-748 GFLOPS on 2026-12-29 with a similar format. That is
+  not a side-by-side comparison, and whether its shaders fuse the operation was
+  not checked.
+- Only reading the prompt can gain. Writing a token is bound by memory.
+- A kernel that caches activations in shared memory was not tried.
 
 ## What the model itself does
 

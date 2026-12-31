@@ -23,7 +23,7 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 | Whether waiting CPU threads affect the choices of `tune-profile` | [waiting threads](experiments/2026-12-31-waiting-cpu-threads-slow-the-igpu.md) |
 | Tiled iGPU filter with radius above 2, and timings with other filters | [shared memory](experiments/2026-12-30-igpu-shared-memory-filters.md) |
 | Larger models, other quantizations, CPU/GPU layer split | [why](why-this-project-exists.md) |
-| A shared-memory kernel for prompt reading | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
+| `fma` inside llama.cpp's Vulkan shaders, side by side; a shared-memory kernel for prompt reading | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 | Linux drivers, RADV on Windows | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 | AMD release notes could not be loaded, so the driver branch rests on a third-party listing | [why](why-this-project-exists.md) |
 | Mapped staging buffers in the other GPU paths (SAXPY, matmul): not measured; filters use them | [mapped copies](experiments/2026-12-29-filters-mapped-copies.md) |
@@ -47,13 +47,14 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 | Slope: borders apart, rows as slices, FP32 divisor | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Alternating old and new kernel in one process (`benchmarks/slope_ab.py`) to get a stable ratio | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
 | Running GPU tests in CI on lavapipe; running kernels' `py_func` for coverage | [coverage](experiments/2026-12-29-test-coverage-ci-gpu.md) |
+| `fma` in FP16 shaders: 4-bit matrix product from 781 to 1,034 GFLOPS; a trial shader, not in the package | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 | Splitting each row among threads in the matrix-vector shader | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 
 ## Did not work, or decided against
 
 | What | Outcome | Record |
 |---|---|---|
-| Custom driver or shader for LLMs | No route to the 20% bar set beforehand | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
+| Custom driver for LLMs | No route found to the 20% bar set beforehand | [LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) |
 | iGPU for LLM generation | CPU faster on AC | [why](why-this-project-exists.md) |
 | Chunked, vectorizable SAXPY chain (prototype, not kept) | 0.9-1.1x against the current kernel at 2^20 and 2^23 elements, 1, 6 and 16 steps | this table only |
 | `vega_compute.compare` before and after, to size the slope gain | Ratios from 1.02 to 2.13; discarded | [slope](experiments/2026-12-29-slope-kernel-speedup.md) |
@@ -68,6 +69,9 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 
 ## Traps that cost time
 
+- A synthetic peak measures the generated code, not the hardware. The iGPU peak was
+  reported at half its value until the machine code was read, and work stopped on it
+  ([LLM trials](experiments/2026-12-29-llm-igpu-driver-shader-trials.md)).
 - Alternating CPU and Vulkan in one process can slow Vulkan: idle OpenMP threads
   keep running after each CPU call
   ([waiting threads](experiments/2026-12-31-waiting-cpu-threads-slow-the-igpu.md)).

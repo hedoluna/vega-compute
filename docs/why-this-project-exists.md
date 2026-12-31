@@ -104,8 +104,10 @@ Both methods agree: reading is close, writing is clearly faster on the CPU.
 
 ### Could a better driver help?
 
-For this model, I found no sign of it. The iGPU reads memory no faster than the
-CPU, and my own shaders did not beat llama.cpp. See the
+For writing, I found no sign of it: the iGPU reads memory no faster than the CPU.
+Reading a prompt may still have room. On 2026-12-31 one change to my trial shader
+took its 4-bit matrix product from 781 to 1,034 GFLOPS; I have not yet tried it
+inside llama.cpp. See the
 [trials and their numbers](experiments/2026-12-29-llm-igpu-driver-shader-trials.md).
 
 ### What is still missing

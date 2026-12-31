@@ -378,15 +378,18 @@ Hashes use LF.
 
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
-| [Session record](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) | `4e9128744c545d04f024e981e3f52cf3094f7bfaa0b234199620a046354c33ad` | 5,227 |
-| [Unpacking script](../benchmarks/igpu_unpack.py) | `39de375430809e7c665739daf60b673c5bd95f48c3b6ca7668ade33cae4add5f` | 7,109 |
+| [Session record](experiments/2026-12-29-llm-igpu-driver-shader-trials.md) | `abbec3e7f34b59187a8ddadec57eacb32a464b4eeff5b596fc2997b0a8962577` | 6,520 |
+| [Unpacking script](../benchmarks/igpu_unpack.py) | `82482c308a9f02bd4b19e15ebf6c31426c3f0e62774757f3a39eba9de79e59c5` | 7,788 |
 | [Unpacking samples](../benchmarks/results/llm-igpu/igpu-unpack-p14s-ac-2026-12-29.json) | `1bb28ab907dd1a86fd99660ddcbc4fa1b4f927bf0cabdce3e0b73c3c584e6be8` | 5,537 |
-| [Peak script](../benchmarks/igpu_peak.py) | `13668d29e983965333c6125914821a55613ae5208ba63df12576e42e78decc2b` | 5,063 |
+| [Unpacking samples, both forms](../benchmarks/results/llm-igpu/igpu-unpack-p14s-ac-2026-12-31.json) | `d0d03b4e6e13652cfedacc8e5a6b7e5cc8309f8166a69b6eb82697aa9c832363` | 16,040 |
+| [Peak script](../benchmarks/igpu_peak.py) | `cd566f7a6bc95a0808eee48ae35d41a3a9d57ba28fcb8aea8bedce6c962415db` | 5,806 |
 | [Peak samples](../benchmarks/results/llm-igpu/igpu-peak-p14s-ac-2026-12-29.json) | `cd86043591209be322123ed90cdcc85776a292f0337f98e9d2f088624b6fbc5a` | 18,712 |
+| [Peak samples, both forms](../benchmarks/results/llm-igpu/igpu-peak-p14s-ac-2026-12-31.json) | `3b837f0cec9114d3c4109547f1762ff288a4cb2a84b43952f1f5d7d53c2f0d66` | 28,909 |
 | [Bandwidth script](../benchmarks/igpu_bandwidth.py) | `9c3ebbf8c499e983185589c623b42f3351bd93bceed01a246e334ee2645ab111` | 8,175 |
-| [Matmul script](../benchmarks/igpu_matmul.py) | `7bfa5243c672522932e69457c02606433b534616fd27050005031751a12f2304` | 9,163 |
+| [Matmul script](../benchmarks/igpu_matmul.py) | `3237956ff2f554641ebc72c4bd8b54b4d92a5378a5c1c98448d27006b1ee59d9` | 9,838 |
 | [Bandwidth samples](../benchmarks/results/llm-igpu/igpu-bandwidth-p14s-ac-2026-12-29.json) | `c9424cac97048f26a302e6ad25eeb6e951961f8bb52a4a9a25109cf443681d2e` | 4,688 |
 | [Matmul samples](../benchmarks/results/llm-igpu/igpu-matmul-p14s-ac-2026-12-29.json) | `49cf0564075c7a698776f67b808c8bc5df1d610232d86e458bf2d61a89eea239` | 5,776 |
+| [Matmul samples, both forms](../benchmarks/results/llm-igpu/igpu-matmul-p14s-ac-2026-12-31.json) | `5885255e3ff0e8fe9977b4c891698c369834da350feb78c415496bc993701c39` | 11,938 |
 | [llama.cpp timings](../benchmarks/results/llm-igpu/llama-vulkan-ops-p14s-ac-2026-12-29.txt) | `e0121d1ab12980ac3ecbd668656d7de19fd90efd7f1eacf673a2749b83be024d` | 7,296 |
 
 ## Repeated filters on AC power — 2026-12-29
