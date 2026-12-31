@@ -224,7 +224,10 @@ slope = fused_slope(smooth, 10.0)
 
 For repeated calls on grids of the same size, pass `out=` to `fused_slope`,
 `fused_stencil` or `stencil` (since 0.3.5): the result is written there and the
-same array is returned, which avoids creating a grid each time.
+same array is returned, which avoids creating a grid each time. On `main`,
+without `out=`, the last two freed results between 512 KiB and 64 MiB are kept
+and [used again](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-31-recycled-output-memory.md): at most 128 MiB, never memory still in use.
+`vega_compute.recycled.clear()` gives it back.
 
 ```python
 import numpy as np
@@ -558,6 +561,13 @@ project test environment. Mutation survivors need review; equivalent mutants
 and intentionally unsupported cases are not automatically test defects.
 
 ## Changes by version
+
+### After 0.3.6 (on `main`, not released)
+
+- Slope, filters and chains reuse the memory of freed results:
+  [1.7 to 5 times faster](https://github.com/hedoluna/vega-compute/blob/main/docs/experiments/2026-12-31-recycled-output-memory.md) on Windows for slope and
+  one-pass filters from 512×512 to 4096×4096. Results no longer own their data,
+  so `ndarray.resize` in place is refused.
 
 ### 0.3.6: CPU filters in cache tiles, direct writes, block bootstrap
 

@@ -153,7 +153,7 @@ to it.
 | File | SHA256 | Bytes | Content |
 |---|---|---:|---|
 | analyze_river_real.npz | `7c60157cbbc3a45b1ab7cced7c3f9a81894276ebc74d1f7a5915b6033d3ed110` | 35,318,870 | 11 real `clip_dem_to_bounds` clips + projected grid 2102×1501, EPSG:32632, 26.72 m cell, float32; public test DEM, no private data |
-| analyze_river_real.json | `8b651eb1168da60a601bcfc8e71c211ef7fd8aa210b19db99e0310e32bce348d` | 4,522 | metadata: bounds, shapes, cells, CRS, elevation ranges, source and extract SHA256, external application commit |
+| analyze_river_real.json | `c43428ced886ea798d96485adbb1b5e4e9c62b9262923dab47721631ae4d83fe` | 4,223 | LF hash; a local path was removed on 2026-12-31; metadata: bounds, shapes, cells, CRS, elevation ranges, source and extract SHA256, external application commit |
 
 Regenerable with `py -3.12 benchmarks/extract_real_dem.py` (the geospatial
 stack of the global Python 3.12); the npz hash depends on the GDAL version
@@ -478,6 +478,17 @@ use LF.
 | Artifact | SHA256 | Bytes |
 |---|---|---:|
 | [Release record](releases/2026-12-31-release-0.3.6.md) | `782607759d025ad7c2d38099a9082df00be5df67f271d7c22447487579fc226b` | 2,193 |
+
+## Reused output memory — 2026-12-31
+
+Hashes use LF.
+
+| Artifact | SHA256 | Bytes |
+|---|---|---:|
+| [Session record](experiments/2026-12-31-recycled-output-memory.md) | `3f865d71f556dd9abb707c4094bbc398517176a6a05c3500701291dc6c6abb2a` | 3,270 |
+| [Raw samples, Windows, session a](../benchmarks/results/filters/recycled-memory-p14s-ac-2026-12-31-a.json) | `f7a85406218416a69acecd543c2d0a65f73bc2de88f94d934056a843a744b304` | 107,494 |
+| [Raw samples, Windows, session b](../benchmarks/results/filters/recycled-memory-p14s-ac-2026-12-31-b.json) | `954bce0a2ffeec60db67e53f0e0ebba7ca7a557ad7ae0ebbb550a70a1c831864` | 108,555 |
+| [Raw samples, Linux in WSL2](../benchmarks/results/filters/recycled-memory-p14s-wsl2-ac-2026-12-31.json) | `41b0c43801235bfd4a7a3876b6cc595b9de0d24ff9670ec977bb0aba0430f95a` | 107,769 |
 
 ## Base-install smoke check
 

@@ -36,6 +36,7 @@ following days): [kit and steps](linux-measurement-kit.md). Prepared, not run.
 
 | What | Record |
 |---|---|
+| Reusing the memory of freed results, found by comparing Windows with Linux in WSL2; in the package, not released | [recycled memory](experiments/2026-12-31-recycled-output-memory.md) |
 | Repeated CPU filters in cache-sized tiles, direct writes for large outputs, cheaper small calls; released in 0.3.6 | [tiles](experiments/2026-12-31-cpu-tiles-and-direct-writes.md) |
 | Compiled block bootstrap with the caller's NumPy generator; released in 0.3.6 | [together](experiments/2026-12-31-cpu-and-igpu-together.md) |
 | Different jobs at the same time: Vulkan filters and a single-thread CPU job | [together](experiments/2026-12-31-cpu-and-igpu-together.md) |
